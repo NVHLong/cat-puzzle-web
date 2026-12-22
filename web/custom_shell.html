@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="mobile-web-app-capable" content="yes">
+	<title>$GODOT_PROJECT_NAME</title>
+	<style>
+		:root {
+			--bg-lavender: #c9b8f5;
+			--bg-cream: #fff6e9;
+			--ink-deep: #3d2c5e;
+			--accent-coral: #ff7b9c;
+			--accent-gold: #ffd166;
+		}
+		html, body {
+			margin: 0;
+			padding: 0;
+			width: 100%;
+			height: 100dvh;
+			overflow: hidden;
+			background: radial-gradient(circle at 50% 35%, var(--bg-cream) 0%, var(--bg-lavender) 100%);
+			font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+			touch-action: none;
+			overscroll-behavior: none;
+			user-select: none;
+			-webkit-user-select: none;
+			-webkit-touch-callout: none;
+			-webkit-tap-highlight-color: transparent;
+		}
+		#canvas {
+			display: block;
+			width: 100%;
+			height: 100dvh;
+			margin: 0 auto;
+			outline: none;
+			touch-action: none;
+		}
+		#status {
+			position: fixed;
+			inset: 0;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 16px;
+			padding:
+				calc(20px + env(safe-area-inset-top))
+				calc(20px + env(safe-area-inset-right))
+				calc(20px + env(safe-area-inset-bottom))
+				calc(20px + env(safe-area-inset-left));
+			background: linear-gradient(160deg, #e7dcff 0%, #fff6e9 55%, #ffd9e8 100%);
+			color: var(--ink-deep);
+			z-index: 20;
+			transition: opacity 0.35s ease;
+		}
+		#status.hidden {
+			opacity: 0;
+			pointer-events: none;
+		}
+		.cat-badge {
+			width: 84px;
+			height: 84px;
+			border-radius: 26px;
+			background: #ffffff;
+			border: 4px solid var(--ink-deep);
+			box-shadow: 0 8px 0 rgba(61, 44, 94, 0.22);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 40px;
+			animation: catBounce 1.1s ease-in-out infinite;
+		}
+		@keyframes catBounce {
+			0%, 100% { transform: translateY(0) scale(1, 1); }
+			45% { transform: translateY(-10px) scale(0.95, 1.06); }
+			70% { transform: translateY(0) scale(1.06, 0.94); }
+		}
+		.title {
+			font-size: 22px;
+			font-weight: 800;
+			letter-spacing: 0.4px;
+		}
+		.progress-wrap {
+			width: min(280px, 76vw);
+			height: 16px;
+			border-radius: 999px;
+			background: rgba(61, 44, 94, 0.14);
+			border: 3px solid var(--ink-deep);
+			overflow: hidden;
+		}
+		#status-progress-inner {
+			width: 0%;
+			height: 100%;
+			border-radius: 999px;
+			background: linear-gradient(90deg, var(--accent-coral), var(--accent-gold));
+			transition: width 0.18s ease-out;
+		}
+		#status-notice {
+			max-width: min(320px, 84vw);
+			text-align: center;
+			font-size: 13px;
+			font-weight: 600;
+			opacity: 0.85;
+		}
+	</style>
+	$GODOT_HEAD_INCLUDE
+</head>
+<body>
+	<canvas id="canvas">HTML5 Canvas is not supported by your browser.</canvas>
+
+	<div id="status">
+		<div class="cat-badge" aria-hidden="true">=^.^=</div>
+		<div class="title">$GODOT_PROJECT_NAME</div>
+		<div class="progress-wrap">
+			<div id="status-progress-inner"></div>
+		</div>
+		<div id="status-notice">Đang trải thảm cho đàn mèo...</div>
+	</div>
+
+	<script src="$GODOT_URL"></script>
+	<script>
+		const GODOT_CONFIG = $GODOT_CONFIG;
+		const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+		const engine = new Engine(GODOT_CONFIG);
+
+		(function () {
+			const statusOverlay = document.getElementById('status');
+			const progressInner = document.getElementById('status-progress-inner');
+			const statusNotice = document.getElementById('status-notice');
+
+			function setProgress(current, total) {
+				if (total > 0) {
+					const pct = Math.min(100, Math.round((current / total) * 100));
+					progressInner.style.width = pct + '%';
+					statusNotice.textContent = 'Đang tải... ' + pct + '%';
+				} else {
+					progressInner.style.width = '45%';
+				}
+			}
+
+			function displayError(err) {
+				console.error(err);
+				statusNotice.textContent = (err && err.message) ? err.message : String(err);
+				statusOverlay.classList.remove('hidden');
+			}
+
+			// Track browser visibility for audio pause/resume on mobile web
+			window.__catPuzzleHidden = document.hidden;
+			document.addEventListener('visibilitychange', function () {
+				window.__catPuzzleHidden = document.hidden;
+				if (typeof window.__catPuzzleOnVisibility === 'function') {
+					try { window.__catPuzzleOnVisibility(document.hidden); } catch (e) {}
+				}
+			});
+
+			const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+			if (missing.length !== 0) {
+				displayError('Trình duyệt thiếu tính năng cần thiết: ' + missing.join(', '));
+				return;
+			}
+
+			engine.startGame({
+				onProgress: setProgress
+			}).then(function () {
+				progressInner.style.width = '100%';
+				statusOverlay.classList.add('hidden');
+				setTimeout(function () {
+					if (statusOverlay && statusOverlay.parentNode) {
+						statusOverlay.style.display = 'none';
+					}
+				}, 400);
+			}, displayError);
+		})();
+	</script>
+</body>
+</html>

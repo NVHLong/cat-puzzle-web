@@ -1,0 +1,1331 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "map_id": 1,
+      "name_vi": "Nắng Sớm Phòng Khách",
+      "name_en": "Morning Sunbeam",
+      "width": 3,
+      "height": 2,
+      "difficulty": "normal",
+      "is_tutorial": true,
+      "time_limit": 0,
+      "move_limit": 0,
+      "obstacles": [],
+      "floors": [
+        {
+          "type": "sunbeam",
+          "pos": [
+            2,
+            1
+          ]
+        }
+      ],
+      "cats": [
+        {
+          "id": "p_calico",
+          "skin_id": "calico_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            0
+          ],
+          "wants": [],
+          "traits": [],
+          "locked_anchor": true
+        },
+        {
+          "id": "p_cream",
+          "skin_id": "cream_1x1",
+          "shape_id": "1x1",
+          "solution_rot": 0,
+          "solution_pos": [
+            2,
+            0
+          ],
+          "wants": [],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_white",
+          "skin_id": "white_1x3",
+          "shape_id": "1x3",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            1
+          ],
+          "wants": [
+            "sunbeam"
+          ],
+          "traits": [],
+          "locked_anchor": false,
+          "start_rot": 90
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "map_id": 1,
+      "name_vi": "Bể Cá Nhỏ Xinh",
+      "name_en": "Little Fish Bowl",
+      "width": 3,
+      "height": 3,
+      "difficulty": "normal",
+      "time_limit": 0,
+      "move_limit": 0,
+      "obstacles": [
+        {
+          "type": "fish_bowl",
+          "pos": [
+            0,
+            0
+          ]
+        }
+      ],
+      "floors": [
+        {
+          "type": "cushion",
+          "pos": [
+            2,
+            2
+          ]
+        }
+      ],
+      "cats": [
+        {
+          "id": "p_cream",
+          "skin_id": "cream_1x1",
+          "shape_id": "1x1",
+          "solution_rot": 0,
+          "solution_pos": [
+            1,
+            0
+          ],
+          "wants": [
+            "fish_bowl"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_mochi",
+          "skin_id": "mochi_1x1",
+          "shape_id": "1x1",
+          "solution_rot": 0,
+          "solution_pos": [
+            2,
+            0
+          ],
+          "wants": [],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_calico",
+          "skin_id": "calico_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 90,
+          "solution_pos": [
+            0,
+            1
+          ],
+          "wants": [
+            "fish_bowl"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_black",
+          "skin_id": "black_2x2",
+          "shape_id": "2x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            1,
+            1
+          ],
+          "wants": [
+            "cushion"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "map_id": 2,
+      "name_vi": "Hương Bánh Bơ",
+      "name_en": "Butter Croissant",
+      "width": 4,
+      "height": 3,
+      "difficulty": "normal",
+      "time_limit": 0,
+      "move_limit": 0,
+      "obstacles": [
+        {
+          "type": "fish_bowl",
+          "pos": [
+            0,
+            2
+          ]
+        }
+      ],
+      "floors": [
+        {
+          "type": "sunbeam",
+          "pos": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "cushion",
+          "pos": [
+            3,
+            2
+          ]
+        }
+      ],
+      "cats": [
+        {
+          "id": "p_black",
+          "skin_id": "black_2x2",
+          "shape_id": "2x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            2,
+            0
+          ],
+          "wants": [],
+          "traits": [],
+          "locked_anchor": true
+        },
+        {
+          "id": "p_white",
+          "skin_id": "white_1x3",
+          "shape_id": "1x3",
+          "solution_rot": 0,
+          "solution_pos": [
+            1,
+            2
+          ],
+          "wants": [
+            "fish_bowl",
+            "cushion"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_orange",
+          "skin_id": "orange_l3",
+          "shape_id": "L-3",
+          "solution_rot": 90,
+          "solution_pos": [
+            0,
+            0
+          ],
+          "wants": [
+            "sunbeam",
+            "fish_bowl"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_cream",
+          "skin_id": "cream_1x1",
+          "shape_id": "1x1",
+          "solution_rot": 0,
+          "solution_pos": [
+            1,
+            1
+          ],
+          "wants": [],
+          "traits": [],
+          "locked_anchor": false
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "map_id": 2,
+      "name_vi": "Tiệm Bánh Mùa Thu",
+      "name_en": "Autumn Bakery",
+      "width": 4,
+      "height": 4,
+      "difficulty": "normal",
+      "time_limit": 0,
+      "move_limit": 0,
+      "obstacles": [
+        {
+          "type": "fish_bowl",
+          "pos": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "yarn_ball",
+          "pos": [
+            1,
+            2
+          ]
+        }
+      ],
+      "floors": [
+        {
+          "type": "sunbeam",
+          "pos": [
+            3,
+            0
+          ]
+        },
+        {
+          "type": "cushion",
+          "pos": [
+            2,
+            3
+          ]
+        }
+      ],
+      "cats": [
+        {
+          "id": "p_black",
+          "skin_id": "black_2x2",
+          "shape_id": "2x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            2,
+            1
+          ],
+          "wants": [
+            "yarn_ball"
+          ],
+          "traits": [],
+          "locked_anchor": true
+        },
+        {
+          "id": "p_white",
+          "skin_id": "white_1x3",
+          "shape_id": "1x3",
+          "solution_rot": 0,
+          "solution_pos": [
+            1,
+            0
+          ],
+          "wants": [
+            "fish_bowl",
+            "sunbeam"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_orange",
+          "skin_id": "orange_l3",
+          "shape_id": "L-3",
+          "solution_rot": 90,
+          "solution_pos": [
+            0,
+            1
+          ],
+          "wants": [
+            "fish_bowl",
+            "yarn_ball"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_calico",
+          "skin_id": "calico_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            3
+          ],
+          "wants": [
+            "yarn_ball"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_grey",
+          "skin_id": "grey_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            2,
+            3
+          ],
+          "wants": [
+            "cushion"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "map_id": 3,
+      "name_vi": "Đôi Bạn Sân Vườn",
+      "name_en": "Garden Buddies",
+      "width": 4,
+      "height": 4,
+      "difficulty": "normal",
+      "time_limit": 0,
+      "move_limit": 0,
+      "obstacles": [
+        {
+          "type": "fish_bowl",
+          "pos": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "yarn_ball",
+          "pos": [
+            3,
+            3
+          ]
+        }
+      ],
+      "floors": [
+        {
+          "type": "sunbeam",
+          "pos": [
+            3,
+            0
+          ]
+        },
+        {
+          "type": "cushion",
+          "pos": [
+            0,
+            3
+          ]
+        }
+      ],
+      "cats": [
+        {
+          "id": "p_black",
+          "skin_id": "black_2x2",
+          "shape_id": "2x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            1,
+            1
+          ],
+          "wants": [],
+          "traits": [],
+          "locked_anchor": true
+        },
+        {
+          "id": "p_white",
+          "skin_id": "white_1x3",
+          "shape_id": "1x3",
+          "solution_rot": 0,
+          "solution_pos": [
+            1,
+            0
+          ],
+          "wants": [
+            "sunbeam",
+            "fish_bowl"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_cream",
+          "skin_id": "cream_1x1",
+          "shape_id": "1x1",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            1
+          ],
+          "wants": [
+            "fish_bowl"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_calico",
+          "skin_id": "calico_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 90,
+          "solution_pos": [
+            3,
+            1
+          ],
+          "wants": [
+            "yarn_ball"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_tabby",
+          "skin_id": "tabby_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 90,
+          "solution_pos": [
+            0,
+            2
+          ],
+          "wants": [
+            "cushion"
+          ],
+          "traits": [
+            "buddy"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_grey",
+          "skin_id": "grey_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            1,
+            3
+          ],
+          "wants": [
+            "yarn_ball"
+          ],
+          "traits": [
+            "buddy"
+          ],
+          "locked_anchor": false
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "map_id": 3,
+      "name_vi": "Góc Vườn Yên Tĩnh",
+      "name_en": "Quiet Garden Corner",
+      "width": 4,
+      "height": 4,
+      "difficulty": "normal",
+      "time_limit": 0,
+      "move_limit": 0,
+      "obstacles": [
+        {
+          "type": "fish_bowl",
+          "pos": [
+            2,
+            1
+          ]
+        }
+      ],
+      "floors": [
+        {
+          "type": "sunbeam",
+          "pos": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "cushion",
+          "pos": [
+            0,
+            3
+          ]
+        }
+      ],
+      "cats": [
+        {
+          "id": "p_cyber",
+          "skin_id": "cyber_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 90,
+          "solution_pos": [
+            3,
+            2
+          ],
+          "wants": [],
+          "traits": [
+            "loud"
+          ],
+          "locked_anchor": true
+        },
+        {
+          "id": "p_white",
+          "skin_id": "white_1x3",
+          "shape_id": "1x3",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            0
+          ],
+          "wants": [
+            "sunbeam"
+          ],
+          "traits": [
+            "shy"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_grey",
+          "skin_id": "grey_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 90,
+          "solution_pos": [
+            3,
+            0
+          ],
+          "wants": [
+            "fish_bowl"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_calico",
+          "skin_id": "calico_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            1
+          ],
+          "wants": [
+            "fish_bowl"
+          ],
+          "traits": [
+            "shy"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_black",
+          "skin_id": "black_2x2",
+          "shape_id": "2x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            2
+          ],
+          "wants": [
+            "cushion"
+          ],
+          "traits": [
+            "shy"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_tabby",
+          "skin_id": "tabby_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 90,
+          "solution_pos": [
+            2,
+            2
+          ],
+          "wants": [
+            "fish_bowl"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "map_id": 4,
+      "name_vi": "Đèn Neon Sân Chơi",
+      "name_en": "Neon Playground",
+      "width": 5,
+      "height": 4,
+      "difficulty": "normal",
+      "time_limit": 0,
+      "move_limit": 0,
+      "obstacles": [
+        {
+          "type": "fish_bowl",
+          "pos": [
+            2,
+            0
+          ]
+        },
+        {
+          "type": "yarn_ball",
+          "pos": [
+            4,
+            2
+          ]
+        }
+      ],
+      "floors": [
+        {
+          "type": "sunbeam",
+          "pos": [
+            0,
+            1
+          ]
+        },
+        {
+          "type": "cushion",
+          "pos": [
+            0,
+            3
+          ]
+        }
+      ],
+      "cats": [
+        {
+          "id": "p_black",
+          "skin_id": "black_2x2",
+          "shape_id": "2x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            3,
+            0
+          ],
+          "wants": [],
+          "traits": [
+            "loud"
+          ],
+          "locked_anchor": true
+        },
+        {
+          "id": "p_calico",
+          "skin_id": "calico_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            0
+          ],
+          "wants": [
+            "fish_bowl"
+          ],
+          "traits": [
+            "shy"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_white",
+          "skin_id": "white_1x3",
+          "shape_id": "1x3",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            1
+          ],
+          "wants": [
+            "sunbeam",
+            "fish_bowl"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_mint",
+          "skin_id": "mint_1x3",
+          "shape_id": "1x3",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            2
+          ],
+          "wants": [],
+          "traits": [
+            "buddy",
+            "shy"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_tabby",
+          "skin_id": "tabby_1x3",
+          "shape_id": "1x3",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            3
+          ],
+          "wants": [
+            "cushion"
+          ],
+          "traits": [
+            "buddy",
+            "shy"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_orange",
+          "skin_id": "orange_l3",
+          "shape_id": "L-3",
+          "solution_rot": 0,
+          "solution_pos": [
+            3,
+            2
+          ],
+          "wants": [
+            "yarn_ball"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "map_id": 4,
+      "name_vi": "Thử Thách Arcade",
+      "name_en": "Arcade Challenge",
+      "width": 5,
+      "height": 4,
+      "difficulty": "hard",
+      "time_limit": 120,
+      "move_limit": 0,
+      "obstacles": [
+        {
+          "type": "fish_bowl",
+          "pos": [
+            4,
+            0
+          ]
+        },
+        {
+          "type": "yarn_ball",
+          "pos": [
+            0,
+            2
+          ]
+        }
+      ],
+      "floors": [
+        {
+          "type": "sunbeam",
+          "pos": [
+            1,
+            0
+          ]
+        },
+        {
+          "type": "cushion",
+          "pos": [
+            4,
+            3
+          ]
+        }
+      ],
+      "cats": [
+        {
+          "id": "p_black",
+          "skin_id": "black_2x2",
+          "shape_id": "2x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            1,
+            2
+          ],
+          "wants": [
+            "yarn_ball"
+          ],
+          "traits": [],
+          "locked_anchor": true
+        },
+        {
+          "id": "p_calico",
+          "skin_id": "calico_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            0
+          ],
+          "wants": [
+            "sunbeam"
+          ],
+          "traits": [
+            "buddy"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_grey",
+          "skin_id": "grey_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            2,
+            0
+          ],
+          "wants": [
+            "fish_bowl"
+          ],
+          "traits": [
+            "buddy"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_white",
+          "skin_id": "white_1x3",
+          "shape_id": "1x3",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            1
+          ],
+          "wants": [
+            "yarn_ball"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_tabby",
+          "skin_id": "tabby_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            3,
+            1
+          ],
+          "wants": [
+            "fish_bowl"
+          ],
+          "traits": [
+            "loud"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_orange",
+          "skin_id": "orange_l3",
+          "shape_id": "L-3",
+          "solution_rot": 180,
+          "solution_pos": [
+            3,
+            2
+          ],
+          "wants": [
+            "cushion"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_cream",
+          "skin_id": "cream_1x1",
+          "shape_id": "1x1",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            3
+          ],
+          "wants": [
+            "yarn_ball"
+          ],
+          "traits": [
+            "shy"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_mochi",
+          "skin_id": "mochi_1x1",
+          "shape_id": "1x1",
+          "solution_rot": 0,
+          "solution_pos": [
+            3,
+            3
+          ],
+          "wants": [],
+          "traits": [
+            "shy"
+          ],
+          "locked_anchor": false
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "map_id": 5,
+      "name_vi": "Khoang Không Trọng Lực",
+      "name_en": "Zero-G Cabin",
+      "width": 5,
+      "height": 5,
+      "difficulty": "normal",
+      "time_limit": 0,
+      "move_limit": 0,
+      "obstacles": [
+        {
+          "type": "fish_bowl",
+          "pos": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "yarn_ball",
+          "pos": [
+            4,
+            2
+          ]
+        }
+      ],
+      "floors": [
+        {
+          "type": "sunbeam",
+          "pos": [
+            3,
+            0
+          ]
+        },
+        {
+          "type": "cushion",
+          "pos": [
+            4,
+            4
+          ]
+        }
+      ],
+      "cats": [
+        {
+          "id": "p_black",
+          "skin_id": "black_2x2",
+          "shape_id": "2x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            1,
+            1
+          ],
+          "wants": [],
+          "traits": [
+            "buddy"
+          ],
+          "locked_anchor": true
+        },
+        {
+          "id": "p_astro",
+          "skin_id": "astro_2x2",
+          "shape_id": "2x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            3
+          ],
+          "wants": [],
+          "traits": [
+            "buddy"
+          ],
+          "locked_anchor": true
+        },
+        {
+          "id": "p_white",
+          "skin_id": "white_1x3",
+          "shape_id": "1x3",
+          "solution_rot": 0,
+          "solution_pos": [
+            1,
+            0
+          ],
+          "wants": [
+            "fish_bowl",
+            "sunbeam"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_cream",
+          "skin_id": "cream_1x1",
+          "shape_id": "1x1",
+          "solution_rot": 0,
+          "solution_pos": [
+            4,
+            0
+          ],
+          "wants": [],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_calico",
+          "skin_id": "calico_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 90,
+          "solution_pos": [
+            0,
+            1
+          ],
+          "wants": [
+            "fish_bowl"
+          ],
+          "traits": [
+            "buddy",
+            "shy"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_grey",
+          "skin_id": "grey_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            3,
+            1
+          ],
+          "wants": [
+            "yarn_ball"
+          ],
+          "traits": [
+            "loud"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_tabby",
+          "skin_id": "tabby_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 90,
+          "solution_pos": [
+            3,
+            2
+          ],
+          "wants": [
+            "yarn_ball"
+          ],
+          "traits": [],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_cyber",
+          "skin_id": "cyber_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 90,
+          "solution_pos": [
+            2,
+            3
+          ],
+          "wants": [],
+          "traits": [
+            "buddy",
+            "shy"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_orange",
+          "skin_id": "orange_l3",
+          "shape_id": "L-3",
+          "solution_rot": 270,
+          "solution_pos": [
+            3,
+            3
+          ],
+          "wants": [
+            "yarn_ball",
+            "cushion"
+          ],
+          "traits": [
+            "shy"
+          ],
+          "locked_anchor": false
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "map_id": 5,
+      "name_vi": "Trùm Vũ Trụ Mèo",
+      "name_en": "Space Station Boss",
+      "width": 5,
+      "height": 5,
+      "difficulty": "hard",
+      "time_limit": 180,
+      "move_limit": 0,
+      "obstacles": [
+        {
+          "type": "fish_bowl",
+          "pos": [
+            0,
+            0
+          ]
+        },
+        {
+          "type": "yarn_ball",
+          "pos": [
+            4,
+            2
+          ]
+        },
+        {
+          "type": "fish_bowl",
+          "pos": [
+            2,
+            4
+          ]
+        }
+      ],
+      "floors": [
+        {
+          "type": "sunbeam",
+          "pos": [
+            3,
+            0
+          ]
+        },
+        {
+          "type": "cushion",
+          "pos": [
+            0,
+            4
+          ]
+        },
+        {
+          "type": "sunbeam",
+          "pos": [
+            4,
+            4
+          ]
+        }
+      ],
+      "cats": [
+        {
+          "id": "p_black",
+          "skin_id": "black_2x2",
+          "shape_id": "2x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            2,
+            1
+          ],
+          "wants": [],
+          "traits": [
+            "buddy"
+          ],
+          "locked_anchor": true
+        },
+        {
+          "id": "p_white",
+          "skin_id": "white_1x3",
+          "shape_id": "1x3",
+          "solution_rot": 0,
+          "solution_pos": [
+            1,
+            0
+          ],
+          "wants": [
+            "fish_bowl",
+            "sunbeam"
+          ],
+          "traits": [
+            "buddy"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_grey",
+          "skin_id": "grey_1x2",
+          "shape_id": "1x2",
+          "solution_rot": 90,
+          "solution_pos": [
+            4,
+            0
+          ],
+          "wants": [
+            "yarn_ball"
+          ],
+          "traits": [
+            "loud"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_mint",
+          "skin_id": "mint_2x2",
+          "shape_id": "2x2",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            1
+          ],
+          "wants": [
+            "fish_bowl"
+          ],
+          "traits": [
+            "shy"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_orange",
+          "skin_id": "orange_l3",
+          "shape_id": "L-3",
+          "solution_rot": 0,
+          "solution_pos": [
+            0,
+            3
+          ],
+          "wants": [
+            "cushion",
+            "fish_bowl"
+          ],
+          "traits": [
+            "shy"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_astro",
+          "skin_id": "astro_1x3",
+          "shape_id": "1x3",
+          "solution_rot": 0,
+          "solution_pos": [
+            1,
+            3
+          ],
+          "wants": [
+            "fish_bowl"
+          ],
+          "traits": [
+            "shy"
+          ],
+          "locked_anchor": false
+        },
+        {
+          "id": "p_croissant",
+          "skin_id": "croissant_l3",
+          "shape_id": "L-3",
+          "solution_rot": 270,
+          "solution_pos": [
+            3,
+            3
+          ],
+          "wants": [
+            "sunbeam",
+            "yarn_ball"
+          ],
+          "traits": [
+            "shy"
+          ],
+          "locked_anchor": false
+        }
+      ]
+    }
+  ]
+}

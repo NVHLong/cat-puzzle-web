@@ -11,8 +11,16 @@ config_version=5
 [application]
 
 config/name="CatPuzzleWeb"
+run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[autoload]
+
+SaveManager="*res://scripts/SaveManager.gd"
+AnalyticsManager="*res://scripts/AnalyticsManager.gd"
+SoundManager="*res://scripts/SoundManager.gd"
+LevelData="*res://scripts/LevelData.gd"
 
 [display]
 

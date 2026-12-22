@@ -1,0 +1,269 @@
+extends Node
+
+signal save_changed
+signal settings_changed
+signal currency_changed
+
+const SAVE_PATH := "user://save.json"
+
+var data: Dictionary = {}
+
+
+func _ready() -> void:
+	load_save()
+
+
+func _default_data() -> Dictionary:
+	return {
+		"stars": {},
+		"highest_unlocked": 1,
+		"ftue_completed": false,
+		"fish": 120,
+		"tickets": 1,
+		"boosters": {
+			"hint": 3,
+			"wand": 2,
+			"catnip": 2,
+		},
+		"owned_skins": [
+			"cream_1x1",
+			"calico_1x2",
+			"white_1x3",
+			"black_2x2",
+			"orange_l3",
+		],
+		"equipped_skins": {
+			"1x1": "cream_1x1",
+			"1x2": "calico_1x2",
+			"1x3": "white_1x3",
+			"2x2": "black_2x2",
+			"L-3": "orange_l3",
+		},
+		"favorites": [],
+		"wishlist": [],
+		"bgm_enabled": true,
+		"sfx_enabled": true,
+		"fx_enabled": true,
+		"telemetry_remote_enabled": false,
+		"telemetry_remote_url": "",
+		"locale": "vi",
+	}
+
+
+func load_save() -> void:
+	data = _default_data()
+	if not FileAccess.file_exists(SAVE_PATH):
+		save_data()
+		return
+	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if file == null:
+		return
+	var text := file.get_as_text()
+	file.close()
+	var parsed: Variant = JSON.parse_string(text)
+	if parsed is Dictionary:
+		_merge_dict(data, parsed)
+
+
+func _merge_dict(target: Dictionary, src: Dictionary) -> void:
+	for k in src.keys():
+		if target.has(k) and target[k] is Dictionary and src[k] is Dictionary:
+			_merge_dict(target[k], src[k])
+		else:
+			target[k] = src[k]
+
+
+func save_data() -> void:
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_string(JSON.stringify(data, "\t"))
+	file.close()
+	save_changed.emit()
+
+
+func get_stars(level_id: int) -> int:
+	var stars_dict: Dictionary = data.get("stars", {})
+	return int(stars_dict.get(str(level_id), 0))
+
+
+func get_total_stars() -> int:
+	var total := 0
+	var stars_dict: Dictionary = data.get("stars", {})
+	for v in stars_dict.values():
+		total += int(v)
+	return total
+
+
+func record_level_win(level_id: int, stars_earned: int) -> void:
+	var stars_dict: Dictionary = data.get("stars", {})
+	var key := str(level_id)
+	var prev := int(stars_dict.get(key, 0))
+	if stars_earned > prev:
+		stars_dict[key] = stars_earned
+	data["stars"] = stars_dict
+	var next_lv := mini(10, level_id + 1)
+	if next_lv > int(data.get("highest_unlocked", 1)):
+		data["highest_unlocked"] = next_lv
+	if level_id == 1:
+		data["ftue_completed"] = true
+	save_data()
+
+
+func is_level_unlocked(level_id: int) -> bool:
+	return level_id <= int(data.get("highest_unlocked", 1))
+
+
+func is_ftue_completed() -> bool:
+	return bool(data.get("ftue_completed", false))
+
+
+func get_fish() -> int:
+	return int(data.get("fish", 0))
+
+
+func add_fish(amount: int, reason: String = "reward") -> void:
+	if amount == 0:
+		return
+	data["fish"] = maxi(0, get_fish() + amount)
+	save_data()
+	currency_changed.emit()
+	if has_node("/root/AnalyticsManager"):
+		AnalyticsManager.track("currency_change", {
+			"currency": "fish",
+			"delta": amount,
+			"balance": data["fish"],
+			"reason": reason,
+		})
+
+
+func get_tickets() -> int:
+	return int(data.get("tickets", 0))
+
+
+func add_tickets(amount: int, reason: String = "reward") -> void:
+	if amount == 0:
+		return
+	data["tickets"] = maxi(0, get_tickets() + amount)
+	save_data()
+	currency_changed.emit()
+	if has_node("/root/AnalyticsManager"):
+		AnalyticsManager.track("currency_change", {
+			"currency": "tickets",
+			"delta": amount,
+			"balance": data["tickets"],
+			"reason": reason,
+		})
+
+
+func get_booster_count(booster_id: String) -> int:
+	var b: Dictionary = data.get("boosters", {})
+	return int(b.get(booster_id, 0))
+
+
+func consume_booster(booster_id: String) -> bool:
+	var cur := get_booster_count(booster_id)
+	if cur <= 0:
+		return false
+	var b: Dictionary = data.get("boosters", {})
+	b[booster_id] = cur - 1
+	data["boosters"] = b
+	save_data()
+	return true
+
+
+func add_booster(booster_id: String, amount: int) -> void:
+	var b: Dictionary = data.get("boosters", {})
+	b[booster_id] = maxi(0, int(b.get(booster_id, 0)) + amount)
+	data["boosters"] = b
+	save_data()
+
+
+func get_equipped_skin(shape_id: String, fallback_skin: String = "") -> String:
+	var eq: Dictionary = data.get("equipped_skins", {})
+	if eq.has(shape_id) and str(eq[shape_id]) != "":
+		return str(eq[shape_id])
+	return fallback_skin
+
+
+func equip_skin(shape_id: String, skin_id: String) -> void:
+	var eq: Dictionary = data.get("equipped_skins", {})
+	eq[shape_id] = skin_id
+	data["equipped_skins"] = eq
+	save_data()
+	if has_node("/root/AnalyticsManager"):
+		AnalyticsManager.track("skin_equip", {"shape_id": shape_id, "skin_id": skin_id})
+
+
+func is_favorite(skin_id: String) -> bool:
+	return (data.get("favorites", []) as Array).has(skin_id)
+
+
+func toggle_favorite(skin_id: String) -> bool:
+	var favs: Array = data.get("favorites", [])
+	var now_fav := false
+	if favs.has(skin_id):
+		favs.erase(skin_id)
+	else:
+		favs.append(skin_id)
+		now_fav = true
+	data["favorites"] = favs
+	save_data()
+	if has_node("/root/AnalyticsManager"):
+		AnalyticsManager.track("skin_favorite_toggle", {"skin_id": skin_id, "value": now_fav})
+	return now_fav
+
+
+func is_wishlisted(skin_id: String) -> bool:
+	return (data.get("wishlist", []) as Array).has(skin_id)
+
+
+func toggle_wishlist(skin_id: String) -> bool:
+	var wl: Array = data.get("wishlist", [])
+	var now_wl := false
+	if wl.has(skin_id):
+		wl.erase(skin_id)
+	else:
+		wl.append(skin_id)
+		now_wl = true
+	data["wishlist"] = wl
+	save_data()
+	if has_node("/root/AnalyticsManager"):
+		AnalyticsManager.track("skin_wishlist_toggle", {"skin_id": skin_id, "value": now_wl})
+	return now_wl
+
+
+func set_setting(key: String, value: Variant) -> void:
+	data[key] = value
+	save_data()
+	settings_changed.emit()
+	if has_node("/root/AnalyticsManager"):
+		AnalyticsManager.track("settings_toggle", {"key": key, "value": value})
+
+
+func is_bgm_enabled() -> bool:
+	return bool(data.get("bgm_enabled", true))
+
+
+func is_sfx_enabled() -> bool:
+	return bool(data.get("sfx_enabled", true))
+
+
+func is_fx_enabled() -> bool:
+	return bool(data.get("fx_enabled", true))
+
+
+func is_telemetry_remote_enabled() -> bool:
+	return bool(data.get("telemetry_remote_enabled", false))
+
+
+func get_telemetry_remote_url() -> String:
+	return str(data.get("telemetry_remote_url", ""))
+
+
+func get_locale() -> String:
+	return str(data.get("locale", "vi"))
+
+
+func tr_text(vi_text: String, en_text: String) -> String:
+	return en_text if get_locale() == "en" else vi_text
