@@ -854,7 +854,7 @@ func _refresh_skins_list() -> void:
 		ch.queue_free()
 	var defs := [
 		["CREAM (1×1)", HUB_DIR + "avatars/av_cream.webp", "Default • Cozy Pajama • Pastel"],
-		["CALICO (1×2)", HUB_DIR + "avatars/av_calico.webp", "Default • Cozy Pajama • Pastel"],
+		["CALICO (1×2)", HUB_DIR + "avatars/av_calico.webp", null],
 		["MIDNIGHT (1×3)", HUB_DIR + "avatars/av_black.webp", "Default • Cozy Pajama • Starry"],
 		["SILVER (2×2)", HUB_DIR + "avatars/av_grey.webp", "Default • Cozy Pajama • Pastel"],
 		["ORANGE (L-3)", HUB_DIR + "avatars/av_orange.webp", "Default • Cozy Pajama • Starry"],
@@ -898,11 +898,48 @@ func _refresh_skins_list() -> void:
 		tl.add_theme_color_override("font_color", Color("#5C3D32"))
 		vb.add_child(tl)
 
+		if d[2] == null:
+			_add_calico_picker(vb)
+			continue
+
 		var sl := Label.new()
 		sl.text = d[2]
 		sl.add_theme_font_size_override("font_size", 14)
 		sl.add_theme_color_override("font_color", Color("#8C6F5D"))
 		vb.add_child(sl)
+
+
+func _add_calico_picker(parent: Control) -> void:
+	var picker := OptionButton.new()
+	picker.name = "CalicoPreset"
+	picker.custom_minimum_size = Vector2(0, 88)
+	picker.add_theme_font_size_override("font_size", 24)
+	var style := StyleBoxFlat.new()
+	style.set_corner_radius_all(16)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	style.set_border_width_all(2)
+	style.border_color = Color("#947061")
+	for state in ["normal", "hover", "pressed", "hover_pressed"]:
+		var panel := style.duplicate() as StyleBoxFlat
+		panel.bg_color = Color("#C0EADB") if state == "normal" else Color("#A3DAC8")
+		picker.add_theme_stylebox_override(state, panel)
+		picker.add_theme_color_override("font_color" if state == "normal" else "font_" + state + "_color", Color("#5C403B"))
+	var current := SaveManager.get_equipped_preset("calico_1x2")
+	var options := [
+		["", "Auto"], ["default", "Default"], ["pastel_cafe", "Moon Headband"],
+		["cozy_pajama", "Sleep Mask"], ["starry_pajama", "Moon Bow"],
+	]
+	for option in options:
+		picker.add_item(option[1])
+		var index := picker.item_count - 1
+		picker.set_item_metadata(index, option[0])
+		if option[0] == current:
+			picker.select(index)
+	picker.item_selected.connect(func(index: int) -> void:
+		SaveManager.equip_skin("1x2", "calico_1x2", str(picker.get_item_metadata(index)))
+	)
+	parent.add_child(picker)
 
 
 # ==============================================================================

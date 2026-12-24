@@ -132,6 +132,8 @@ var _accessory_shadows_enabled: bool = true
 var _accessory_defs: Array = []
 static var _acc_tex_cache: Dictionary = {}
 static var _acc_meta_cache: Dictionary = {}
+static var _calico_anchors: Dictionary = {}
+var _frame_anchors: Dictionary = {}
 var procedural_body: Node2D = null
 var overlay_ui: Node2D = null
 var status_bubble: CatStatusBubble = null
@@ -195,14 +197,15 @@ func normalize_rotation_deg(deg: int) -> int:
 	return steps * 90
 
 
-func setup(cat_def: Dictionary, p_cell_size: float) -> void:
+func setup(cat_def: Dictionary, p_cell_size: float, gameplay: bool = true) -> void:
 	cat_id = str(cat_def.get("id", "cat"))
 	shape_id = str(cat_def.get("shape_id", "1x1"))
-	var default_skin := str(cat_def.get("skin_id", cat_id))
-	skin_id = default_skin
-	var eq := SaveManager.get_equipped_skin(shape_id, default_skin)
-	if eq != "" and LevelData.skins_by_id.has(default_skin):
-		skin_id = default_skin if default_skin != "" else eq
+	skin_id = str(cat_def.get("skin_id", cat_id))
+	if gameplay and shape_id == "1x2":
+		var equipped := SaveManager.get_equipped_skin(shape_id)
+		var entry: Dictionary = LevelData.skins_by_id.get(equipped, {})
+		if entry.get("shape_id") == shape_id and equipped in SaveManager.data.get("owned_skins", []):
+			skin_id = equipped
 
 	wants.clear()
 	for w in cat_def.get("wants", []):
@@ -225,6 +228,8 @@ func setup(cat_def: Dictionary, p_cell_size: float) -> void:
 
 	_build_hierarchy()
 	_try_load_textures()
+	if gameplay and skin_id == "calico_1x2" and has_anim_sheets():
+		_frame_anchors = _load_calico_anchors()
 	_try_attach_cutout_rig()
 	_refresh_visuals()
 
@@ -485,7 +490,8 @@ func _play_sheet_mode(mode: String) -> void:
 				_sheet_holding_last = true
 
 	_apply_sheet_frame()
-	_update_accessory_transforms()
+	if _frame_anchors.is_empty():
+		_update_accessory_transforms()
 
 
 func _apply_sheet_frame() -> void:
@@ -525,6 +531,9 @@ func _apply_sheet_frame() -> void:
 		_shadow_mat.set_shader_parameter("frame_uv_rect", _current_frame_uv_rect)
 	if shadow_sprite != null and body_sprite != null and body_sprite.visible:
 		shadow_sprite.texture = body_sprite.texture
+	# Same frame on reverse, hold and multi-frame steps, before the tween callback.
+	if not _frame_anchors.is_empty() and not _accessory_defs.is_empty():
+		_update_accessory_transforms()
 
 
 func _step_anim_sheet(delta: float) -> void:
@@ -936,10 +945,11 @@ func set_expression_state(new_expr: ExprState) -> void:
 					elif _sheet_mode != "IDLE" and _sheet_mode != "REACT_TRANSIENT":
 						_play_sheet_mode("IDLE")
 
-	# Hide any future texture swap (awake <-> sleep <-> react) at the bottom of a 90ms squash dip
-	if motion_rig != null and anim_state != AnimState.DRAGGING and anim_state != AnimState.HOVER_PICKUP and anim_state != AnimState.HINT_GHOST:
-		if _expr_tween != null and _expr_tween.is_valid():
-			_expr_tween.kill()
+	# Cancel a pending Calico swap even when the next state bypasses squash.
+	var squash := motion_rig != null and anim_state not in [AnimState.DRAGGING, AnimState.HOVER_PICKUP, AnimState.HINT_GHOST]
+	if (squash or not _frame_anchors.is_empty()) and _expr_tween != null and _expr_tween.is_valid():
+		_expr_tween.kill()
+	if squash:
 		_expr_tween = create_tween()
 		_expr_tween.tween_property(motion_rig, "scale", Vector2(1.07, 0.90), 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		_expr_tween.tween_callback(func() -> void:
@@ -1282,6 +1292,62 @@ func _set_accessories(defs: Array) -> void:
 	_update_accessory_transforms()
 
 
+func _load_calico_anchors() -> Dictionary:
+	if not _calico_anchors.is_empty():
+		return _calico_anchors
+	var root: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/frame_anchors.json"))
+	if not (root is Dictionary) or root.get("version") != 1:
+		push_error("Missing or invalid Calico frame anchors")
+		return {}
+	var view: Dictionary = root.get("characters", {}).get(skin_id, {}).get("views", {}).get("gameplay", {})
+	var bindings: Dictionary = view.get("bindings", {})
+	if bindings.is_empty():
+		push_error("Missing Calico accessory bindings")
+		return {}
+	for key in bindings:
+		var binding: Dictionary = bindings[key]
+		# All three prototype items sit in front. Reject an unsupported matte explicitly.
+		if not binding.has_all(["offset", "rotation", "scale", "z_index"]) or binding.get("anchor") not in ["head", "neck", "body"] or binding.get("occlusion") != "none":
+			push_error("Invalid or unsupported Calico binding: " + str(key))
+			return {}
+	for key in ["idle", "to_sleep", "to_react"]:
+		var clip: Dictionary = view.get("clips", {}).get(key, {})
+		var meta: Dictionary = _sheet_clips.get(key, {}).get("meta", {})
+		var frames: Array = clip.get("frames", [])
+		if frames.is_empty() or frames.size() != meta.get("frame_count") or frames.size() != clip.get("frame_count") or clip.get("frame_size") != [meta.get("frame_w"), meta.get("frame_h")]:
+			push_error("Calico anchor metadata mismatch: " + key)
+			return {}
+		for i in frames.size():
+			if frames[i].get("index") != i or not frames[i].has_all(["head", "neck", "body"]):
+				push_error("Incomplete Calico anchors: %s/%d" % [key, i])
+				return {}
+	_calico_anchors = view
+	return view
+
+
+func _anchor_pose(slot: int, accessory: Dictionary) -> Dictionary:
+	if _frame_anchors.is_empty():
+		return {}
+	var key := "%s/%d/%s" % [current_skin_preset, slot, accessory.get("id", "")]
+	var binding: Dictionary = _frame_anchors.bindings.get(key, {})
+	if binding.is_empty():
+		return {}
+	var frame: Dictionary = _frame_anchors.clips[_sheet_clip_key].frames[_sheet_frame]
+	var edit: Dictionary = frame.get("overrides", {}).get(key, {})
+	var anchor: Dictionary = frame[binding.anchor]
+	var off: Array = edit.get("offset", binding.offset)
+	var factor: Array = edit.get("scale", binding.scale)
+	var local_scale := Vector2(anchor.scale[0], anchor.scale[1])
+	var pos := Vector2(anchor.xy[0], anchor.xy[1])
+	pos += (Vector2(off[0], off[1]) * local_scale).rotated(deg_to_rad(anchor.rotation))
+	return {
+		"point": pos,
+		"scale": local_scale * Vector2(factor[0], factor[1]),
+		"angle": float(anchor.rotation) + float(edit.get("rotation", binding.rotation)),
+		"z": int(edit.get("z_index", binding.z_index)),
+	}
+
+
 func _update_accessory_transforms() -> void:
 	if accessory_slots.is_empty():
 		return
@@ -1332,10 +1398,11 @@ func _update_accessory_transforms() -> void:
 				sh.visible = false
 			continue
 		var d: Dictionary = _accessory_defs[i]
+		var pose := _anchor_pose(i, d)
 		# Per-state transform override (SLEEP / REACT_HOLD / CATNIP) if defined
 		var st_map: Variant = d.get("state_transforms", {})
 		var st_ov: Dictionary = {}
-		if st_map is Dictionary and (st_map as Dictionary).has(state_key) and (st_map as Dictionary)[state_key] is Dictionary:
+		if pose.is_empty() and st_map is Dictionary and (st_map as Dictionary).has(state_key) and (st_map as Dictionary)[state_key] is Dictionary:
 			st_ov = (st_map as Dictionary)[state_key]
 
 		var is_enabled := bool(st_ov.get("enabled", d.get("enabled", true)))
@@ -1386,7 +1453,7 @@ func _update_accessory_transforms() -> void:
 		var base_flip_v := bool(st_ov.get("base_flip_v", d.get("base_flip_v", false)))
 
 		# Backward-compatible legacy state_offsets (applied only if state_transforms[state_key] isn't set)
-		if st_ov.is_empty():
+		if pose.is_empty() and st_ov.is_empty():
 			var st_offs: Variant = d.get("state_offsets", {})
 			if st_offs is Dictionary and (st_offs as Dictionary).has(state_key):
 				var off_arr: Variant = (st_offs as Dictionary)[state_key]
@@ -1397,6 +1464,11 @@ func _update_accessory_transforms() -> void:
 						rot_deg += float(off_arr[2])
 
 		var px_in_frame := Vector2(bx + u * bw, by + v * bh)
+		if not pose.is_empty():
+			px_in_frame = pose.point
+			scale_x *= pose.scale.x
+			scale_y *= pose.scale.y
+			rot_deg = pose.angle
 		var rel_from_bctr := px_in_frame - Vector2(bcx, bcy)
 		if sprite_flip_h and flip_follow:
 			rel_from_bctr.x = -rel_from_bctr.x
@@ -1414,7 +1486,7 @@ func _update_accessory_transforms() -> void:
 		var off_x := (0.5 - piv_u) * acc_sz.x * (-1.0 if sp.flip_h else 1.0)
 		var off_y := (0.5 - piv_v) * acc_sz.y * (-1.0 if sp.flip_v else 1.0)
 		sp.offset = Vector2(off_x, off_y)
-		var z_val := maxi(2, int(d.get("z_offset", 2)))
+		var z_val := int(pose.get("z", maxi(2, int(d.get("z_offset", 2)))))
 		sp.z_index = z_val
 		sp.visible = true
 
@@ -1435,7 +1507,7 @@ func _update_accessory_transforms() -> void:
 			sh.skew = sp.skew
 			sh.scale = sp.scale
 			sh.offset = sp.offset
-			sh.z_index = maxi(1, z_val - 1)
+			sh.z_index = z_val - 1
 			sh.visible = _accessory_shadows_enabled
 
 

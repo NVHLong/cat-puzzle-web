@@ -882,7 +882,8 @@ func _spawn_current_cat() -> void:
 	var cinfo: Dictionary = CAT_LIST[_cur_cat_idx]
 	_piece = CatPiece.new()
 	_stage_world.add_child(_piece)
-	_piece.setup({"id": cinfo["skin"], "shape_id": cinfo["shape"], "skin_id": cinfo["skin"]}, STAGE_CELL_SIZE)
+	# Edit the preset without gameplay equipment or frame corrections.
+	_piece.setup({"id": cinfo["skin"], "shape_id": cinfo["shape"], "skin_id": cinfo["skin"]}, STAGE_CELL_SIZE, false)
 	_piece.is_placed = false
 	_piece.set_rotation_deg(90 if _rot_90 else 0)
 	_piece.apply_skin_preset(_cur_preset)

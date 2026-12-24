@@ -1,0 +1,264 @@
+{
+  "version": 1,
+  "characters": {
+    "calico_1x2": {
+      "views": {
+        "gameplay": {
+          "bindings": {
+            "pastel_cafe/0/black_moon_headband": {"anchor": "head", "offset": [0, -9], "rotation": 0, "scale": [0.8, 0.85], "z_index": 3, "occlusion": "none"},
+            "cozy_pajama/0/calico_sleep_mask": {"anchor": "head", "offset": [0, 5], "rotation": 0, "scale": [0.96, 0.9], "z_index": 4, "occlusion": "none"},
+            "starry_pajama/0/cream_moon_bow": {"anchor": "neck", "offset": [0, -2], "rotation": 0, "scale": [1, 1], "z_index": 2, "occlusion": "none"}
+          },
+          "clips": {
+            "idle": {
+              "frame_size": [320, 168],
+              "frame_count": 12,
+              "frames": [
+                {
+                  "index": 0,
+                  "head": {"xy": [75, 39], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [74, 118], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 80], "rotation": 0, "scale": [1, 1.0]}
+                },
+                {
+                  "index": 1,
+                  "head": {"xy": [75, 38], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [74, 117], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 79], "rotation": 0, "scale": [1, 1.015]}
+                },
+                {
+                  "index": 2,
+                  "head": {"xy": [75, 37], "rotation": 2, "scale": [1, 0.99]},
+                  "neck": {"xy": [74, 116], "rotation": 1.0, "scale": [1, 0.99]},
+                  "body": {"xy": [135, 78], "rotation": 0, "scale": [1, 1.031]}
+                },
+                {
+                  "index": 3,
+                  "head": {"xy": [75, 37.5], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [74, 117], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 79], "rotation": 0, "scale": [1, 1.015]}
+                },
+                {
+                  "index": 4,
+                  "head": {"xy": [75, 38], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [74, 118], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 80], "rotation": 0, "scale": [1, 1.0]}
+                },
+                {
+                  "index": 5,
+                  "head": {"xy": [75, 39], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [74, 119], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 81], "rotation": 0, "scale": [1, 0.985]}
+                },
+                {
+                  "index": 6,
+                  "head": {"xy": [75, 39], "rotation": 3, "scale": [1.01, 1]},
+                  "neck": {"xy": [74, 119], "rotation": 1.5, "scale": [1.01, 1]},
+                  "body": {"xy": [135, 81], "rotation": 0, "scale": [1, 0.985]}
+                },
+                {
+                  "index": 7,
+                  "head": {"xy": [75, 38.5], "rotation": 3, "scale": [1.01, 1]},
+                  "neck": {"xy": [74, 118], "rotation": 1.5, "scale": [1.01, 1]},
+                  "body": {"xy": [135, 81], "rotation": 0, "scale": [1, 0.985]}
+                },
+                {
+                  "index": 8,
+                  "head": {"xy": [75, 38], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [74, 118], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 81], "rotation": 0, "scale": [1, 0.985]}
+                },
+                {
+                  "index": 9,
+                  "head": {"xy": [75, 39], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [74, 119], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 80], "rotation": 0, "scale": [1, 1.0]}
+                },
+                {
+                  "index": 10,
+                  "head": {"xy": [75, 40], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [74, 119], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 80], "rotation": 0, "scale": [1, 1.0]}
+                },
+                {
+                  "index": 11,
+                  "head": {"xy": [75, 39.5], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [74, 119], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 80], "rotation": 0, "scale": [1, 1.0]}
+                }
+              ]
+            },
+            "to_sleep": {
+              "frame_size": [320, 168],
+              "frame_count": 11,
+              "frames": [
+                {
+                  "index": 0,
+                  "head": {"xy": [73, 21.5], "rotation": 0, "scale": [0.99, 0.99]},
+                  "neck": {"xy": [73, 106], "rotation": 0.0, "scale": [0.99, 0.99]},
+                  "body": {"xy": [135, 79], "rotation": 0, "scale": [1, 1.015]}
+                },
+                {
+                  "index": 1,
+                  "head": {"xy": [74, 43], "rotation": 2, "scale": [0.99, 1]},
+                  "neck": {"xy": [73, 120], "rotation": 1.0, "scale": [0.99, 1]},
+                  "body": {"xy": [135, 81], "rotation": 0, "scale": [1, 0.985]},
+                  "overrides": {
+                    "cozy_pajama/0/calico_sleep_mask": {"offset": [0, 11], "scale": [1, 0.9]}
+                  }
+                },
+                {
+                  "index": 2,
+                  "head": {"xy": [74, 41], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [73, 119], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 81], "rotation": 0, "scale": [1, 0.985]},
+                  "overrides": {
+                    "cozy_pajama/0/calico_sleep_mask": {"offset": [0, 23], "scale": [1.08, 0.972]}
+                  }
+                },
+                {
+                  "index": 3,
+                  "head": {"xy": [74, 40], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [73, 118], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 81], "rotation": 0, "scale": [1, 0.985]},
+                  "overrides": {
+                    "cozy_pajama/0/calico_sleep_mask": {"offset": [0, 35], "scale": [1.18, 1.062]}
+                  }
+                },
+                {
+                  "index": 4,
+                  "head": {"xy": [74, 39], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [73, 117], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 80], "rotation": 0, "scale": [1, 1.0]},
+                  "overrides": {
+                    "cozy_pajama/0/calico_sleep_mask": {"offset": [0, 42], "scale": [1.25, 1.125]}
+                  }
+                },
+                {
+                  "index": 5,
+                  "head": {"xy": [74, 37.5], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [73, 116], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 79], "rotation": 0, "scale": [1, 1.015]},
+                  "overrides": {
+                    "cozy_pajama/0/calico_sleep_mask": {"offset": [0, 43], "scale": [1.25, 1.125]}
+                  }
+                },
+                {
+                  "index": 6,
+                  "head": {"xy": [74, 37.5], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [73, 116], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 79], "rotation": 0, "scale": [1, 1.015]},
+                  "overrides": {
+                    "cozy_pajama/0/calico_sleep_mask": {"offset": [0, 43], "scale": [1.25, 1.125]}
+                  }
+                },
+                {
+                  "index": 7,
+                  "head": {"xy": [74, 39], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [73, 118], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 81], "rotation": 0, "scale": [1, 0.985]},
+                  "overrides": {
+                    "cozy_pajama/0/calico_sleep_mask": {"offset": [0, 43], "scale": [1.25, 1.125]}
+                  }
+                },
+                {
+                  "index": 8,
+                  "head": {"xy": [74, 40], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [73, 119], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 81], "rotation": 0, "scale": [1, 0.985]},
+                  "overrides": {
+                    "cozy_pajama/0/calico_sleep_mask": {"offset": [0, 43], "scale": [1.25, 1.125]}
+                  }
+                },
+                {
+                  "index": 9,
+                  "head": {"xy": [74, 38.5], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [73, 117], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 80], "rotation": 0, "scale": [1, 1.0]},
+                  "overrides": {
+                    "cozy_pajama/0/calico_sleep_mask": {"offset": [0, 43], "scale": [1.25, 1.125]}
+                  }
+                },
+                {
+                  "index": 10,
+                  "head": {"xy": [74, 37], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [73, 116], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [135, 79], "rotation": 0, "scale": [1, 1.015]},
+                  "overrides": {
+                    "cozy_pajama/0/calico_sleep_mask": {"offset": [0, 43], "scale": [1.25, 1.125]}
+                  }
+                }
+              ]
+            },
+            "to_react": {
+              "frame_size": [320, 168],
+              "frame_count": 10,
+              "frames": [
+                {
+                  "index": 0,
+                  "head": {"xy": [72.5, 39], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [71, 118], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [134, 80], "rotation": 0, "scale": [1, 1.0]}
+                },
+                {
+                  "index": 1,
+                  "head": {"xy": [73, 37], "rotation": 4, "scale": [1, 0.99]},
+                  "neck": {"xy": [71, 116], "rotation": 2.0, "scale": [1, 0.99]},
+                  "body": {"xy": [134, 79], "rotation": 0, "scale": [1, 1.015]}
+                },
+                {
+                  "index": 2,
+                  "head": {"xy": [72.5, 39], "rotation": 2, "scale": [1.02, 1]},
+                  "neck": {"xy": [71, 118], "rotation": 1.0, "scale": [1.02, 1]},
+                  "body": {"xy": [134, 80], "rotation": 0, "scale": [1, 1.0]}
+                },
+                {
+                  "index": 3,
+                  "head": {"xy": [72.5, 39], "rotation": 2, "scale": [1.02, 1]},
+                  "neck": {"xy": [71, 118], "rotation": 1.0, "scale": [1.02, 1]},
+                  "body": {"xy": [134, 80], "rotation": 0, "scale": [1, 1.0]}
+                },
+                {
+                  "index": 4,
+                  "head": {"xy": [72.5, 39], "rotation": 2, "scale": [1.02, 1]},
+                  "neck": {"xy": [71, 118], "rotation": 1.0, "scale": [1.02, 1]},
+                  "body": {"xy": [134, 80], "rotation": 0, "scale": [1, 1.0]}
+                },
+                {
+                  "index": 5,
+                  "head": {"xy": [72.5, 37], "rotation": 1, "scale": [0.99, 1]},
+                  "neck": {"xy": [71, 117], "rotation": 0.5, "scale": [0.99, 1]},
+                  "body": {"xy": [134, 79], "rotation": 0, "scale": [1, 1.015]}
+                },
+                {
+                  "index": 6,
+                  "head": {"xy": [72.5, 39], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [71, 118], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [134, 81], "rotation": 0, "scale": [1, 0.985]}
+                },
+                {
+                  "index": 7,
+                  "head": {"xy": [72.5, 39], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [71, 118], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [134, 80], "rotation": 0, "scale": [1, 1.0]}
+                },
+                {
+                  "index": 8,
+                  "head": {"xy": [72.5, 40], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [71, 119], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [134, 81], "rotation": 0, "scale": [1, 0.985]}
+                },
+                {
+                  "index": 9,
+                  "head": {"xy": [72.5, 39], "rotation": 2, "scale": [1, 1]},
+                  "neck": {"xy": [71, 118], "rotation": 1.0, "scale": [1, 1]},
+                  "body": {"xy": [134, 81], "rotation": 0, "scale": [1, 0.985]}
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -41,6 +41,7 @@ func _default_data() -> Dictionary:
 			"2x2": "black_2x2",
 			"L-3": "orange_l3",
 		},
+		"equipped_presets": {},
 		"favorites": [],
 		"wishlist": [],
 		"bgm_enabled": true,
@@ -209,10 +210,19 @@ func get_equipped_skin(shape_id: String, fallback_skin: String = "") -> String:
 	return fallback_skin
 
 
-func equip_skin(shape_id: String, skin_id: String) -> void:
+func get_equipped_preset(skin_id: String) -> String:
+	var presets: Dictionary = data.get("equipped_presets", {})
+	return str(presets.get(skin_id, ""))
+
+
+func equip_skin(shape_id: String, skin_id: String, preset_id: String = "default") -> void:
 	var eq: Dictionary = data.get("equipped_skins", {})
 	eq[shape_id] = skin_id
 	data["equipped_skins"] = eq
+	if shape_id == "1x2" and skin_id == "calico_1x2":
+		var presets: Dictionary = data.get("equipped_presets", {})
+		presets[skin_id] = preset_id
+		data["equipped_presets"] = presets
 	save_data()
 	if has_node("/root/AnalyticsManager"):
 		AnalyticsManager.track("skin_equip", {"shape_id": shape_id, "skin_id": skin_id})

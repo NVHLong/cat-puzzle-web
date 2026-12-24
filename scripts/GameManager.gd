@@ -179,8 +179,12 @@ func start_level(level_id: int) -> void:
 			piece.is_placed = false
 			piece.grid_pos = Vector2i(-1, -1)
 
-		# Assign distinct skin preset for every cat on the board (never duplicate skin on same shape!)
+		# Keep the original distribution for other pieces and saves without a selection.
 		var chosen_preset := _pick_distinct_preset_for_cat(piece.shape_id, preset_pool, used_per_shape, used_global_count, start_offset)
+		if piece.skin_id == "calico_1x2":
+			var equipped := SaveManager.get_equipped_preset(piece.skin_id)
+			if equipped in preset_pool:
+				chosen_preset = equipped
 		piece.apply_skin_preset(chosen_preset)
 		if piece.locked_anchor:
 			piece.force_sleep_immediately()

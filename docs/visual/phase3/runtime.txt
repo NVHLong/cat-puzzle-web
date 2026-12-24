@@ -1,0 +1,46 @@
+[smoke]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+SHOT picker (720, 1280) 0
+[ART TODO] missing using_tinted_base:cream_1x1 for mochi_1x1
+SHOT lv8 (720, 1280) 0
+choice 3 piece p_calico -> calico_1x2 cozy_pajama
+choice 3 piece p_grey -> calico_1x2 cozy_pajama
+choice 3 piece p_tabby -> calico_1x2 cozy_pajama
+choice 1 piece p_calico -> calico_1x2 default
+choice 1 piece p_grey -> calico_1x2 default
+choice 1 piece p_tabby -> calico_1x2 default
+[ART TODO] missing awake_top.webp for orange_l3
+choice 2 piece p_calico -> calico_1x2 pastel_cafe
+choice 2 piece p_grey -> calico_1x2 pastel_cafe
+choice 2 piece p_tabby -> calico_1x2 pastel_cafe
+choice 4 piece p_calico -> calico_1x2 starry_pajama
+choice 4 piece p_grey -> calico_1x2 starry_pajama
+choice 4 piece p_tabby -> calico_1x2 starry_pajama
+choice 0 piece p_calico -> calico_1x2 default
+choice 0 piece p_grey -> calico_1x2 pastel_cafe
+choice 0 piece p_tabby -> calico_1x2 cozy_pajama
+SMOKE PASSED
+
+[motion]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+Captured motion frames: 231
+
+[baseline]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+fps 30 poses 33 samples 364 max local delta 28.4391403198242
+VALIDATION PASSED
+
+[test30]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+fps 30 poses 33 samples 364 max local delta 0.00023090737523
+VALIDATION PASSED
+
+[test60]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+fps 60 poses 33 samples 695 max local delta 0.00024651328567
+VALIDATION PASSED
