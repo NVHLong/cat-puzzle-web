@@ -1,0 +1,24 @@
+Batch 1.5 | phase5/ui-redesign | base db696bd
+QA copy of Main.tscn, portrait 720x1280, Compatibility, --fixed-fps 30, --audio-driver Dummy.
+Temporary profile | vi, FTUE completed, default currencies. No gameplay or Web export.
+Art source | ui/sheet_plus/Mobile_game_UI_sprite_sheet_06329c00.png
+Reference available locally | mockup/fed60736-e090-4e45-be3b-f8b41933ac95.webp (no _2 suffix)
+
+Final --headless --import and windowed capture | 0 ERROR / 0 WARNING
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+
+splash (720, 1280)
+CTA CHƠI NGAY true
+hub (720, 1280)
+PASS hit and feedback Shop
+PASS hit and feedback Gacha
+PASS hit and feedback Play
+PASS hit and feedback Cats
+PASS hit and feedback Rank
+PASS motion, FX pause, tab and resize retained custom button rect [P: (43.0, 58.0), S: (112.0, 115.0)]
+
+150 rendered frames at 30 fps. Each of 5 cats displayed all 12 frames, scale.y 0.977 to 1.023.
+Curtain -1.65 to +1.65 degrees, 120-frame period. FX off paused motion.
+Button checks used viewport hit testing and press/release signals. No level was started.
+Shop test rect survived rank > home and 720x1280 > 540x960 > 720x1280.

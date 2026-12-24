@@ -8,6 +8,8 @@
 [ext_resource type="FontVariation" path="res://assets/fonts/NunitoBlack.tres" id="font_Black"]
 [ext_resource type="FontVariation" path="res://assets/fonts/NunitoSemibold.tres" id="font_Semibold"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/hub/polish/start.webp" id="start"]
+
 [sub_resource type="Gradient" id="falloff"]
 offsets = PackedFloat32Array(0, 0.5, 1)
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.48, 1, 1, 1, 0)
@@ -69,32 +71,21 @@ corner_radius_top_right = 18
 corner_radius_bottom_left = 18
 corner_radius_bottom_right = 18
 
-[sub_resource type="StyleBoxFlat" id="Start"]
-bg_color = Color(0.431373, 0.768627, 0.560784, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 7
-border_color = Color(0.360784, 0.25098, 0.231373, 1)
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_left = 28
-corner_radius_bottom_right = 28
-shadow_color = Color(0.305882, 0.223529, 0.380392, 0.24)
-shadow_size = 8
-shadow_offset = Vector2(0, 5)
+[sub_resource type="StyleBoxTexture" id="Start"]
+texture = ExtResource("start")
+content_margin_left = 25.0
+content_margin_right = 25.0
+content_margin_top = 4.0
+content_margin_bottom = 10.0
+modulate_color = Color(1, 1, 1, 1)
 
-[sub_resource type="StyleBoxFlat" id="Pressed"]
-bg_color = Color(0.396078, 0.741176, 0.533333, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.360784, 0.25098, 0.231373, 1)
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_left = 28
-corner_radius_bottom_right = 28
+[sub_resource type="StyleBoxTexture" id="Pressed"]
+texture = ExtResource("start")
+content_margin_left = 25.0
+content_margin_right = 25.0
+content_margin_top = 11.0
+content_margin_bottom = 10.0
+modulate_color = Color(0.85, 0.88, 0.87, 1)
 
 [node name="Splash" type="ColorRect"]
 anchors_preset = 15
@@ -161,7 +152,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("Matte")
 clip_children = 2
 
-[node name="Portrait" type="TextureRect" parent="Center/Composition/Frame/Matte"]
+[node name="SplashArtwork" type="TextureRect" parent="Center/Composition/Frame/Matte"]
 layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
@@ -223,17 +214,21 @@ theme_override_styles/fill = SubResource("Progress")
 layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -160
-offset_top = 596
-offset_right = 160
-offset_bottom = 684
+offset_left = -157
+offset_top = 583
+offset_right = 157
+offset_bottom = 697
 grow_horizontal = 2
 visible = false
 text = "PLAY"
 theme_override_fonts/font = ExtResource("font_Black")
-theme_override_font_sizes/font_size = 32
-theme_override_colors/font_color = Color(0.207843, 0.137255, 0.152941, 1)
-theme_override_colors/font_hover_color = Color(0.207843, 0.137255, 0.152941, 1)
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(1, 1, 0.97, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 0.97, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 0.97, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 0.97, 1)
+theme_override_colors/font_outline_color = Color(0.360784, 0.25098, 0.231373, 1)
+theme_override_constants/outline_size = 7
 theme_override_styles/normal = SubResource("Start")
 theme_override_styles/hover = SubResource("Start")
 theme_override_styles/pressed = SubResource("Pressed")
@@ -248,5 +243,23 @@ theme_override_fonts/font = ExtResource("font_Semibold")
 theme_override_font_sizes/font_size = 28
 theme_override_colors/font_color = Color(0.360784, 0.25098, 0.231373, 1)
 text = "Tap to rotate, drag to place your cats."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Credit" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -180
+offset_top = -58
+offset_right = 180
+offset_bottom = -24
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("font_Semibold")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.360784, 0.25098, 0.231373, 0.65)
+text = "Dev by NVHLong"
 horizontal_alignment = 1
 vertical_alignment = 1
