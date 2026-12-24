@@ -21,3 +21,13 @@
 - **Kết quả kiểm thử `--export-release "Web" build/web/index.html`:**
   - `build/web/index.pck`: **`5,940` bytes -> `23,709,936` bytes (`22.61 MB`)**, đóng gói đầy đủ scenes, scripts (`.gdc`), shaders, `data/*.json`, `assets/cats/`, `assets/ui/`, và `assets/audio/` (4 BGM + 10 SFX mới).
   - Kiểm chứng `godot --headless --quit-after 90`: **`0 ERROR / 0 WARNING`**.
+
+## 3. Khử viền xanh (`green fringe`) cho Calico (`calico_1x2`) & Orange (`orange_l3`) + Cập nhật `sheet_plus/*`
+- **`export_presets.cfg`:** cập nhật `exclude_filter="raw_assets/*,docs/*,tools/*,build/*,sheet_plus/*"` để không đóng gói nhầm UI sheet nguồn.
+- **Script:** `tools/despill_cats.py`
+- **Backup gốc:** `raw_assets/backup_calico_orange/{calico_1x2,orange_l3}/` (không commit lên Git).
+- **Kết quả đo lại sau đóng WebP lossless (`alpha_diff_px = 0` trên cả 6 sheet):**
+  - **`calico_1x2` (33 frames):** trung vị **`11.0 -> 0.0` px (-100.0%)**, đỉnh **`33 -> 0` px** (`to_sleep F05`), tổng **`420 -> 0` px (-100.0%)**.
+  - **`orange_l3` (33 frames):** trung vị **`4.0 -> 0.0` px (-100.0%)**, đỉnh **`14 -> 0` px** (`to_sleep F02`), tổng **`135 -> 0` px (-100.0%)**.
+  - Ảnh QA `1×` & `6×` trên `#FFF8EA` và `#241E33`: [`calico_orange_despill_qa.png`](calico_orange_despill_qa.png)
+  - Bảng số đo chi tiết 66 frame: [`calico_orange_despill_metrics.csv`](calico_orange_despill_metrics.csv)
