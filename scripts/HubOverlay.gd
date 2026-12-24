@@ -11,9 +11,10 @@ const TABS := ["shop", "gacha", "cats", "rank"]
 @onready var _nav: Control = $BottomNav
 @onready var _light: ColorRect = $Room/Light
 @onready var _cats: Node2D = $HomePage/RugGroup/Cats
+@onready var _curtain: TextureRect = $Room/Curtain
+@onready var _curtain_rest: float = _curtain.rotation
 
 var _active_page := "home"
-var _light_time := 0.0
 var _ambient: Array[Tween] = []
 
 
@@ -34,35 +35,51 @@ func _setup_ambient_motion() -> void:
 	# Local randomness keeps the cosmetic clocks independent of gameplay RNG.
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
+	# The scene crops frame 10 of each to_sleep sheet. Its origin sits at the paws.
 	for cat in _cats.get_children():
 		var art := cat.get_node("Art") as Sprite2D
-		var fps := rng.randf_range(7.0, 9.0)
-		var hold := rng.randf_range(1.1, 2.6)
-		var idle := create_tween().set_loops()
-		idle.tween_interval(hold)
-		for i in range(art.hframes * art.vframes):
-			idle.tween_callback(art.set_frame.bind(i))
-			idle.tween_interval(1.0 / fps)
-		idle.tween_callback(art.set_frame.bind(0))
-		idle.custom_step(rng.randf_range(0.0, hold * 0.8))
-		_ambient.append(idle)
-		# Art's authored offset puts its local origin at the paws.
+		var half_period := rng.randf_range(1.9, 2.4)
 		var rest := art.scale.y
-		_sway(art, ^"scale:y", rest, rest * 0.023, rng.randf_range(2.8, 4.1), rng)
-	var curtain := $Room/Curtain as TextureRect
-	_sway(curtain, ^"rotation", curtain.rotation, deg_to_rad(1.65), 4.0, rng)
+		var breath := create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		breath.tween_property(art, ^"scale:y", rest * 1.023, half_period).from(rest * 0.977)
+		breath.tween_property(art, ^"scale:y", rest * 0.977, half_period)
+		var phase := (cat.get_index() + rng.randf_range(0.0, 0.4)) / _cats.get_child_count()
+		breath.custom_step(phase * 2.0 * half_period)
+		_ambient.append(breath)
+		var zzz := cat.get_node_or_null("Zzz") as Label
+		if zzz:
+			_float_zzz(zzz, cat.get_index() * 0.92)
+
+	# One clock for the fabric, the beams and their brightness.
+	var breeze := create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	breeze.tween_method(_set_daylight, -1.0, 1.0, 2.8)
+	breeze.tween_method(_set_daylight, 1.0, -1.0, 2.8)
+	_ambient.append(breeze)
 
 
-func _sway(item: Node, property: NodePath, rest: float, amplitude: float, period: float, rng: RandomNumberGenerator) -> void:
+func _set_daylight(phase: float) -> void:
+	_curtain.rotation = _curtain_rest + deg_to_rad(1.65) * phase
+	(_light.material as ShaderMaterial).set_shader_parameter("phase", phase)
+
+
+func _float_zzz(zzz: Label, start: float) -> void:
+	var origin := zzz.position
+	var drift := Vector2(9, -38) / (zzz.get_parent() as Node2D).scale
 	var tween := create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(item, property, rest + amplitude, period * 0.5).from(rest - amplitude)
-	tween.tween_property(item, property, rest - amplitude, period * 0.5)
-	tween.custom_step(rng.randf_range(0.0, period))
+	tween.tween_property(zzz, "position", origin + drift, 3.6).from(origin)
+	tween.parallel().tween_property(zzz, ^"modulate:a", 0.68, 1.35).from(0.0)
+	tween.parallel().tween_property(zzz, ^"modulate:a", 0.0, 1.8).from(0.68).set_delay(1.8)
+	tween.tween_interval(1.2)
+	tween.custom_step(start)
 	_ambient.append(tween)
 
 
 func _sync_motion() -> void:
 	var enabled := is_visible_in_tree() and _active_page == "home" and SaveManager.is_fx_enabled()
+	for cat in _cats.get_children():
+		var zzz := cat.get_node_or_null("Zzz") as Label
+		if zzz:
+			zzz.visible = enabled
 	for tween in _ambient:
 		if enabled:
 			tween.play()
@@ -86,6 +103,7 @@ func set_active_page(page_key: String) -> void:
 	$Overlays.visible = $Gacha.visible
 	_data_tabs.show_tab(page_key)
 	$TopBar/Yarn.visible = page_key != "home"
+	$BottomNav/Play.set_selected(page_key == "home")
 	for key in TABS:
 		_nav.get_node(key.capitalize()).set_selected(key == page_key)
 	refresh_currencies()
@@ -99,11 +117,3 @@ func refresh_currencies() -> void:
 	$Gacha.refresh_currencies()
 	_light.visible = SaveManager.is_fx_enabled() and _active_page in ["home", "gacha"]
 	_sync_motion()
-
-
-func _process(delta: float) -> void:
-	if not is_visible_in_tree():
-		return
-	if _light.visible:
-		_light_time += delta
-		(_light.material as ShaderMaterial).set_shader_parameter("time_sec", _light_time)

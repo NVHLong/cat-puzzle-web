@@ -1,0 +1,28 @@
+Batch 1.6 | phase5/ui-redesign | base f517188
+QA copy of Main.tscn | 720x1280 | Compatibility | --fixed-fps 30 --audio-driver Dummy
+Temporary profile | vi | FTUE completed. Theme and sleep sheets from f517188.
+Scope | Hub and taskbar through World Map. No level started or Web export.
+
+Windowed run | 0 ERROR / 0 WARNING
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+
+hub (720, 1280)
+PASS lift, rim, brightness Play
+PASS lift, rim, brightness Rank
+Rank (720, 1280)
+PASS lift, rim, brightness Shop
+Shop (720, 1280)
+PASS lift, rim, brightness Gacha
+Gacha (720, 1280)
+PASS lift, rim, brightness Cats
+Cats (720, 1280)
+PASS lift, rim, brightness Play
+Play (720, 1280)
+PASS PLAY > map
+PASS FX pause and viewport resize, preserved button rect [P: (43.0, 58.0), S: (112.0, 115.0)]
+
+180 rendered frames at 30 fps. All 5 cats hold to_sleep frame 10, scale.y 0.977 to 1.023.
+Curtain and sunlight shared a 168-frame cycle (5.6 s). Zzz on Calico, Orange, Midnight.
+Viewport clicks verified 9 px lift, highlighted rim and 100% vs 85% face tint.
+PLAY is selected on Home. Tapping the active CATS tab returned to Home.

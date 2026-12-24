@@ -9,11 +9,11 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/TitleSign.tscn" id="sign"]
 [ext_resource type="Texture2D" path="res://assets/ui/hub/home/rug_oval_lavender.webp" id="rug"]
 [ext_resource type="Shader" path="res://shaders/cat_silhouette_shadow.gdshader" id="shadow"]
-[ext_resource type="Texture2D" path="res://assets/ui/hub/home/cats/home_calico_sheet.webp" id="calico"]
-[ext_resource type="Texture2D" path="res://assets/ui/hub/home/cats/home_grey_sheet.webp" id="grey"]
-[ext_resource type="Texture2D" path="res://assets/ui/hub/home/cats/home_cream_sheet.webp" id="cream"]
-[ext_resource type="Texture2D" path="res://assets/ui/hub/home/cats/home_orange_sheet.webp" id="orange"]
-[ext_resource type="Texture2D" path="res://assets/ui/hub/home/cats/home_black_sheet.webp" id="black"]
+[ext_resource type="Texture2D" path="res://assets/cats/1x2/calico_1x2/to_sleep_sheet.webp" id="sleep_Calico"]
+[ext_resource type="Texture2D" path="res://assets/cats/2x2/black_2x2/to_sleep_sheet.webp" id="sleep_Silver"]
+[ext_resource type="Texture2D" path="res://assets/cats/1x1/cream_1x1/to_sleep_sheet.webp" id="sleep_Cream"]
+[ext_resource type="Texture2D" path="res://assets/cats/L-3/orange_l3/to_sleep_sheet.webp" id="sleep_Orange"]
+[ext_resource type="Texture2D" path="res://assets/cats/1x3/white_1x3/to_sleep_sheet.webp" id="sleep_Midnight"]
 [ext_resource type="Texture2D" path="res://assets/ui/shelf/decor_sprout_pot.webp" id="fern_pot"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/corner_props/prop_moon_pillow.webp" id="moon_pillow"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/corner_props/prop_pink_slippers.webp" id="pink_slippers"]
@@ -51,8 +51,11 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(0.5, 0)
 
-[sub_resource type="CanvasItemMaterial" id="glow_add"]
-blend_mode = 1
+[sub_resource type="ShaderMaterial" id="SelectedRim"]
+shader = ExtResource("shadow")
+shader_parameter/shadow_color = Color(1, 0.985, 0.76, 1)
+shader_parameter/shadow_alpha = 1.0
+shader_parameter/feather_px = 4
 
 [sub_resource type="ShaderMaterial" id="RugShadow"]
 shader = ExtResource("shadow")
@@ -188,19 +191,8 @@ offset_bottom = 117
 grow_horizontal = 2
 mouse_filter = 2
 
-[node name="Glow" type="TextureRect" parent="Room/Lamp"]
-layout_mode = 1
-offset_left = -68
-offset_top = 15
-offset_right = 164
-offset_bottom = 209
-mouse_filter = 2
-expand_mode = 1
-texture = SubResource("soft")
-material = SubResource("glow_add")
-modulate = Color(1, 0.858824, 0.529412, 0.42)
-
 [node name="Pendant" type="TextureRect" parent="Room/Lamp"]
+modulate = Color(0.94, 0.925, 0.92, 1)
 layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
@@ -265,89 +257,134 @@ texture = ExtResource("rug")
 [node name="Cats" type="Node2D" parent="HomePage/RugGroup"]
 
 [node name="Calico" type="Node2D" parent="HomePage/RugGroup/Cats"]
-position = Vector2(232, 174)
-scale = Vector2(0.97771, 0.97771)
+position = Vector2(219, 148)
+scale = Vector2(0.94, 0.94)
 
 [node name="Shadow" type="Sprite2D" parent="HomePage/RugGroup/Cats/Calico"]
-position = Vector2(12, 5)
+position = Vector2(10, 3)
 texture = SubResource("soft")
-scale = Vector2(1.427, 0.405)
+scale = Vector2(2.084, 0.382)
 modulate = Color(0.405, 0.225, 0.325, 0.38)
 
 [node name="Art" type="Sprite2D" parent="HomePage/RugGroup/Cats/Calico"]
-texture = ExtResource("calico")
-offset = Vector2(0, -92.4)
-hframes = 4
-vframes = 3
-frame = 0
+texture = ExtResource("sleep_Calico")
+offset = Vector2(35, -64)
+region_enabled = true
+region_rect = Rect2(324, 512, 320, 168)
+region_filter_clip_enabled = true
+
+[node name="Zzz" type="Label" parent="HomePage/RugGroup/Cats/Calico"]
+modulate = Color(1, 1, 1, 0)
+offset_left = -103
+offset_top = -152
+offset_right = -21
+offset_bottom = -102
+rotation = -0.25
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("font_Black")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.4, 0.28, 0.48, 1)
+theme_override_colors/font_outline_color = Color(1, 0.99, 0.93, 1)
+theme_override_constants/outline_size = 6
+text = "Zzz"
 
 [node name="Silver" type="Node2D" parent="HomePage/RugGroup/Cats"]
-position = Vector2(455, 175)
-scale = Vector2(1.01049, 1.01049)
+position = Vector2(430, 160)
+scale = Vector2(0.58, 0.58)
 
 [node name="Shadow" type="Sprite2D" parent="HomePage/RugGroup/Cats/Silver"]
-position = Vector2(12, 5)
+position = Vector2(10, 3)
 texture = SubResource("soft")
-scale = Vector2(1.804, 0.405)
+scale = Vector2(1.91, 0.62)
 modulate = Color(0.405, 0.225, 0.325, 0.38)
 
 [node name="Art" type="Sprite2D" parent="HomePage/RugGroup/Cats/Silver"]
-texture = ExtResource("grey")
-offset = Vector2(0, -79.64)
-hframes = 4
-vframes = 3
-frame = 4
+texture = ExtResource("sleep_Silver")
+offset = Vector2(-34, -147)
+region_enabled = true
+region_rect = Rect2(404, 1004, 400, 332)
+region_filter_clip_enabled = true
 
 [node name="Cream" type="Node2D" parent="HomePage/RugGroup/Cats"]
-position = Vector2(132, 325)
-scale = Vector2(1.02321, 1.02321)
+position = Vector2(135, 324)
+scale = Vector2(0.735, 0.735)
 
 [node name="Shadow" type="Sprite2D" parent="HomePage/RugGroup/Cats/Cream"]
-position = Vector2(12, 5)
+position = Vector2(10, 3)
 texture = SubResource("soft")
-scale = Vector2(1.765, 0.405)
+scale = Vector2(1.609, 0.489)
 modulate = Color(0.405, 0.225, 0.325, 0.38)
 
 [node name="Art" type="Sprite2D" parent="HomePage/RugGroup/Cats/Cream"]
-texture = ExtResource("cream")
-offset = Vector2(0, -62.92)
-hframes = 4
-vframes = 3
-frame = 7
+texture = ExtResource("sleep_Cream")
+offset = Vector2(-6, -96)
+region_enabled = true
+region_rect = Rect2(260, 674, 256, 222)
+region_filter_clip_enabled = true
 
 [node name="Orange" type="Node2D" parent="HomePage/RugGroup/Cats"]
-position = Vector2(566, 344)
-scale = Vector2(0.98438, 0.98438)
+position = Vector2(566, 341)
+scale = Vector2(0.66, 0.66)
 
 [node name="Shadow" type="Sprite2D" parent="HomePage/RugGroup/Cats/Orange"]
-position = Vector2(12, 5)
+position = Vector2(10, 3)
 texture = SubResource("soft")
-scale = Vector2(1.527, 0.405)
+scale = Vector2(1.892, 0.545)
 modulate = Color(0.405, 0.225, 0.325, 0.38)
 
 [node name="Art" type="Sprite2D" parent="HomePage/RugGroup/Cats/Orange"]
-texture = ExtResource("orange")
-offset = Vector2(0, -82.28)
-hframes = 4
-vframes = 3
-frame = 0
+texture = ExtResource("sleep_Orange")
+offset = Vector2(-2, -131)
+region_enabled = true
+region_rect = Rect2(610, 646, 302, 320)
+region_filter_clip_enabled = true
+
+[node name="Zzz" type="Label" parent="HomePage/RugGroup/Cats/Orange"]
+modulate = Color(1, 1, 1, 0)
+offset_left = -49
+offset_top = -307
+offset_right = 33
+offset_bottom = -257
+rotation = -0.25
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("font_Black")
+theme_override_font_sizes/font_size = 35
+theme_override_colors/font_color = Color(0.4, 0.28, 0.48, 1)
+theme_override_colors/font_outline_color = Color(1, 0.99, 0.93, 1)
+theme_override_constants/outline_size = 9
+text = "Zzz"
 
 [node name="Midnight" type="Node2D" parent="HomePage/RugGroup/Cats"]
-position = Vector2(349, 362)
-scale = Vector2(1.07907, 1.07907)
+position = Vector2(344, 351)
+scale = Vector2(0.725, 0.725)
 
 [node name="Shadow" type="Sprite2D" parent="HomePage/RugGroup/Cats/Midnight"]
-position = Vector2(12, 5)
+position = Vector2(10, 3)
 texture = SubResource("soft")
-scale = Vector2(1.705, 0.405)
+scale = Vector2(2.559, 0.455)
 modulate = Color(0.405, 0.225, 0.325, 0.38)
 
 [node name="Art" type="Sprite2D" parent="HomePage/RugGroup/Cats/Midnight"]
-texture = ExtResource("black")
-offset = Vector2(0, -66.88)
-hframes = 4
-vframes = 3
-frame = 9
+texture = ExtResource("sleep_Midnight")
+offset = Vector2(16, -58)
+region_enabled = true
+region_rect = Rect2(2, 672, 384, 132)
+region_filter_clip_enabled = true
+
+[node name="Zzz" type="Label" parent="HomePage/RugGroup/Cats/Midnight"]
+modulate = Color(1, 1, 1, 0)
+offset_left = -98
+offset_top = -151
+offset_right = -16
+offset_bottom = -101
+rotation = -0.25
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("font_Black")
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(0.4, 0.28, 0.48, 1)
+theme_override_colors/font_outline_color = Color(1, 0.99, 0.93, 1)
+theme_override_constants/outline_size = 8
+text = "Zzz"
 
 [node name="Fern" type="Control" parent="HomePage"]
 layout_mode = 1
@@ -705,6 +742,21 @@ mouse_filter = 2
 expand_mode = 1
 texture = ExtResource("shop")
 
+[node name="Rim" type="TextureRect" parent="BottomNav/Shop/Face"]
+visible = false
+show_behind_parent = true
+material = SubResource("SelectedRim")
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -5
+offset_top = -5
+offset_right = 5
+offset_bottom = 5
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("shop")
+
 [node name="Text" type="Label" parent="BottomNav/Shop/Face"]
 layout_mode = 1
 anchor_right = 1
@@ -738,6 +790,21 @@ mouse_filter = 2
 expand_mode = 1
 texture = ExtResource("gacha")
 
+[node name="Rim" type="TextureRect" parent="BottomNav/Gacha/Face"]
+visible = false
+show_behind_parent = true
+material = SubResource("SelectedRim")
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -5
+offset_top = -5
+offset_right = 5
+offset_bottom = 5
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("gacha")
+
 [node name="Text" type="Label" parent="BottomNav/Gacha/Face"]
 layout_mode = 1
 anchor_right = 1
@@ -765,10 +832,10 @@ texture = ExtResource("dot")
 
 [node name="Play" type="TextureButton" parent="BottomNav"]
 layout_mode = 1
-offset_left = 280
-offset_top = 4
-offset_right = 440
-offset_bottom = 172
+offset_left = 276
+offset_top = 14
+offset_right = 444
+offset_bottom = 166
 ignore_texture_size = true
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -778,7 +845,23 @@ script = ExtResource("script_HubButton")
 layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
-pivot_offset = Vector2(80, 168)
+pivot_offset = Vector2(84, 152)
+stretch_mode = 5
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("play")
+
+[node name="Rim" type="TextureRect" parent="BottomNav/Play/Face"]
+visible = false
+show_behind_parent = true
+material = SubResource("SelectedRim")
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -5
+offset_top = -5
+offset_right = 5
+offset_bottom = 5
 mouse_filter = 2
 expand_mode = 1
 texture = ExtResource("play")
@@ -786,11 +869,11 @@ texture = ExtResource("play")
 [node name="Text" type="Label" parent="BottomNav/Play/Face"]
 layout_mode = 1
 anchor_right = 1
-offset_top = 104
-offset_bottom = 152
+offset_top = 92
+offset_bottom = 140
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("font_Black")
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 30
 theme_override_colors/font_color = Color(1, 1, 0.97, 1)
 text = "PLAY"
 horizontal_alignment = 1
@@ -814,6 +897,21 @@ layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
 pivot_offset = Vector2(54, 112)
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("cats")
+
+[node name="Rim" type="TextureRect" parent="BottomNav/Cats/Face"]
+visible = false
+show_behind_parent = true
+material = SubResource("SelectedRim")
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -5
+offset_top = -5
+offset_right = 5
+offset_bottom = 5
 mouse_filter = 2
 expand_mode = 1
 texture = ExtResource("cats")
@@ -847,6 +945,21 @@ layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
 pivot_offset = Vector2(54, 112)
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("rank")
+
+[node name="Rim" type="TextureRect" parent="BottomNav/Rank/Face"]
+visible = false
+show_behind_parent = true
+material = SubResource("SelectedRim")
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -5
+offset_top = -5
+offset_right = 5
+offset_bottom = 5
 mouse_filter = 2
 expand_mode = 1
 texture = ExtResource("rank")
