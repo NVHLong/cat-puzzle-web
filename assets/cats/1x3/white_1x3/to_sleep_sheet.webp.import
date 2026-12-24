@@ -3,15 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dsumm8ssw7i4"
-path="res://.godot/imported/to_sleep_sheet.webp-2731ba95afc9e77507d0fa20d2e4acde.ctex"
-metadata={
-"vram_texture": false
-}
+valid=false
 
 [deps]
 
 source_file="res://assets/cats/1x3/white_1x3/to_sleep_sheet.webp"
-dest_files=["res://.godot/imported/to_sleep_sheet.webp-2731ba95afc9e77507d0fa20d2e4acde.ctex"]
 
 [params]
 
