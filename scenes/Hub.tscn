@@ -1,0 +1,1122 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/cozy_25d_theme.tres" id="theme"]
+[ext_resource type="Script" path="res://scripts/HubOverlay.gd" id="Hub"]
+[ext_resource type="Texture2D" path="res://assets/ui/shelf/wall_stripe_base.webp" id="wall"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/home/floor_home_wood.webp" id="floor"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/corner_props/prop_cream_curtain.webp" id="cream_curtain"]
+[ext_resource type="Texture2D" path="res://assets/ui/shelf/lamp_pendant.webp" id="lamp"]
+[ext_resource type="PackedScene" path="res://scenes/ui/TitleSign.tscn" id="sign"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/home/rug_oval_lavender.webp" id="rug"]
+[ext_resource type="Shader" path="res://shaders/cat_silhouette_shadow.gdshader" id="shadow"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/home/cats/home_calico_sheet.webp" id="calico"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/home/cats/home_grey_sheet.webp" id="grey"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/home/cats/home_cream_sheet.webp" id="cream"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/home/cats/home_orange_sheet.webp" id="orange"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/home/cats/home_black_sheet.webp" id="black"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/corner_props/prop_fern_pot.webp" id="fern_pot"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/corner_props/prop_moon_pillow.webp" id="moon_pillow"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/corner_props/prop_pink_slippers.webp" id="pink_slippers"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/corner_props/prop_yarn_basket.webp" id="yarn_basket"]
+[ext_resource type="Script" path="res://scripts/HubGacha.gd" id="script_HubGacha"]
+[ext_resource type="Script" path="res://scripts/HubDataTabs.gd" id="script_HubDataTabs"]
+[ext_resource type="Shader" path="res://shaders/l3_light_rays.gdshader" id="light"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/atmosphere/l3_sunbeams_dust.webp" id="rays"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/atmosphere/l3_dappled_leaves.webp" id="leaves"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/icon_fish.webp" id="icon_fish"]
+[ext_resource type="FontVariation" path="res://assets/fonts/NunitoExtraBold.tres" id="font_ExtraBold"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/icon_ticket.webp" id="icon_ticket"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/icon_yarn.webp" id="icon_yarn"]
+[ext_resource type="Script" path="res://scripts/HubButton.gd" id="script_HubButton"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/btn_gear.webp" id="btn_gear"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/bar_wood_tile.webp" id="bar_wood_tile"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/bar_play_slot.webp" id="bar_play_slot"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/nav_shop.webp" id="nav_shop"]
+[ext_resource type="FontVariation" path="res://assets/fonts/NunitoBlack.tres" id="font_Black"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/nav_gacha.webp" id="nav_gacha"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/nav_cats.webp" id="nav_cats"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/nav_rank.webp" id="nav_rank"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/nav_play.webp" id="nav_play"]
+
+[sub_resource type="Gradient" id="falloff"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.48, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="soft"]
+gradient = SubResource("falloff")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="CanvasItemMaterial" id="glow_add"]
+blend_mode = 1
+
+[sub_resource type="ShaderMaterial" id="RugShadow"]
+shader = ExtResource("shadow")
+shader_parameter/shadow_color = Color(0.305882, 0.223529, 0.380392, 1)
+shader_parameter/shadow_alpha = 0.22
+shader_parameter/feather_px = 6
+
+[sub_resource type="ShaderMaterial" id="PropShadow"]
+shader = ExtResource("shadow")
+shader_parameter/shadow_color = Color(0.305882, 0.223529, 0.380392, 1)
+shader_parameter/shadow_alpha = 0.18
+shader_parameter/feather_px = 4
+
+[sub_resource type="ShaderMaterial" id="sun"]
+resource_local_to_scene = true
+shader = ExtResource("light")
+shader_parameter/tex_a = ExtResource("rays")
+shader_parameter/tex_b = ExtResource("leaves")
+shader_parameter/weight_a = 0.17
+shader_parameter/weight_b = 0.07
+
+[sub_resource type="StyleBoxFlat" id="Pill"]
+bg_color = Color(1, 0.976471, 0.937255, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_left = 32
+corner_radius_bottom_right = 32
+shadow_color = Color(0.305882, 0.223529, 0.380392, 0.2)
+shadow_size = 4
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="ShaderMaterial" id="ButtonShadow"]
+shader = ExtResource("shadow")
+shader_parameter/shadow_color = Color(0.305882, 0.223529, 0.380392, 1)
+shader_parameter/shadow_alpha = 0.22
+shader_parameter/feather_px = 3
+
+[sub_resource type="StyleBoxFlat" id="WoodBorder"]
+bg_color = Color(0.913725, 0.729412, 0.54902, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 34
+corner_radius_top_right = 34
+corner_radius_bottom_left = 34
+corner_radius_bottom_right = 34
+shadow_color = Color(0.305882, 0.223529, 0.380392, 0.22)
+shadow_size = 8
+shadow_offset = Vector2(0, -3)
+
+[sub_resource type="StyleBoxFlat" id="Clip"]
+bg_color = Color(0.913725, 0.729412, 0.54902, 1)
+corner_radius_top_left = 31
+corner_radius_top_right = 31
+corner_radius_bottom_left = 31
+corner_radius_bottom_right = 31
+
+[sub_resource type="AtlasTexture" id="Notch"]
+atlas = ExtResource("bar_play_slot")
+region = Rect2(38, 0, 204, 175)
+
+[sub_resource type="StyleBoxFlat" id="Sheen"]
+bg_color = Color(1, 0.992157, 0.972549, 0.09)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 2
+border_color = Color(1, 0.992157, 0.972549, 0.82)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_left = 20
+corner_radius_bottom_right = 20
+
+[sub_resource type="StyleBoxFlat" id="Shop"]
+bg_color = Color(1, 0.909804, 0.756863, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 7
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_left = 24
+corner_radius_bottom_right = 24
+shadow_color = Color(0.305882, 0.223529, 0.380392, 0.24)
+shadow_size = 8
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="Gacha"]
+bg_color = Color(1, 0.8, 0.827451, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 7
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_left = 24
+corner_radius_bottom_right = 24
+shadow_color = Color(0.305882, 0.223529, 0.380392, 0.24)
+shadow_size = 8
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="Badge"]
+bg_color = Color(0.94902, 0.407843, 0.403922, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.992157, 0.972549, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+shadow_color = Color(0.305882, 0.223529, 0.380392, 0.24)
+shadow_size = 3
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="Cats"]
+bg_color = Color(1, 0.913725, 0.843137, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 7
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_left = 24
+corner_radius_bottom_right = 24
+shadow_color = Color(0.305882, 0.223529, 0.380392, 0.24)
+shadow_size = 8
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="Rank"]
+bg_color = Color(0.882353, 0.823529, 0.988235, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 7
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_left = 24
+corner_radius_bottom_right = 24
+shadow_color = Color(0.305882, 0.223529, 0.380392, 0.24)
+shadow_size = 8
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="ShaderMaterial" id="PlayShadow"]
+shader = ExtResource("shadow")
+shader_parameter/shadow_color = Color(0.305882, 0.223529, 0.380392, 1)
+shader_parameter/shadow_alpha = 0.25
+shader_parameter/feather_px = 3
+
+[node name="Hub" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("Hub")
+
+[node name="Room" type="Control" parent="."]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+
+[node name="Base" type="ColorRect" parent="Room"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+color = Color(1, 0.945098, 0.858824, 1)
+
+[node name="Wall" type="TextureRect" parent="Room"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 0.248
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 1
+texture = ExtResource("wall")
+texture_repeat = 2
+
+[node name="Floor" type="TextureRect" parent="Room"]
+layout_mode = 1
+anchor_top = 0.248
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 1
+texture = ExtResource("floor")
+texture_repeat = 2
+
+[node name="Skirting" type="ColorRect" parent="Room"]
+layout_mode = 1
+anchor_top = 0.248
+anchor_right = 1
+anchor_bottom = 0.248
+offset_top = -5
+offset_bottom = 7
+mouse_filter = 2
+color = Color(0.792157, 0.572549, 0.447059, 1)
+
+[node name="Edge" type="ColorRect" parent="Room"]
+layout_mode = 1
+anchor_top = 0.248
+anchor_right = 1
+anchor_bottom = 0.248
+offset_top = -3
+offset_bottom = 2
+mouse_filter = 2
+color = Color(0.976471, 0.807843, 0.607843, 1)
+
+[node name="Curtain" type="TextureRect" parent="Room"]
+layout_mode = 1
+offset_left = -24
+offset_top = -12
+offset_right = 180
+offset_bottom = 238
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("cream_curtain")
+
+[node name="Lamp" type="Control" parent="Room"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 146
+offset_top = -9
+offset_right = 242
+offset_bottom = 117
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Glow" type="TextureRect" parent="Room/Lamp"]
+layout_mode = 1
+offset_left = -68
+offset_top = 15
+offset_right = 164
+offset_bottom = 209
+mouse_filter = 2
+expand_mode = 1
+texture = SubResource("soft")
+material = SubResource("glow_add")
+modulate = Color(1, 0.858824, 0.529412, 0.42)
+
+[node name="Pendant" type="TextureRect" parent="Room/Lamp"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("lamp")
+
+[node name="HomePage" type="Control" parent="."]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+
+[node name="TitleSign" parent="HomePage" instance=ExtResource("sign")]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -272
+offset_top = 130
+offset_right = 272
+offset_bottom = 378
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="RugGroup" type="Control" parent="HomePage"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -352
+offset_top = -184
+offset_right = 352
+offset_bottom = 296
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SoftShadow" type="TextureRect" parent="HomePage/RugGroup"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 1
+offset_top = 11
+offset_right = 1
+offset_bottom = 11
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("rug")
+material = SubResource("RugShadow")
+
+[node name="Rug" type="TextureRect" parent="HomePage/RugGroup"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("rug")
+
+[node name="Cats" type="Node2D" parent="HomePage/RugGroup"]
+
+[node name="Calico" type="Node2D" parent="HomePage/RugGroup/Cats"]
+position = Vector2(229, 208)
+scale = Vector2(0.82857, 0.82857)
+
+[node name="Shadow" type="Sprite2D" parent="HomePage/RugGroup/Cats/Calico"]
+position = Vector2(0, 1)
+texture = SubResource("soft")
+scale = Vector2(1.2521739130434784, 0.34)
+modulate = Color(0.305882, 0.223529, 0.380392, 0.34)
+
+[node name="Art" type="Sprite2D" parent="HomePage/RugGroup/Cats/Calico"]
+texture = ExtResource("calico")
+offset = Vector2(0, -92.4)
+hframes = 4
+vframes = 3
+frame = 0
+
+[node name="Silver" type="Node2D" parent="HomePage/RugGroup/Cats"]
+position = Vector2(458, 199)
+scale = Vector2(0.85635, 0.85635)
+
+[node name="Shadow" type="Sprite2D" parent="HomePage/RugGroup/Cats/Silver"]
+position = Vector2(0, 1)
+texture = SubResource("soft")
+scale = Vector2(1.5826086956521739, 0.34)
+modulate = Color(0.305882, 0.223529, 0.380392, 0.34)
+
+[node name="Art" type="Sprite2D" parent="HomePage/RugGroup/Cats/Silver"]
+texture = ExtResource("grey")
+offset = Vector2(0, -79.64)
+hframes = 4
+vframes = 3
+frame = 4
+
+[node name="Cream" type="Node2D" parent="HomePage/RugGroup/Cats"]
+position = Vector2(167, 347)
+scale = Vector2(0.86713, 0.86713)
+
+[node name="Shadow" type="Sprite2D" parent="HomePage/RugGroup/Cats/Cream"]
+position = Vector2(0, 1)
+texture = SubResource("soft")
+scale = Vector2(1.5478260869565217, 0.34)
+modulate = Color(0.305882, 0.223529, 0.380392, 0.34)
+
+[node name="Art" type="Sprite2D" parent="HomePage/RugGroup/Cats/Cream"]
+texture = ExtResource("cream")
+offset = Vector2(0, -62.92)
+hframes = 4
+vframes = 3
+frame = 7
+
+[node name="Orange" type="Node2D" parent="HomePage/RugGroup/Cats"]
+position = Vector2(556, 350)
+scale = Vector2(0.83422, 0.83422)
+
+[node name="Shadow" type="Sprite2D" parent="HomePage/RugGroup/Cats/Orange"]
+position = Vector2(0, 1)
+texture = SubResource("soft")
+scale = Vector2(1.3391304347826087, 0.34)
+modulate = Color(0.305882, 0.223529, 0.380392, 0.34)
+
+[node name="Art" type="Sprite2D" parent="HomePage/RugGroup/Cats/Orange"]
+texture = ExtResource("orange")
+offset = Vector2(0, -82.28)
+hframes = 4
+vframes = 3
+frame = 11
+
+[node name="Midnight" type="Node2D" parent="HomePage/RugGroup/Cats"]
+position = Vector2(354, 387)
+scale = Vector2(0.91447, 0.91447)
+
+[node name="Shadow" type="Sprite2D" parent="HomePage/RugGroup/Cats/Midnight"]
+position = Vector2(0, 1)
+texture = SubResource("soft")
+scale = Vector2(1.4956521739130435, 0.34)
+modulate = Color(0.305882, 0.223529, 0.380392, 0.34)
+
+[node name="Art" type="Sprite2D" parent="HomePage/RugGroup/Cats/Midnight"]
+texture = ExtResource("black")
+offset = Vector2(0, -66.88)
+hframes = 4
+vframes = 3
+frame = 9
+
+[node name="Fern" type="Control" parent="HomePage"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -349
+offset_top = 339
+offset_right = -219
+offset_bottom = 486
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Shadow" type="TextureRect" parent="HomePage/Fern"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 3
+offset_top = 7
+offset_right = 3
+offset_bottom = 7
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("fern_pot")
+material = SubResource("PropShadow")
+
+[node name="Art" type="TextureRect" parent="HomePage/Fern"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("fern_pot")
+
+[node name="Moon" type="Control" parent="HomePage"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 204
+offset_top = 373
+offset_right = 332
+offset_bottom = 501
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Shadow" type="TextureRect" parent="HomePage/Moon"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 3
+offset_top = 7
+offset_right = 3
+offset_bottom = 7
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("moon_pillow")
+material = SubResource("PropShadow")
+
+[node name="Art" type="TextureRect" parent="HomePage/Moon"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("moon_pillow")
+
+[node name="Slippers" type="Control" parent="HomePage"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -326
+offset_top = -316
+offset_right = -180
+offset_bottom = -207
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Shadow" type="TextureRect" parent="HomePage/Slippers"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 3
+offset_top = 7
+offset_right = 3
+offset_bottom = 7
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("pink_slippers")
+material = SubResource("PropShadow")
+
+[node name="Art" type="TextureRect" parent="HomePage/Slippers"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("pink_slippers")
+
+[node name="Basket" type="Control" parent="HomePage"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = 206
+offset_top = -340
+offset_right = 337
+offset_bottom = -196
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Shadow" type="TextureRect" parent="HomePage/Basket"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 3
+offset_top = 7
+offset_right = 3
+offset_bottom = 7
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("yarn_basket")
+material = SubResource("PropShadow")
+
+[node name="Art" type="TextureRect" parent="HomePage/Basket"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("yarn_basket")
+
+[node name="Gacha" type="Control" parent="."]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+visible = false
+script = ExtResource("script_HubGacha")
+
+[node name="DataTabs" type="Control" parent="."]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+visible = false
+script = ExtResource("script_HubDataTabs")
+
+[node name="Light" type="ColorRect" parent="."]
+metadata/_edit_lock_ = true
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+material = SubResource("sun")
+
+[node name="TopBar" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360
+offset_top = 24
+offset_right = 360
+offset_bottom = 112
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Fish" type="Panel" parent="TopBar"]
+layout_mode = 1
+offset_left = 24
+offset_top = 12
+offset_right = 192
+offset_bottom = 76
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Pill")
+
+[node name="Icon" type="TextureRect" parent="TopBar/Fish"]
+layout_mode = 1
+offset_left = 8
+offset_top = 4
+offset_right = 64
+offset_bottom = 58
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("icon_fish")
+
+[node name="Count" type="Label" parent="TopBar/Fish"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 62
+offset_top = -2
+offset_right = -14
+offset_bottom = -2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("font_ExtraBold")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.207843, 0.137255, 0.152941, 1)
+text = "120"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tickets" type="Panel" parent="TopBar"]
+layout_mode = 1
+offset_left = 208
+offset_top = 12
+offset_right = 352
+offset_bottom = 76
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Pill")
+
+[node name="Icon" type="TextureRect" parent="TopBar/Tickets"]
+layout_mode = 1
+offset_left = 8
+offset_top = 4
+offset_right = 64
+offset_bottom = 58
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("icon_ticket")
+
+[node name="Count" type="Label" parent="TopBar/Tickets"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 62
+offset_top = -2
+offset_right = -14
+offset_bottom = -2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("font_ExtraBold")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.207843, 0.137255, 0.152941, 1)
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Yarn" type="Panel" parent="TopBar"]
+layout_mode = 1
+offset_left = 368
+offset_top = 12
+offset_right = 496
+offset_bottom = 76
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Pill")
+visible = false
+
+[node name="Icon" type="TextureRect" parent="TopBar/Yarn"]
+layout_mode = 1
+offset_left = 8
+offset_top = 4
+offset_right = 64
+offset_bottom = 58
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("icon_yarn")
+
+[node name="Count" type="Label" parent="TopBar/Yarn"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 62
+offset_top = -2
+offset_right = -14
+offset_bottom = -2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("font_ExtraBold")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.207843, 0.137255, 0.152941, 1)
+text = "45"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Settings" type="TextureButton" parent="TopBar"]
+layout_mode = 1
+offset_left = 608
+offset_right = 696
+offset_bottom = 88
+ignore_texture_size = true
+focus_mode = 0
+mouse_default_cursor_shape = 2
+script = ExtResource("script_HubButton")
+
+[node name="Face" type="Control" parent="TopBar/Settings"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+pivot_offset = Vector2(44, 88)
+
+[node name="Shadow" type="TextureRect" parent="TopBar/Settings/Face"]
+layout_mode = 1
+offset_left = 4
+offset_top = 8
+offset_right = 84
+offset_bottom = 88
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("btn_gear")
+material = SubResource("ButtonShadow")
+
+[node name="Icon" type="TextureRect" parent="TopBar/Settings/Face"]
+layout_mode = 1
+offset_left = 4
+offset_top = 3
+offset_right = 84
+offset_bottom = 83
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("btn_gear")
+
+[node name="BottomNav" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -360
+offset_top = -196
+offset_right = 360
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Dock" type="Panel" parent="BottomNav"]
+layout_mode = 1
+offset_top = 36
+offset_right = 720
+offset_bottom = 244
+mouse_filter = 2
+theme_override_styles/panel = SubResource("WoodBorder")
+
+[node name="Bevel" type="Panel" parent="BottomNav"]
+layout_mode = 1
+offset_left = 3
+offset_top = 39
+offset_right = 717
+offset_bottom = 245
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Clip")
+clip_children = 2
+
+[node name="Wood" type="TextureRect" parent="BottomNav/Bevel"]
+layout_mode = 1
+offset_left = -9
+offset_top = -10
+offset_right = 723
+offset_bottom = 184
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("bar_wood_tile")
+
+[node name="PlaySlot" type="TextureRect" parent="BottomNav"]
+layout_mode = 1
+offset_left = 260
+offset_top = -6
+offset_right = 460
+offset_bottom = 172
+mouse_filter = 2
+expand_mode = 1
+texture = SubResource("Notch")
+
+[node name="Shop" type="TextureButton" parent="BottomNav"]
+layout_mode = 1
+offset_left = 24
+offset_top = 60
+offset_right = 136
+offset_bottom = 172
+ignore_texture_size = true
+focus_mode = 0
+mouse_default_cursor_shape = 2
+script = ExtResource("script_HubButton")
+
+[node name="Face" type="Panel" parent="BottomNav/Shop"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Shop")
+pivot_offset = Vector2(56, 112)
+
+[node name="Rim" type="Panel" parent="BottomNav/Shop/Face"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 4
+offset_top = 4
+offset_right = -4
+offset_bottom = -8
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Sheen")
+
+[node name="Icon" type="TextureRect" parent="BottomNav/Shop/Face"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -34
+offset_top = 5
+offset_right = 34
+offset_bottom = 71
+grow_horizontal = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("nav_shop")
+
+[node name="Text" type="Label" parent="BottomNav/Shop/Face"]
+layout_mode = 1
+anchor_right = 1
+offset_top = 67
+offset_bottom = 101
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("font_Black")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.207843, 0.137255, 0.152941, 1)
+text = "SHOP"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Gacha" type="TextureButton" parent="BottomNav"]
+layout_mode = 1
+offset_left = 152
+offset_top = 60
+offset_right = 264
+offset_bottom = 172
+ignore_texture_size = true
+focus_mode = 0
+mouse_default_cursor_shape = 2
+script = ExtResource("script_HubButton")
+
+[node name="Face" type="Panel" parent="BottomNav/Gacha"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Gacha")
+pivot_offset = Vector2(56, 112)
+
+[node name="Rim" type="Panel" parent="BottomNav/Gacha/Face"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 4
+offset_top = 4
+offset_right = -4
+offset_bottom = -8
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Sheen")
+
+[node name="Icon" type="TextureRect" parent="BottomNav/Gacha/Face"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -34
+offset_top = 5
+offset_right = 34
+offset_bottom = 71
+grow_horizontal = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("nav_gacha")
+
+[node name="Text" type="Label" parent="BottomNav/Gacha/Face"]
+layout_mode = 1
+anchor_right = 1
+offset_top = 67
+offset_bottom = 101
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("font_Black")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.207843, 0.137255, 0.152941, 1)
+text = "GACHA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Dot" type="Panel" parent="BottomNav/Gacha/Face"]
+layout_mode = 1
+anchor_left = 1
+anchor_right = 1
+offset_left = -19
+offset_top = -5
+offset_right = 5
+offset_bottom = 19
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Badge")
+
+[node name="Cats" type="TextureButton" parent="BottomNav"]
+layout_mode = 1
+offset_left = 456
+offset_top = 60
+offset_right = 568
+offset_bottom = 172
+ignore_texture_size = true
+focus_mode = 0
+mouse_default_cursor_shape = 2
+script = ExtResource("script_HubButton")
+
+[node name="Face" type="Panel" parent="BottomNav/Cats"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Cats")
+pivot_offset = Vector2(56, 112)
+
+[node name="Rim" type="Panel" parent="BottomNav/Cats/Face"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 4
+offset_top = 4
+offset_right = -4
+offset_bottom = -8
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Sheen")
+
+[node name="Icon" type="TextureRect" parent="BottomNav/Cats/Face"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -34
+offset_top = 5
+offset_right = 34
+offset_bottom = 71
+grow_horizontal = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("nav_cats")
+
+[node name="Text" type="Label" parent="BottomNav/Cats/Face"]
+layout_mode = 1
+anchor_right = 1
+offset_top = 67
+offset_bottom = 101
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("font_Black")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.207843, 0.137255, 0.152941, 1)
+text = "CATS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Rank" type="TextureButton" parent="BottomNav"]
+layout_mode = 1
+offset_left = 584
+offset_top = 60
+offset_right = 696
+offset_bottom = 172
+ignore_texture_size = true
+focus_mode = 0
+mouse_default_cursor_shape = 2
+script = ExtResource("script_HubButton")
+
+[node name="Face" type="Panel" parent="BottomNav/Rank"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Rank")
+pivot_offset = Vector2(56, 112)
+
+[node name="Rim" type="Panel" parent="BottomNav/Rank/Face"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 4
+offset_top = 4
+offset_right = -4
+offset_bottom = -8
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Sheen")
+
+[node name="Icon" type="TextureRect" parent="BottomNav/Rank/Face"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -34
+offset_top = 5
+offset_right = 34
+offset_bottom = 71
+grow_horizontal = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("nav_rank")
+
+[node name="Text" type="Label" parent="BottomNav/Rank/Face"]
+layout_mode = 1
+anchor_right = 1
+offset_top = 67
+offset_bottom = 101
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("font_Black")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.207843, 0.137255, 0.152941, 1)
+text = "RANK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Play" type="TextureButton" parent="BottomNav"]
+layout_mode = 1
+offset_left = 280
+offset_top = 4
+offset_right = 440
+offset_bottom = 172
+ignore_texture_size = true
+focus_mode = 0
+mouse_default_cursor_shape = 2
+script = ExtResource("script_HubButton")
+
+[node name="Face" type="Control" parent="BottomNav/Play"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+pivot_offset = Vector2(80, 168)
+
+[node name="Shadow" type="TextureRect" parent="BottomNav/Play/Face"]
+layout_mode = 1
+offset_left = -4
+offset_top = 6
+offset_right = 164
+offset_bottom = 174
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("nav_play")
+material = SubResource("PlayShadow")
+
+[node name="Mint" type="NinePatchRect" parent="BottomNav/Play/Face"]
+layout_mode = 1
+offset_left = -4
+offset_right = 164
+offset_bottom = 168
+mouse_filter = 2
+texture = ExtResource("nav_play")
+patch_margin_top = 96
+patch_margin_bottom = 21
+
+[node name="Text" type="Label" parent="BottomNav/Play/Face"]
+layout_mode = 1
+offset_top = 106
+offset_right = 160
+offset_bottom = 154
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("font_Black")
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(1, 0.992157, 0.972549, 1)
+text = "PLAY"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_outline_color = Color(0.207843, 0.137255, 0.152941, 1)
+theme_override_constants/outline_size = 7
+
+[node name="Overlays" type="Control" parent="."]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+visible = false

@@ -1,0 +1,57 @@
+[import]
+Godot --headless --import completed with a clean cache. 0 ERROR / 0 WARNING.
+
+[window720x1280]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+
+WINDOW loading_720x1280 (720, 1280)
+WINDOW splash_720x1280 (720, 1280)
+CONTENT center (360.0, 640.0) viewport center (360.0, 640.0)
+WINDOW hub_720x1280 (720, 1280)
+SIZE [P: (0.0, 0.0), S: (720.0, 1280.0)] center (360.0, 640.0) nav [P: (0.0, 1084.0), S: (720.0, 196.0)]
+NUNITO variable weights { 2003265652: 800.0 } { 2003265652: 600.0 } { 2003265652: 900.0 }
+WINDOW PASSED
+
+[window360x640]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+
+WINDOW loading_360x640 (360, 640)
+WINDOW splash_360x640 (360, 640)
+WINDOW hub_360x640 (360, 640)
+SIZE [P: (0.0, 0.0), S: (720.0, 1280.0)] center (360.0, 640.0) nav [P: (0.0, 1084.0), S: (720.0, 196.0)]
+NUNITO variable weights { 2003265652: 800.0 } { 2003265652: 600.0 } { 2003265652: 900.0 }
+WINDOW PASSED
+
+[runtime]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+
+SHOT splash_loading (720, 1280)
+SPLASH [P: (0.0, 0.0), S: (720.0, 1280.0)] center (360.0, 640.0)
+SHOT splash (720, 1280)
+SHOT hub (720, 1280)
+HUB [P: (0.0, 0.0), S: (720.0, 1280.0)] top [P: (0.0, 24.0), S: (720.0, 88.0)] bottom [P: (0.0, 1084.0), S: (720.0, 196.0)]
+FONT Nunito ExtraLight default Nunito ExtraLight
+HOME 5 animated sheets, 5 targets and margins OK
+TAB shop
+SHOT Shop (720, 1280)
+TAB gacha
+SHOT Gacha (720, 1280)
+GACHA overlay, skip, ticket refresh OK
+TAB cats
+SHOT Cats (720, 1280)
+TAB rank
+SHOT Rank (720, 1280)
+SHOT back (720, 1280)
+SHOT settings (720, 1280)
+SHOT map (720, 1280)
+SHOT lv1 (720, 1280)
+LV1 gameplay nav false
+SHOT splash_en (720, 1280)
+FTUE EN -> LV1 passed
+EDITED SCENE 720x1280 saved position + size OK across tabs
+EDITED SCENE 720x1600 saved position + size OK across tabs
+EDITED SCENE 720x1280 saved position + size OK across tabs
+BATCH1 PASSED

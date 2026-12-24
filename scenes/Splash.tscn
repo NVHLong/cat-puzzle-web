@@ -1,0 +1,252 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/cozy_25d_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/shelf/wall_stripe_base.webp" id="wall"]
+[ext_resource type="Texture2D" path="res://assets/ui/keyart_splash.webp" id="keyart"]
+[ext_resource type="PackedScene" path="res://scenes/ui/TitleSign.tscn" id="sign"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/icon_star_gold.webp" id="icon_star_gold"]
+[ext_resource type="FontVariation" path="res://assets/fonts/NunitoBlack.tres" id="font_Black"]
+[ext_resource type="FontVariation" path="res://assets/fonts/NunitoSemibold.tres" id="font_Semibold"]
+
+[sub_resource type="Gradient" id="falloff"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.48, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="soft"]
+gradient = SubResource("falloff")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StyleBoxFlat" id="Frame"]
+bg_color = Color(1, 0.976471, 0.937255, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 9
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 56
+corner_radius_top_right = 56
+corner_radius_bottom_left = 56
+corner_radius_bottom_right = 56
+shadow_color = Color(0.305882, 0.223529, 0.380392, 0.23)
+shadow_size = 16
+shadow_offset = Vector2(0, 9)
+
+[sub_resource type="StyleBoxFlat" id="Matte"]
+bg_color = Color(1, 0.976471, 0.937255, 1)
+corner_radius_top_left = 42
+corner_radius_top_right = 42
+corner_radius_bottom_left = 42
+corner_radius_bottom_right = 42
+
+[sub_resource type="StyleBoxFlat" id="Track"]
+bg_color = Color(0.94902, 0.894118, 0.823529, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 5
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_left = 18
+corner_radius_bottom_right = 18
+shadow_color = Color(0.305882, 0.223529, 0.380392, 0.18)
+shadow_size = 5
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="Progress"]
+bg_color = Color(0.431373, 0.768627, 0.560784, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 5
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_left = 18
+corner_radius_bottom_right = 18
+
+[sub_resource type="StyleBoxFlat" id="Start"]
+bg_color = Color(0.431373, 0.768627, 0.560784, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 7
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_left = 28
+corner_radius_bottom_right = 28
+shadow_color = Color(0.305882, 0.223529, 0.380392, 0.24)
+shadow_size = 8
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="Pressed"]
+bg_color = Color(0.396078, 0.741176, 0.533333, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_left = 28
+corner_radius_bottom_right = 28
+
+[node name="Splash" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+color = Color(1, 0.945098, 0.870588, 1)
+
+[node name="Wallpaper" type="TextureRect" parent="."]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 1
+texture = ExtResource("wall")
+texture_repeat = 2
+modulate = Color(1, 1, 1, 0.7)
+
+[node name="Glow" type="TextureRect" parent="."]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -192
+offset_top = -192
+offset_right = 192
+offset_bottom = 192
+mouse_filter = 2
+expand_mode = 1
+texture = SubResource("soft")
+modulate = Color(1, 0.984314, 0.94902, 0.8)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+
+[node name="Composition" type="Control" parent="Center"]
+custom_minimum_size = Vector2(672, 760)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Frame" type="Panel" parent="Center/Composition"]
+layout_mode = 1
+offset_left = 16
+offset_top = 184
+offset_right = 656
+offset_bottom = 560
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Frame")
+
+[node name="Matte" type="Panel" parent="Center/Composition/Frame"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 14
+offset_top = 13
+offset_right = -14
+offset_bottom = -18
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Matte")
+clip_children = 2
+
+[node name="Portrait" type="TextureRect" parent="Center/Composition/Frame/Matte"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+texture = ExtResource("keyart")
+
+[node name="TitleSign" parent="Center/Composition" instance=ExtResource("sign")]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -272
+offset_top = -8
+offset_right = 272
+offset_bottom = 240
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="StarLeft" type="TextureRect" parent="Center/Composition"]
+layout_mode = 1
+offset_left = 6
+offset_top = 112
+offset_right = 62
+offset_bottom = 168
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("icon_star_gold")
+rotation = -0.28
+pivot_offset = Vector2(32, 32)
+
+[node name="StarRight" type="TextureRect" parent="Center/Composition"]
+layout_mode = 1
+offset_left = 610
+offset_top = 112
+offset_right = 666
+offset_bottom = 168
+mouse_filter = 2
+expand_mode = 1
+texture = ExtResource("icon_star_gold")
+rotation = 0.28
+pivot_offset = Vector2(32, 32)
+
+[node name="Loading" type="ProgressBar" parent="Center/Composition"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -228
+offset_top = 622
+offset_right = 228
+offset_bottom = 658
+grow_horizontal = 2
+mouse_filter = 2
+show_percentage = false
+theme_override_styles/background = SubResource("Track")
+theme_override_styles/fill = SubResource("Progress")
+
+[node name="Start" type="Button" parent="Center/Composition"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160
+offset_top = 596
+offset_right = 160
+offset_bottom = 684
+grow_horizontal = 2
+visible = false
+text = "PLAY"
+theme_override_fonts/font = ExtResource("font_Black")
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.207843, 0.137255, 0.152941, 1)
+theme_override_colors/font_hover_color = Color(0.207843, 0.137255, 0.152941, 1)
+theme_override_styles/normal = SubResource("Start")
+theme_override_styles/hover = SubResource("Start")
+theme_override_styles/pressed = SubResource("Pressed")
+
+[node name="Tip" type="Label" parent="Center/Composition"]
+layout_mode = 1
+offset_top = 702
+offset_right = 672
+offset_bottom = 750
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("font_Semibold")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.360784, 0.25098, 0.231373, 1)
+text = "Tap to rotate, drag to place your cats."
+horizontal_alignment = 1
+vertical_alignment = 1

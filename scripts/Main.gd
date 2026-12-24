@@ -49,7 +49,7 @@ func _ready() -> void:
 	ambient_vfx_overlay.add_child(victory_particles)
 
 	# 4. HUDAndPopups -> ScreenRouter + DevInspector
-	screen_router = ScreenRouter.new()
+	screen_router = preload("res://scenes/ScreenRouter.tscn").instantiate() as ScreenRouter
 	screen_router.name = "ScreenRouter"
 	screen_router.victory_particles = victory_particles
 	screen_router.bg_controller = bg_controller

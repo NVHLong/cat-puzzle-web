@@ -17,14 +17,12 @@ var bg_controller: BackgroundController = null
 
 var _safe_root: Control = null
 var _popup_layer: CanvasLayer = null
-var _hub_overlay: HubOverlay = null
+@onready var _hub_overlay: HubOverlay = $Hub
 var _world_map: WorldMapPage = null
 var _cozy_popups: CozyPopups = null
-var _splash_screen: Control = null
-var _home_screen: Control = null
+@onready var _splash_screen: Control = $Splash
 var _gameplay_hud: Control = null
 var _placeholder_tab_screen: Control = null
-var _bottom_tab_bar: PanelContainer = null
 var _banner_reserve: PanelContainer = null
 
 var _pause_popup: Control = null
@@ -32,15 +30,9 @@ var _victory_popup: Control = null
 var _fail_popup: Control = null
 
 # Dynamic labels / buttons
-var _splash_bar: ProgressBar = null
-var _splash_cat: Label = null
-var _splash_keyart_frame: PanelContainer = null
-var _splash_play_btn: Button = null
+@onready var _splash_bar: ProgressBar = $Splash/Center/Composition/Loading
+@onready var _splash_play_btn: Button = $Splash/Center/Composition/Start
 var _splash_time: float = 0.0
-var _home_fish_lbl: Label = null
-var _home_stars_lbl: Label = null
-var _home_scroll_vbox: VBoxContainer = null
-var _home_play_btn: Button = null
 
 var _hud_lvl_lbl: Label = null
 var _hud_timer_pill: PanelContainer = null
@@ -79,13 +71,10 @@ var _placeholder_title: Label = null
 
 var _current_screen: String = "splash"
 var _active_tab: String = "map"
-var _chest_halos: Array[Control] = []
 
 
 func _ready() -> void:
 	theme = CozyUITheme.get_theme()
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_all_ui()
 	get_viewport().size_changed.connect(_update_safe_column)
 	_update_safe_column()
@@ -97,13 +86,6 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_splash_time += delta
-	if _splash_keyart_frame != null and _splash_screen != null and _splash_screen.visible:
-		_splash_keyart_frame.pivot_offset = _splash_keyart_frame.size * 0.5
-		var s := 1.0 + sin(_splash_time * 1.8) * 0.014
-		_splash_keyart_frame.scale = Vector2(s, s)
-	for h in _chest_halos:
-		if is_instance_valid(h) and h.visible:
-			h.rotation += delta * 1.4
 	if _hud_hint_glow != null and _gameplay_hud != null and _gameplay_hud.visible:
 		var pulse := 0.50 + 0.24 * sin(_splash_time * 2.4)
 		_hud_hint_glow.modulate = Color(1.0, 0.90, 0.56, pulse)
@@ -193,12 +175,12 @@ func _build_all_ui() -> void:
 	_popup_layer.layer = 20
 	add_child(_popup_layer)
 
-	_build_splash()
-	_build_home()
+	_splash_play_btn.pressed.connect(_enter_game_from_splash)
+	_splash_play_btn.text = SaveManager.tr_text("CHƠI NGAY", "PLAY")
+	$Splash/Center/Composition/Tip.text = SaveManager.tr_text(
+		"Chạm để xoay, kéo thả để xếp mèo.", "Tap to rotate, drag to place your cats."
+	)
 	_build_placeholder_tab()
-	_hub_overlay = HubOverlay.new()
-	_hub_overlay.name = "HubOverlay"
-	_hub_overlay.visible = false
 	_hub_overlay.play_pressed.connect(func() -> void:
 		show_world_map()
 	)
@@ -211,7 +193,6 @@ func _build_all_ui() -> void:
 		else:
 			_on_tab_pressed(key, key.to_upper())
 	)
-	add_child(_hub_overlay)
 
 	_world_map = WorldMapPage.new()
 	_world_map.name = "WorldMapPage"
@@ -266,78 +247,10 @@ func _build_all_ui() -> void:
 	add_child(_cozy_popups)
 
 	_build_gameplay_hud()
-	_build_bottom_tab_bar()
 	_build_banner_reserve()
 	_build_pause_popup()
 	_build_victory_popup()
 	_build_fail_popup()
-
-
-func _build_splash() -> void:
-	_splash_screen = ColorRect.new()
-	_splash_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_splash_screen.color = Color("#EDE2FF")
-	add_child(_splash_screen)
-
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_splash_screen.add_child(center)
-
-	var vbox := VBoxContainer.new()
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 16)
-	center.add_child(vbox)
-
-	_splash_cat = Label.new()
-	_splash_cat.text = "=^.^="
-	_splash_cat.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_splash_cat.add_theme_font_size_override("font_size", 56)
-	_splash_cat.add_theme_color_override("font_color", Color("#4B3475"))
-
-	var keyart_path := "res://assets/ui/keyart_splash.webp"
-	if ResourceLoader.exists(keyart_path):
-		var ka_tex := load(keyart_path)
-		if ka_tex is Texture2D:
-			_splash_keyart_frame = PanelContainer.new()
-			_splash_keyart_frame.add_theme_stylebox_override("panel", _make_card_style(Color("#FFFDF8"), Color("#6F53A8"), 24, 3))
-			var ka_rect := TextureRect.new()
-			ka_rect.texture = ka_tex
-			ka_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			ka_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			ka_rect.custom_minimum_size = Vector2(380, 214)
-			_splash_keyart_frame.add_child(ka_rect)
-			vbox.add_child(_splash_keyart_frame)
-			_splash_cat.visible = false
-	vbox.add_child(_splash_cat)
-
-	var title := Label.new()
-	title.text = "CAT PUZZLE WEB"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 28)
-	title.add_theme_color_override("font_color", Color("#3D2C5E"))
-	vbox.add_child(title)
-
-	_splash_bar = ProgressBar.new()
-	_splash_bar.custom_minimum_size = Vector2(280, 22)
-	_splash_bar.max_value = 100.0
-	_splash_bar.value = 0.0
-	vbox.add_child(_splash_bar)
-
-	_splash_play_btn = Button.new()
-	_splash_play_btn.text = "CHOI NGAY / PLAY"
-	_splash_play_btn.custom_minimum_size = Vector2(240, 54)
-	_splash_play_btn.add_theme_font_size_override("font_size", 20)
-	_apply_toy_button(_splash_play_btn, Color("#FF6B9D"), Color("#7A2346"), Color.WHITE, 22)
-	_splash_play_btn.visible = false
-	_splash_play_btn.pressed.connect(_enter_game_from_splash)
-	vbox.add_child(_splash_play_btn)
-
-	var tip := Label.new()
-	tip.text = "Meo: Cham meo de xoay, keo tha de xep kin tham!"
-	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tip.add_theme_font_size_override("font_size", 14)
-	tip.add_theme_color_override("font_color", Color("#5C4A82"))
-	vbox.add_child(tip)
 
 
 func _enter_game_from_splash() -> void:
@@ -353,198 +266,22 @@ func _enter_game_from_splash() -> void:
 func _run_splash_sequence() -> void:
 	_current_screen = "splash"
 	_splash_screen.visible = true
-	_home_screen.visible = false
 	if _hub_overlay != null:
 		_hub_overlay.visible = false
 	_gameplay_hud.visible = false
 	_placeholder_tab_screen.visible = false
-	_bottom_tab_bar.visible = false
 
 	var bar_tw := create_tween()
 	bar_tw.tween_property(_splash_bar, "value", 100.0, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	bar_tw.tween_callback(func() -> void:
 		if _splash_play_btn:
-			_splash_play_btn.visible = true
+			_splash_bar.hide()
+			_splash_play_btn.show()
 		# Auto-enter smoothly after short beat if player hasn't clicked yet
 		var auto_tw := create_tween()
 		auto_tw.tween_interval(0.35)
 		auto_tw.tween_callback(_enter_game_from_splash)
 	)
-
-
-func _build_home() -> void:
-	_home_screen = VBoxContainer.new()
-	_home_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_home_screen.add_theme_constant_override("separation", 10)
-	_safe_root.add_child(_home_screen)
-
-	# Top bar
-	var top_pad := MarginContainer.new()
-	top_pad.add_theme_constant_override("margin_left", 16)
-	top_pad.add_theme_constant_override("margin_right", 16)
-	top_pad.add_theme_constant_override("margin_top", 16)
-	_home_screen.add_child(top_pad)
-
-	var top_bar := HBoxContainer.new()
-	top_bar.add_theme_constant_override("separation", 10)
-	top_pad.add_child(top_bar)
-
-	var badge := PanelContainer.new()
-	badge.add_theme_stylebox_override("panel", _make_card_style(Color("#FFFDF8"), Color("#6F53A8"), 14, 2))
-	badge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_bar.add_child(badge)
-
-	var b_hbox := HBoxContainer.new()
-	b_hbox.add_theme_constant_override("separation", 14)
-	badge.add_child(b_hbox)
-
-	_home_fish_lbl = Label.new()
-	_home_fish_lbl.add_theme_color_override("font_color", Color("#3D2C5E"))
-	_home_fish_lbl.add_theme_font_size_override("font_size", 16)
-	b_hbox.add_child(_home_fish_lbl)
-
-	_home_stars_lbl = Label.new()
-	_home_stars_lbl.add_theme_color_override("font_color", Color("#D97706"))
-	_home_stars_lbl.add_theme_font_size_override("font_size", 16)
-	b_hbox.add_child(_home_stars_lbl)
-
-	var gear_btn := Button.new()
-	gear_btn.text = "SET"
-	gear_btn.custom_minimum_size = Vector2(64, 48)
-	_apply_toy_button(gear_btn, Color("#7B66C5"), Color("#3D2C5E"), Color.WHITE, 16)
-	gear_btn.pressed.connect(open_pause_popup)
-	top_bar.add_child(gear_btn)
-
-	# World Map vertical scroll
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_home_screen.add_child(scroll)
-
-	var s_margin := MarginContainer.new()
-	s_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	s_margin.add_theme_constant_override("margin_left", 18)
-	s_margin.add_theme_constant_override("margin_right", 18)
-	s_margin.add_theme_constant_override("margin_bottom", 120)
-	scroll.add_child(s_margin)
-
-	_home_scroll_vbox = VBoxContainer.new()
-	_home_scroll_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_home_scroll_vbox.add_theme_constant_override("separation", 14)
-	s_margin.add_child(_home_scroll_vbox)
-
-	# Big PLAY button above bottom tabs
-	var play_wrap := MarginContainer.new()
-	play_wrap.add_theme_constant_override("margin_left", 24)
-	play_wrap.add_theme_constant_override("margin_right", 24)
-	play_wrap.add_theme_constant_override("margin_bottom", 86)
-	_home_screen.add_child(play_wrap)
-
-	_home_play_btn = Button.new()
-	_home_play_btn.custom_minimum_size = Vector2(0, 62)
-	_home_play_btn.add_theme_font_size_override("font_size", 22)
-	_apply_toy_button(_home_play_btn, Color("#FF6B9D"), Color("#7A2346"), Color.WHITE, 22)
-	_home_play_btn.pressed.connect(func() -> void:
-		if has_node("/root/SoundManager"):
-			SoundManager.play_ui("ui_click")
-		var next_id := SaveManager.get_highest_unlocked_id()
-		if next_id > 0:
-			play_level_requested.emit(next_id)
-	)
-	play_wrap.add_child(_home_play_btn)
-
-
-func _rebuild_world_map_nodes() -> void:
-	if _home_scroll_vbox == null or not has_node("/root/LevelData"):
-		return
-	for ch in _home_scroll_vbox.get_children():
-		ch.queue_free()
-	_chest_halos.clear()
-
-	# Hero Key Art banner at top of World Map scroll (never covers PLAY button)
-	var ka_path := "res://assets/ui/keyart_splash.webp"
-	if ResourceLoader.exists(ka_path):
-		var ka_tex := load(ka_path)
-		if ka_tex is Texture2D:
-			var hero_card := PanelContainer.new()
-			hero_card.add_theme_stylebox_override("panel", _make_card_style(Color("#FFFDF8"), Color("#6F53A8"), 20, 3))
-			var hero_rect := TextureRect.new()
-			hero_rect.texture = ka_tex
-			hero_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			hero_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-			hero_rect.custom_minimum_size = Vector2(0, 176)
-			hero_card.add_child(hero_rect)
-			_home_scroll_vbox.add_child(hero_card)
-
-	for biome in LevelData.get_all_biomes():
-		var map_id := int(biome.get("id", 1))
-		var card := PanelContainer.new()
-		var bg := Color(str(biome.get("mat_fill", "#FFFDF8")))
-		var border := Color(str(biome.get("mat_border", "#6F53A8")))
-		card.add_theme_stylebox_override("panel", _make_card_style(bg, border, 18, 3))
-		_home_scroll_vbox.add_child(card)
-
-		var cv := VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 10)
-		card.add_child(cv)
-
-		var hdr := HBoxContainer.new()
-		cv.add_child(hdr)
-
-		var mtitle := Label.new()
-		var bname := SaveManager.tr_text(str(biome.get("name_vi", "")), str(biome.get("name_en", ""))) if has_node("/root/SaveManager") else str(biome.get("name_vi", ""))
-		mtitle.text = "Map %d • %s" % [map_id, bname]
-		mtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		mtitle.add_theme_font_size_override("font_size", 16)
-		var is_dark := map_id >= 4
-		mtitle.add_theme_color_override("font_color", Color.WHITE if is_dark else Color("#3D2C5E"))
-		hdr.add_child(mtitle)
-
-		# Milestone chest with rotating halo
-		var chest_holder := Control.new()
-		chest_holder.custom_minimum_size = Vector2(36, 36)
-		hdr.add_child(chest_holder)
-
-		var halo := ColorRect.new()
-		halo.size = Vector2(28, 28)
-		halo.position = Vector2(4, 4)
-		halo.pivot_offset = Vector2(14, 14)
-		halo.color = Color(1.0, 0.85, 0.30, 0.55)
-		chest_holder.add_child(halo)
-		_chest_halos.append(halo)
-
-		var chest_lbl := Label.new()
-		chest_lbl.text = "GIFT"
-		chest_lbl.add_theme_font_size_override("font_size", 10)
-		chest_lbl.add_theme_color_override("font_color", Color("#5A3418"))
-		chest_lbl.position = Vector2(4, 10)
-		chest_holder.add_child(chest_lbl)
-
-		# Level nodes for this map (2 levels per map)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		cv.add_child(row)
-
-		for lv in LevelData.get_all_levels():
-			if int(lv.get("map_id", 0)) != map_id:
-				continue
-			var lv_id := int(lv.get("id", 1))
-			var unlocked := SaveManager.is_level_unlocked(lv_id) if has_node("/root/SaveManager") else (lv_id == 1)
-			var stars := SaveManager.get_stars(lv_id) if has_node("/root/SaveManager") else 0
-			var hard_tag := " [HARD]" if str(lv.get("difficulty", "normal")) == "hard" else ""
-			var star_str := "*".repeat(stars) + "-".repeat(3 - stars)
-
-			var btn := Button.new()
-			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			btn.custom_minimum_size = Vector2(0, 62)
-			btn.disabled = not unlocked
-			btn.text = "LVL %d%s\n%s" % [lv_id, hard_tag, star_str if unlocked else "LOCK"]
-			_apply_toy_button(btn, Color("#56B887") if unlocked else Color("#9E98B3"), Color("#2E5E48"), Color.WHITE, 18)
-			btn.pressed.connect(func() -> void:
-				if has_node("/root/SoundManager"):
-					SoundManager.play_ui("ui_click")
-				play_level_requested.emit(lv_id)
-			)
-			row.add_child(btn)
 
 
 func _build_placeholder_tab() -> void:
@@ -1136,32 +873,6 @@ func _layout_gameplay_shelf_hud() -> void:
 		_hud_catnip_tip.size = Vector2(tip_w, 34.0)
 
 
-func _build_bottom_tab_bar() -> void:
-	_bottom_tab_bar = PanelContainer.new()
-	_bottom_tab_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_bottom_tab_bar.offset_top = -72
-	_bottom_tab_bar.offset_bottom = -8
-	_bottom_tab_bar.offset_left = 14
-	_bottom_tab_bar.offset_right = -14
-	_bottom_tab_bar.add_theme_stylebox_override("panel", _make_card_style(Color("#FFFDF8"), Color("#6F53A8"), 20, 3))
-	_safe_root.add_child(_bottom_tab_bar)
-
-	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 8)
-	_bottom_tab_bar.add_child(hbox)
-
-	for tab_def in [["map", "Map"], ["gacha", "Gacha"], ["album", "Album"], ["shop", "Shop"]]:
-		var btn := Button.new()
-		btn.text = tab_def[1]
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var tkey: String = tab_def[0]
-		var tlabel: String = tab_def[1]
-		btn.pressed.connect(func() -> void:
-			_on_tab_pressed(tkey, tlabel)
-		)
-		hbox.add_child(btn)
-
-
 func _build_banner_reserve() -> void:
 	_banner_reserve = PanelContainer.new()
 	_banner_reserve.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -1467,7 +1178,6 @@ func show_home() -> void:
 	_current_screen = "home"
 	_active_tab = "home"
 	_splash_screen.visible = false
-	_home_screen.visible = false
 	if _world_map != null:
 		_world_map.visible = false
 	if _hub_overlay != null:
@@ -1482,7 +1192,6 @@ func show_home() -> void:
 	_fail_popup.visible = false
 	if _cozy_popups != null:
 		_cozy_popups.hide_all()
-	_bottom_tab_bar.visible = false
 	_refresh_home_and_hud()
 	if has_node("/root/AnalyticsManager"):
 		AnalyticsManager.track("screen_view", {"screen": "home"})
@@ -1491,7 +1200,6 @@ func show_home() -> void:
 func show_world_map() -> void:
 	_current_screen = "map"
 	_splash_screen.visible = false
-	_home_screen.visible = false
 	if _hub_overlay != null:
 		_hub_overlay.visible = false
 	if _world_map != null:
@@ -1503,7 +1211,6 @@ func show_world_map() -> void:
 	_placeholder_tab_screen.visible = false
 	if _cozy_popups != null:
 		_cozy_popups.hide_all()
-	_bottom_tab_bar.visible = false
 	if has_node("/root/AnalyticsManager"):
 		AnalyticsManager.track("screen_view", {"screen": "world_map"})
 
@@ -1511,7 +1218,6 @@ func show_world_map() -> void:
 func show_gameplay(level_id: int) -> void:
 	_current_screen = "gameplay"
 	_splash_screen.visible = false
-	_home_screen.visible = false
 	if _hub_overlay != null:
 		_hub_overlay.visible = false
 	if _world_map != null:
@@ -1520,7 +1226,6 @@ func show_gameplay(level_id: int) -> void:
 	_gameplay_hud.visible = true
 	if bg_controller != null:
 		bg_controller.set_shelf_visible(true)
-	_bottom_tab_bar.visible = false # Hidden during gameplay
 	_pause_popup.visible = false
 	_victory_popup.visible = false
 	_fail_popup.visible = false
@@ -1542,19 +1247,16 @@ func _on_tab_pressed(tab_key: String, tab_label: String) -> void:
 		if _hub_overlay != null:
 			_hub_overlay.visible = true
 			_hub_overlay.set_active_page("home")
-		_home_screen.visible = false
 		_placeholder_tab_screen.visible = false
 	elif tab_key == "gacha" or tab_key == "shop" or tab_key == "cats" or tab_key == "rank":
 		if _hub_overlay != null:
 			_hub_overlay.visible = true
 			_hub_overlay.set_active_page(tab_key)
-		_home_screen.visible = false
 		_placeholder_tab_screen.visible = false
 	else:
 		if _hub_overlay != null:
 			_hub_overlay.visible = true
 			_hub_overlay.set_active_page(tab_key)
-		_home_screen.visible = false
 		_placeholder_tab_screen.visible = true
 		_placeholder_title.text = tab_label
 		move_child(_safe_root, get_child_count() - 1)
@@ -1699,19 +1401,8 @@ func show_fail(reason: String) -> void:
 
 
 func _refresh_home_and_hud() -> void:
-	if has_node("/root/SaveManager"):
-		if _home_fish_lbl:
-			_home_fish_lbl.text = "FISH %d  |  TKT %d" % [SaveManager.get_fish(), SaveManager.get_tickets()]
-		if _home_stars_lbl:
-			_home_stars_lbl.text = "STARS %d/%d" % [SaveManager.get_total_stars(), LevelData.levels_by_id.size() * 3]
-		if _home_play_btn:
-			var next_lv := SaveManager.get_highest_unlocked_id()
-			_home_play_btn.text = SaveManager.tr_text("CHƠI LVL %d" % next_lv, "PLAY LVL %d" % next_lv)
-		if _current_screen == "home":
-			_bottom_tab_bar.visible = false
 	if _hub_overlay != null:
 		_hub_overlay.refresh_currencies()
-	_rebuild_world_map_nodes()
 	_refresh_booster_badges()
 
 

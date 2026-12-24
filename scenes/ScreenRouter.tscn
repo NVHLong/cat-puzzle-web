@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ScreenRouter.gd" id="1_router"]
+[ext_resource type="PackedScene" path="res://scenes/Splash.tscn" id="2_splash"]
+[ext_resource type="PackedScene" path="res://scenes/Hub.tscn" id="3_hub"]
+
+[node name="ScreenRouter" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_router")
+
+[node name="Hub" parent="." instance=ExtResource("3_hub")]
+visible = false
+
+[node name="Splash" parent="." instance=ExtResource("2_splash")]
