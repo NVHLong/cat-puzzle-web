@@ -1,0 +1,1151 @@
+{
+  "version": 1.0,
+  "presets": {
+    "default": {
+      "cream_1x1": {
+        "recolor_enabled": false
+      },
+      "calico_1x2": {
+        "recolor_enabled": false
+      },
+      "white_1x3": {
+        "recolor_enabled": false
+      },
+      "black_2x2": {
+        "recolor_enabled": false
+      },
+      "orange_l3": {
+        "recolor_enabled": false
+      }
+    },
+    "pastel_cafe": {
+      "cream_1x1": {
+        "label": "Hồng Dâu Sữa",
+        "recolor_enabled": true,
+        "recolor_mode": 1.0,
+        "tint_color": "#F7A9C0",
+        "tint_strength": 0.88,
+        "sat_mult": 0.92,
+        "val_mult": 1.0,
+        "outline_val_cutoff": 0.6,
+        "keep_white_min_val": 0.99,
+        "keep_white_max_sat": 0.05,
+        "use_target_hue_mask": false,
+        "protect_enabled": false,
+        "accessories": [
+          {
+            "id": "calico_sleep_mask",
+            "texture": "res://assets/accessories/cozy_pajama/calico_sleep_mask.webp",
+            "pos_norm": [
+              0.365,
+              0.415
+            ],
+            "scale_rel": 0.55,
+            "rot_deg": 0.0,
+            "z_offset": 2.0,
+            "flip_follow": true,
+            "shadow_color": "#6E4326",
+            "shadow_alpha": 0.24,
+            "shadow_offset": [
+              1.5,
+              3.0
+            ],
+            "state_transforms": {
+              "SLEEP": {
+                "pos_norm": [
+                  0.395,
+                  0.595
+                ],
+                "scale_rel": 1.0,
+                "rot_deg": 0.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "REACT_HOLD": {
+                "pos_norm": [
+                  0.405,
+                  0.275
+                ],
+                "scale_rel": 0.8,
+                "rot_deg": 0.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "CATNIP": {
+                "pos_norm": [
+                  0.395,
+                  0.445
+                ],
+                "scale_rel": 0.8,
+                "rot_deg": 0.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              }
+            }
+          }
+        ]
+      },
+      "black_2x2": {
+        "label": "Tím Khoai Môn",
+        "recolor_enabled": true,
+        "recolor_mode": 1.0,
+        "tint_color": "#A68DE0",
+        "tint_strength": 0.88,
+        "sat_mult": 0.95,
+        "val_mult": 1.04,
+        "outline_val_cutoff": 0.34,
+        "keep_white_min_val": 0.86,
+        "keep_white_max_sat": 0.1,
+        "use_target_hue_mask": false,
+        "protect_enabled": true,
+        "protect_hue": 0.985,
+        "protect_hue_range": 0.06,
+        "protect_sat_min": 0.15
+      },
+      "orange_l3": {
+        "label": "Vàng Mật Ong",
+        "recolor_enabled": true,
+        "recolor_mode": 1.0,
+        "tint_color": "#F6C85A",
+        "tint_strength": 0.96,
+        "sat_mult": 0.95,
+        "val_mult": 1.04,
+        "outline_val_cutoff": 0.44,
+        "keep_white_min_val": 0.88,
+        "keep_white_max_sat": 0.14,
+        "use_target_hue_mask": true,
+        "target_hue": 0.055,
+        "target_hue_range": 0.055,
+        "target_hue_feather": 0.018,
+        "target_sat_min": 0.45,
+        "protect_enabled": true,
+        "protect_hue": 0.99,
+        "protect_hue_range": 0.032,
+        "protect_sat_min": 0.45
+      },
+      "calico_1x2": {
+        "label": "pastel_cafe calico_1x2",
+        "recolor_enabled": false,
+        "accessories": [
+          {
+            "id": "black_moon_headband",
+            "texture": "res://assets/accessories/starry_pajama/black_moon_headband.webp",
+            "pos_norm": [
+              0.275,
+              0.18
+            ],
+            "scale_rel": 0.6,
+            "rot_deg": 0.0,
+            "z_offset": 2.0,
+            "flip_follow": true,
+            "shadow_color": "#523845",
+            "shadow_alpha": 0.24,
+            "shadow_offset": [
+              1.5,
+              3.0
+            ],
+            "state_transforms": {
+              "SLEEP": {
+                "pos_norm": [
+                  0.28,
+                  0.155
+                ],
+                "scale_rel": 0.6,
+                "rot_deg": 0.0,
+                "scale_xy": [
+                  0.7,
+                  0.5
+                ],
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "REACT_HOLD": {
+                "pos_norm": [
+                  0.25,
+                  0.15
+                ],
+                "scale_rel": 0.6,
+                "rot_deg": 0.0,
+                "scale_xy": [
+                  0.7,
+                  0.5
+                ],
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "CATNIP": {
+                "pos_norm": [
+                  0.275,
+                  0.17
+                ],
+                "scale_rel": 0.6,
+                "rot_deg": 0.0,
+                "scale_xy": [
+                  0.7,
+                  0.5
+                ],
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              }
+            },
+            "scale_xy": [
+              0.7,
+              0.5
+            ]
+          }
+        ]
+      },
+      "white_1x3": {
+        "label": "pastel_cafe white_1x3",
+        "recolor_enabled": false,
+        "accessories": [
+          {
+            "id": "cream_knit_scarf",
+            "texture": "res://assets/accessories/cozy_pajama/cream_knit_scarf.webp",
+            "pos_norm": [
+              0.65,
+              0.565
+            ],
+            "scale_rel": 1.2,
+            "rot_deg": -85.0,
+            "z_offset": 2.0,
+            "flip_follow": true,
+            "shadow_color": "#1B1B3E",
+            "shadow_alpha": 0.24,
+            "shadow_offset": [
+              1.5,
+              3.0
+            ],
+            "state_transforms": {
+              "SLEEP": {
+                "pos_norm": [
+                  0.62,
+                  0.545
+                ],
+                "scale_rel": 1.2,
+                "rot_deg": -81.0,
+                "scale_xy": [
+                  1.1,
+                  1.3
+                ],
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "REACT_HOLD": {
+                "pos_norm": [
+                  0.61,
+                  0.57
+                ],
+                "scale_rel": 1.2,
+                "rot_deg": -82.0,
+                "scale_xy": [
+                  1.1,
+                  1.3
+                ],
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "CATNIP": {
+                "pos_norm": [
+                  0.645,
+                  0.565
+                ],
+                "scale_rel": 1.2,
+                "rot_deg": -86.0,
+                "scale_xy": [
+                  1.1,
+                  1.3
+                ],
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              }
+            },
+            "scale_xy": [
+              1.1,
+              1.3
+            ]
+          }
+        ]
+      }
+    },
+    "starry_pajama": {
+      "cream_1x1": {
+        "label": "Xanh Trời Sữa",
+        "recolor_enabled": true,
+        "recolor_mode": 1.0,
+        "tint_color": "#9FD0F8",
+        "tint_strength": 0.88,
+        "sat_mult": 0.92,
+        "val_mult": 1.0,
+        "outline_val_cutoff": 0.6,
+        "keep_white_min_val": 0.99,
+        "keep_white_max_sat": 0.05,
+        "use_target_hue_mask": false,
+        "protect_enabled": false,
+        "accessories": [
+          {
+            "id": "cream_nightcap",
+            "texture": "res://assets/accessories/starry_pajama/cream_nightcap.webp",
+            "pos_norm": [
+              0.61,
+              0.31
+            ],
+            "scale_rel": 0.75,
+            "rot_deg": 14.0,
+            "z_offset": 2.0,
+            "flip_follow": true,
+            "state_offsets": {
+              "SLEEP": [
+                0.0,
+                0.03,
+                -2.0
+              ]
+            },
+            "state_transforms": {
+              "SLEEP": {
+                "pos_norm": [
+                  0.59,
+                  0.345
+                ],
+                "scale_rel": 0.75,
+                "rot_deg": 17.0,
+                "scale_xy": [
+                  0.8,
+                  0.7
+                ],
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24,
+                "skew_deg": -16.0
+              },
+              "REACT_HOLD": {
+                "pos_norm": [
+                  0.635,
+                  0.29
+                ],
+                "scale_rel": 0.8,
+                "rot_deg": 12.0,
+                "scale_xy": [
+                  0.9,
+                  0.7
+                ],
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24,
+                "skew_deg": 9.0
+              },
+              "CATNIP": {
+                "pos_norm": [
+                  0.595,
+                  0.325
+                ],
+                "scale_rel": 0.75,
+                "rot_deg": 15.0,
+                "scale_xy": [
+                  0.8,
+                  0.7
+                ],
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24,
+                "skew_deg": -11.0
+              }
+            },
+            "shadow_offset": [
+              1.5,
+              3.0
+            ],
+            "shadow_alpha": 0.24,
+            "scale_xy": [
+              0.8,
+              0.7
+            ],
+            "skew_deg": -8.0
+          }
+        ]
+      },
+      "white_1x3": {
+        "label": "Xanh Đêm Periwinkle",
+        "recolor_enabled": true,
+        "recolor_mode": 1.0,
+        "tint_color": "#96B0F0",
+        "tint_strength": 0.96,
+        "sat_mult": 0.9,
+        "val_mult": 1.68,
+        "outline_val_cutoff": 0.18,
+        "keep_white_min_val": 0.92,
+        "keep_white_max_sat": 0.1,
+        "use_target_hue_mask": true,
+        "target_hue": 0.67,
+        "target_hue_range": 0.085,
+        "target_hue_feather": 0.02,
+        "target_sat_min": 0.25,
+        "protect_enabled": true,
+        "protect_hue": 0.54,
+        "protect_hue_range": 0.065,
+        "protect_sat_min": 0.2,
+        "accessories": [
+          {
+            "id": "white_star_crown",
+            "texture": "res://assets/accessories/starry_pajama/white_star_crown.webp",
+            "pos_norm": [
+              0.305,
+              0.18
+            ],
+            "scale_rel": 0.44,
+            "rot_deg": 67.0,
+            "z_offset": 2.0,
+            "flip_follow": true,
+            "state_transforms": {
+              "CATNIP": {
+                "pos_norm": [
+                  0.305,
+                  0.175
+                ],
+                "scale_rel": 0.44,
+                "rot_deg": 67.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "SLEEP": {
+                "pos_norm": [
+                  0.295,
+                  0.17
+                ],
+                "scale_rel": 0.44,
+                "rot_deg": 57.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "REACT_HOLD": {
+                "pos_norm": [
+                  0.305,
+                  0.2
+                ],
+                "scale_rel": 0.44,
+                "rot_deg": 69.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              }
+            },
+            "shadow_offset": [
+              1.5,
+              3.0
+            ],
+            "shadow_alpha": 0.24
+          }
+        ]
+      },
+      "calico_1x2": {
+        "label": "starry_pajama calico_1x2",
+        "recolor_enabled": false,
+        "accessories": [
+          {
+            "id": "cream_moon_bow",
+            "texture": "res://assets/accessories/starry_pajama/cream_moon_bow.webp",
+            "pos_norm": [
+              0.27,
+              0.82
+            ],
+            "scale_rel": 0.2,
+            "rot_deg": 0.0,
+            "z_offset": 2.0,
+            "flip_follow": true,
+            "shadow_color": "#523845",
+            "shadow_alpha": 0.24,
+            "shadow_offset": [
+              1.5,
+              3.0
+            ],
+            "state_transforms": {
+              "SLEEP": {
+                "pos_norm": [
+                  0.26,
+                  0.835
+                ],
+                "scale_rel": 0.2,
+                "rot_deg": 0.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "REACT_HOLD": {
+                "pos_norm": [
+                  0.26,
+                  0.82
+                ],
+                "scale_rel": 0.2,
+                "rot_deg": 0.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "CATNIP": {
+                "pos_norm": [
+                  0.255,
+                  0.835
+                ],
+                "scale_rel": 0.2,
+                "rot_deg": 0.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              }
+            }
+          }
+        ]
+      },
+      "black_2x2": {
+        "label": "starry_pajama black_2x2",
+        "recolor_enabled": false,
+        "accessories": [
+          {
+            "id": "orange_nightcap_left",
+            "texture": "res://assets/accessories/starry_pajama/orange_nightcap_left.webp",
+            "pos_norm": [
+              0.51,
+              0.025
+            ],
+            "scale_rel": 0.5,
+            "rot_deg": -9.0,
+            "z_offset": 2.0,
+            "flip_follow": true,
+            "shadow_color": "#384A58",
+            "shadow_alpha": 0.24,
+            "shadow_offset": [
+              1.5,
+              3.0
+            ],
+            "state_transforms": {
+              "SLEEP": {
+                "pos_norm": [
+                  0.48,
+                  0.04
+                ],
+                "scale_rel": 0.55,
+                "rot_deg": -16.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "REACT_HOLD": {
+                "pos_norm": [
+                  0.5,
+                  0.03
+                ],
+                "scale_rel": 0.5,
+                "rot_deg": -14.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "CATNIP": {
+                "pos_norm": [
+                  0.48,
+                  0.055
+                ],
+                "scale_rel": 0.5,
+                "rot_deg": -15.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24,
+                "skew_deg": -1.0
+              }
+            }
+          }
+        ]
+      },
+      "orange_l3": {
+        "label": "starry_pajama orange_l3",
+        "recolor_enabled": false,
+        "accessories": [
+          {
+            "id": "white_cloud_blanket",
+            "texture": "res://assets/accessories/starry_pajama/white_cloud_blanket.webp",
+            "pos_norm": [
+              0.5,
+              0.35
+            ],
+            "scale_rel": 0.55,
+            "rot_deg": 0.0,
+            "z_offset": 2.0,
+            "flip_follow": true,
+            "shadow_color": "#7A2A2A",
+            "shadow_alpha": 0.24,
+            "shadow_offset": [
+              1.5,
+              3.0
+            ],
+            "enabled": false,
+            "state_transforms": {
+              "SLEEP": {
+                "enabled": false,
+                "pos_norm": [
+                  1.33,
+                  0.225
+                ],
+                "rot_deg": -46.0,
+                "scale_rel": 0.55,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "REACT_HOLD": {
+                "enabled": false
+              },
+              "CATNIP": {
+                "pos_norm": [
+                  0.375,
+                  0.685
+                ],
+                "scale_rel": 0.55,
+                "rot_deg": 0.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              }
+            }
+          },
+          {
+            "id": "white_cloud_blanket",
+            "texture": "res://assets/accessories/starry_pajama/white_cloud_blanket.webp",
+            "pos_norm": [
+              0.5,
+              0.35
+            ],
+            "scale_rel": 0.55,
+            "rot_deg": 0.0,
+            "z_offset": 3.0,
+            "flip_follow": true,
+            "shadow_color": "#7A2A2A",
+            "shadow_alpha": 0.24,
+            "shadow_offset": [
+              1.5,
+              3.0
+            ],
+            "enabled": false,
+            "state_transforms": {
+              "SLEEP": {
+                "enabled": false,
+                "pos_norm": [
+                  0.68,
+                  0.18
+                ],
+                "rot_deg": -16.0,
+                "scale_rel": 0.55,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "REACT_HOLD": {
+                "enabled": false
+              },
+              "CATNIP": {
+                "pos_norm": [
+                  0.38,
+                  0.505
+                ],
+                "scale_rel": 0.55,
+                "rot_deg": 0.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              }
+            }
+          },
+          {
+            "id": "black_sailor_collar",
+            "texture": "res://assets/accessories/cozy_pajama/black_sailor_collar.webp",
+            "pos_norm": [
+              0.425,
+              0.81
+            ],
+            "scale_rel": 0.85,
+            "rot_deg": -46.0,
+            "z_offset": 4.0,
+            "flip_follow": true,
+            "shadow_color": "#7A2A2A",
+            "shadow_alpha": 0.24,
+            "shadow_offset": [
+              1.5,
+              3.0
+            ],
+            "state_transforms": {
+              "SLEEP": {
+                "pos_norm": [
+                  0.435,
+                  0.815
+                ],
+                "scale_rel": 0.85,
+                "rot_deg": -46.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "REACT_HOLD": {
+                "pos_norm": [
+                  0.44,
+                  0.815
+                ],
+                "scale_rel": 0.85,
+                "rot_deg": -46.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "CATNIP": {
+                "pos_norm": [
+                  0.44,
+                  0.815
+                ],
+                "scale_rel": 0.85,
+                "rot_deg": -46.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cozy_pajama": {
+      "cream_1x1": {
+        "label": "Cozy Knit Cream",
+        "recolor_enabled": false,
+        "accessories": [
+          {
+            "id": "cream_knit_cap",
+            "texture": "res://assets/accessories/cozy_pajama/cream_knit_cap.webp",
+            "pos_norm": [
+              0.465,
+              0.365
+            ],
+            "scale_rel": 1.0,
+            "rot_deg": 0.0,
+            "z_offset": 2.0,
+            "flip_follow": true,
+            "shadow_color": "#6E4326",
+            "shadow_alpha": 0.24,
+            "shadow_offset": [
+              1.5,
+              3.0
+            ],
+            "state_offsets": {
+              "SLEEP": [
+                0.0,
+                0.02,
+                -1.0
+              ]
+            },
+            "state_transforms": {
+              "SLEEP": {
+                "pos_norm": [
+                  0.44,
+                  0.35
+                ],
+                "scale_rel": 0.96,
+                "rot_deg": -1.0
+              },
+              "REACT_HOLD": {
+                "pos_norm": [
+                  0.405,
+                  0.345
+                ],
+                "scale_rel": 0.95,
+                "rot_deg": -7.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24,
+                "scale_xy": [
+                  1.0,
+                  0.9
+                ],
+                "skew_deg": -4.0
+              },
+              "CATNIP": {
+                "pos_norm": [
+                  0.45,
+                  0.385
+                ],
+                "scale_rel": 0.96,
+                "rot_deg": 0.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              }
+            }
+          }
+        ]
+      },
+      "calico_1x2": {
+        "label": "Cozy Calico",
+        "recolor_enabled": false,
+        "accessories": [
+          {
+            "id": "calico_sleep_mask",
+            "texture": "res://assets/accessories/cozy_pajama/calico_sleep_mask.webp",
+            "pos_norm": [
+              0.27,
+              0.25
+            ],
+            "scale_rel": 0.76,
+            "rot_deg": 0.0,
+            "z_offset": 2.0,
+            "flip_follow": true,
+            "shadow_color": "#523845",
+            "shadow_alpha": 0.24,
+            "shadow_offset": [
+              1.5,
+              3.0
+            ],
+            "state_offsets": {
+              "SLEEP": [
+                0.0,
+                0.18,
+                0.0
+              ]
+            },
+            "state_transforms": {
+              "CATNIP": {
+                "pos_norm": [
+                  0.285,
+                  0.225
+                ],
+                "scale_rel": 0.76,
+                "rot_deg": 0.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24,
+                "texture": "res://assets/accessories/cozy_pajama/calico_sleep_mask_catnip.webp",
+                "skew_deg": -4.0
+              },
+              "SLEEP": {
+                "pos_norm": [
+                  0.285,
+                  0.455
+                ],
+                "scale_rel": 1.0,
+                "rot_deg": 0.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "REACT_HOLD": {
+                "pos_norm": [
+                  0.305,
+                  0.275
+                ],
+                "scale_rel": 0.76,
+                "rot_deg": 0.0
+              }
+            }
+          }
+        ]
+      },
+      "white_1x3": {
+        "label": "Cozy Midnight",
+        "recolor_enabled": false,
+        "accessories": [
+          {
+            "id": "white_sleep_cap",
+            "texture": "res://assets/accessories/cozy_pajama/white_sleep_cap.webp",
+            "pos_norm": [
+              0.315,
+              0.655
+            ],
+            "scale_rel": 0.8,
+            "rot_deg": 0.0,
+            "z_offset": 2.0,
+            "flip_follow": true,
+            "shadow_color": "#1B1B3E",
+            "shadow_alpha": 0.26,
+            "shadow_offset": [
+              1.5,
+              3.0
+            ],
+            "state_transforms": {
+              "SLEEP": {
+                "pos_norm": [
+                  0.315,
+                  0.65
+                ],
+                "scale_rel": 0.8,
+                "rot_deg": 0.0,
+                "skew_deg": 1.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.26
+              },
+              "REACT_HOLD": {
+                "pos_norm": [
+                  0.285,
+                  0.665
+                ],
+                "scale_rel": 0.8,
+                "rot_deg": 0.0,
+                "skew_deg": 1.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.26
+              },
+              "CATNIP": {
+                "pos_norm": [
+                  0.305,
+                  0.675
+                ],
+                "scale_rel": 0.8,
+                "rot_deg": 5.0,
+                "skew_deg": 1.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.26
+              }
+            },
+            "skew_deg": 1.0
+          },
+          {
+            "id": "white_quilt_blanket",
+            "texture": "res://assets/accessories/cozy_pajama/white_quilt_blanket.webp",
+            "pos_norm": [
+              0.58,
+              0.5
+            ],
+            "scale_rel": 1.06,
+            "rot_deg": 0.0,
+            "z_offset": 2.0,
+            "flip_follow": true,
+            "shadow_color": "#1B1B3E",
+            "shadow_alpha": 0.28,
+            "shadow_offset": [
+              2.0,
+              3.5
+            ]
+          }
+        ]
+      },
+      "black_2x2": {
+        "label": "Cozy Silver",
+        "recolor_enabled": false,
+        "accessories": [
+          {
+            "id": "black_beanie_cap",
+            "texture": "res://assets/accessories/cozy_pajama/black_beanie_cap.webp",
+            "pos_norm": [
+              0.71,
+              0.08
+            ],
+            "scale_rel": 0.58,
+            "rot_deg": 2.0,
+            "z_offset": 2.0,
+            "flip_follow": true,
+            "shadow_color": "#384A58",
+            "shadow_alpha": 0.24,
+            "shadow_offset": [
+              1.5,
+              3.0
+            ],
+            "state_transforms": {
+              "CATNIP": {
+                "pos_norm": [
+                  0.695,
+                  0.105
+                ],
+                "scale_rel": 0.58,
+                "rot_deg": 2.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "SLEEP": {
+                "pos_norm": [
+                  0.7,
+                  0.095
+                ],
+                "scale_rel": 0.58,
+                "rot_deg": 2.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24,
+                "skew_deg": -1.0
+              },
+              "REACT_HOLD": {
+                "pos_norm": [
+                  0.72,
+                  0.085
+                ],
+                "scale_rel": 0.58,
+                "rot_deg": 2.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24,
+                "skew_deg": -1.0
+              }
+            },
+            "skew_deg": -1.0
+          }
+        ]
+      },
+      "orange_l3": {
+        "label": "Cozy Orange",
+        "recolor_enabled": false,
+        "accessories": [
+          {
+            "id": "orange_knit_cap",
+            "texture": "res://assets/accessories/cozy_pajama/orange_knit_cap.webp",
+            "pos_norm": [
+              0.125,
+              0.2
+            ],
+            "scale_rel": 0.6,
+            "rot_deg": 2.0,
+            "z_offset": 2.0,
+            "flip_follow": true,
+            "shadow_color": "#7A2A2A",
+            "shadow_alpha": 0.24,
+            "shadow_offset": [
+              1.5,
+              3.0
+            ],
+            "state_offsets": {
+              "REACT_HOLD": [
+                0.0,
+                -0.04,
+                -2.0
+              ]
+            },
+            "state_transforms": {
+              "SLEEP": {
+                "pos_norm": [
+                  0.115,
+                  0.21
+                ],
+                "scale_rel": 0.56,
+                "rot_deg": 2.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "REACT_HOLD": {
+                "pos_norm": [
+                  0.12,
+                  0.21
+                ],
+                "scale_rel": 0.56,
+                "rot_deg": 0.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              },
+              "CATNIP": {
+                "pos_norm": [
+                  0.125,
+                  0.195
+                ],
+                "scale_rel": 0.56,
+                "rot_deg": 2.0,
+                "shadow_offset": [
+                  1.5,
+                  3.0
+                ],
+                "shadow_alpha": 0.24
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

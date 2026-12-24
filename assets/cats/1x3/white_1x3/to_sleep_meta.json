@@ -1,0 +1,39 @@
+{
+  "cols": 2,
+  "rows": 6,
+  "frame_count": 11,
+  "frame_w": 384,
+  "frame_h": 132,
+  "padding": 2,
+  "fps": 11,
+  "loop": false,
+  "hold_last": true,
+  "hold_last_ms": 0,
+  "return_mode": "hold",
+  "source_file": "white_to_sleep.mp4",
+  "bbox_union_norm": [
+    0.1008,
+    0.2292,
+    0.9688,
+    0.7542
+  ],
+  "body_rect_in_frame": [
+    15,
+    13,
+    315,
+    111
+  ],
+  "body_center_in_frame": [
+    172.5,
+    68.5
+  ],
+  "body_fill_ratio": 0.6898,
+  "body_fill": 1.0,
+  "size_kb": 70.4,
+  "align_scale": 1.0012,
+  "align_dx": -0.67,
+  "align_dy": -0.68,
+  "clip_bbox_ratio_vs_idle": 1.0095,
+  "body_ratio_diff_pct": 0.96,
+  "catnip_frame": 4
+}

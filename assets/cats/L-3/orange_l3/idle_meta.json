@@ -1,0 +1,38 @@
+{
+  "cols": 4,
+  "rows": 3,
+  "frame_count": 12,
+  "frame_w": 302,
+  "frame_h": 320,
+  "padding": 2,
+  "fps": 11,
+  "loop": true,
+  "hold_last": false,
+  "hold_last_ms": 0,
+  "return_mode": "loop",
+  "source_file": "orange_l3_idle.mp4",
+  "bbox_union_norm": [
+    0.3297,
+    0.1958,
+    0.6602,
+    0.8181
+  ],
+  "body_rect_in_frame": [
+    17,
+    19,
+    271,
+    272
+  ],
+  "body_center_in_frame": [
+    152.5,
+    155.0
+  ],
+  "body_fill_ratio": 0.7627,
+  "body_fill": 1.0,
+  "size_kb": 210.7,
+  "align_scale": 1.0,
+  "align_dx": 0.0,
+  "align_dy": 0.0,
+  "clip_bbox_ratio_vs_idle": 1.0,
+  "body_ratio_diff_pct": 0.0
+}

@@ -1,0 +1,43 @@
+{
+  "cols": 2,
+  "rows": 5,
+  "frame_count": 10,
+  "frame_w": 320,
+  "frame_h": 168,
+  "padding": 2,
+  "fps": 14,
+  "loop": false,
+  "hold_last": false,
+  "hold_last_ms": 0,
+  "return_mode": "forward_to_idle",
+  "source_file": "calico_to_react.mp4",
+  "bbox_union_norm": [
+    0.2352,
+    0.1931,
+    0.9734,
+    0.8764
+  ],
+  "body_rect_in_frame": [
+    15,
+    14,
+    221,
+    132
+  ],
+  "body_center_in_frame": [
+    125.5,
+    80.0
+  ],
+  "body_fill_ratio": 0.5426,
+  "body_fill": 1.05,
+  "size_kb": 87.9,
+  "align_scale": 1.034,
+  "align_dx": 29.58,
+  "align_dy": 12.58,
+  "clip_bbox_ratio_vs_idle": 0.9619,
+  "body_ratio_diff_pct": 0.65,
+  "react_peak_frame": 3,
+  "react_hold_range": [
+    2,
+    4
+  ]
+}

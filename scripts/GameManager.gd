@@ -13,6 +13,8 @@ const OBS_PROPS := ["fish_bowl", "yarn_ball"]
 var mat_layer: Node2D = null
 var play_layer: Node2D = null
 var biome_vfx: BiomeVFX = null
+var bg_controller: BackgroundController = null
+var _theme_manual_override: bool = false
 
 var current_level_id: int = 1
 var level_data: Dictionary = {}
@@ -59,6 +61,14 @@ var _hint_target: CatPiece = null
 var _hint_stage: int = 0
 var _hint_timer: float = 0.0
 var _ui_time: float = 0.0
+var active_skin_preset: String = "default"
+
+# Prop & relationship micro-animation states
+var _cushion_bounce: Dictionary = {}   # Vector2i -> float (0..1 decaying)
+var _cushion_hearts: Dictionary = {}   # Vector2i -> float (0..1 rising hearts)
+var _yarn_hop: Dictionary = {}         # Vector2i -> float (0..1 decaying)
+var _loud_wave_sources: Array[Vector2i] = []
+var _buddy_links: Array[Array] = []    # Array of [Vector2, Vector2] world centers
 
 
 func _ready() -> void:
@@ -66,10 +76,13 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_on_viewport_resized)
 
 
-func attach_layers(p_mat_layer: Node2D, p_play_layer: Node2D, p_biome_vfx: BiomeVFX) -> void:
+func attach_layers(p_mat_layer: Node2D, p_play_layer: Node2D, p_biome_vfx: BiomeVFX, p_bg_controller: BackgroundController = null) -> void:
 	mat_layer = p_mat_layer
 	play_layer = p_play_layer
 	biome_vfx = p_biome_vfx
+	bg_controller = p_bg_controller
+	if bg_controller != null and not bg_controller.theme_changed.is_connected(_on_bg_theme_changed):
+		bg_controller.theme_changed.connect(_on_bg_theme_changed)
 	if _mat_drawer == null:
 		_mat_drawer = _MatDrawer.new()
 		_mat_drawer.gm = self
@@ -102,6 +115,8 @@ func start_level(level_id: int) -> void:
 	if biome_vfx:
 		biome_vfx.set_biome(map_id)
 		biome_vfx.set_urgency_active(false)
+	if bg_controller and not _theme_manual_override:
+		bg_controller.set_theme_for_level(current_level_id, true)
 
 	is_hard = str(level_data.get("difficulty", "normal")) == "hard"
 	is_tutorial = bool(level_data.get("is_tutorial", false))
@@ -129,10 +144,18 @@ func start_level(level_id: int) -> void:
 
 	_recompute_layout()
 
+	var preset_pool: Array[String] = CatPiece.get_available_preset_ids()
+	var used_per_shape: Dictionary = {} # shape_id -> Array[String]
+	var used_global_count: Dictionary = {}
+	for pid in preset_pool:
+		used_global_count[pid] = 0
+	var start_offset := (current_level_id - 1) % maxi(1, preset_pool.size())
+
 	for cdef in level_data.get("cats", []):
 		var piece := CAT_PIECE_SCRIPT.new() as CatPiece
 		play_layer.add_child(piece)
 		piece.setup(cdef, cell_size)
+		piece.set_biome_lighting(map_id, false)
 		piece.use_soft_anchor_badge = (current_level_id <= 3)
 		piece.debug_mode = debug_overlay
 		cats.append(piece)
@@ -143,12 +166,29 @@ func start_level(level_id: int) -> void:
 			piece.grid_pos = piece.solution_pos
 			piece.scale = Vector2.ONE
 			piece.position = grid_to_world(piece.grid_pos)
+			piece.force_sleep_immediately()
 		else:
-			# Respect explicit start_rot if defined (e.g., LVL 1 tutorial p_white starts vertical 90°)
-			var start_rot: int = piece.start_rot if piece.start_rot >= 0 else [0, 90, 180, 270][randi() % 4]
+			# Respect explicit start_rot if defined; otherwise pick only from allowed orientations per shape_id
+			var start_rot := 0
+			if piece.start_rot >= 0:
+				start_rot = piece.normalize_rotation_deg(piece.start_rot)
+			elif piece.can_rotate():
+				var allowed_count := piece.get_allowed_rotation_count()
+				start_rot = (randi() % allowed_count) * 90
 			piece.set_rotation_deg(start_rot)
 			piece.is_placed = false
 			piece.grid_pos = Vector2i(-1, -1)
+
+		# Assign distinct skin preset for every cat on the board (never duplicate skin on same shape!)
+		var chosen_preset := _pick_distinct_preset_for_cat(piece.shape_id, preset_pool, used_per_shape, used_global_count, start_offset)
+		piece.apply_skin_preset(chosen_preset)
+		if piece.locked_anchor:
+			piece.force_sleep_immediately()
+
+		if bg_controller != null:
+			var sh_p := bg_controller.get_current_shadow_params()
+			piece.shadow_color = sh_p["shadow_color"]
+			piece.shadow_alpha = float(sh_p["cat_shadow_alpha"])
 
 	_layout_tray_pieces(false)
 	_evaluate_all_cats()
@@ -208,33 +248,45 @@ func _on_viewport_resized() -> void:
 
 func _recompute_layout() -> void:
 	var vp := get_viewport().get_visible_rect().size
-	# Safe Play Column centered for desktop 16:9 while filling mobile 9:16
-	var col_w := minf(vp.x, vp.y * 0.62)
-	col_w = maxf(col_w, minf(vp.x, 540.0))
+	if vp.x <= 1.0 or vp.y <= 1.0:
+		return
+	var is_portrait := vp.y > vp.x
+	var sm := BackgroundController.compute_shelf_metrics(vp)
+	var ledge_bottom_y: float = float(sm["ledge_bottom_y"])
+
+	var col_w := vp.x if is_portrait else clampf(vp.x * 0.72, 620.0, 920.0)
 	var col_x := (vp.x - col_w) * 0.5
 	safe_col_rect = Rect2(col_x, 0.0, col_w, vp.y)
 
-	var top_hud_h := 148.0
-	var bottom_reserve := 60.0
-	var usable_h := maxf(360.0, vp.y - top_hud_h - bottom_reserve)
+	# Tier-2: Enlarged L1 Rug (~1.48x mat) so ALL grid cells & corner props stay 100% inside the flat inner rug
+	var tier2_top := ledge_bottom_y + (34.0 if is_portrait else 22.0)
+	var tier2_h := (vp.y * 0.46) if is_portrait else (vp.y * 0.50)
+	var max_rug_w := (vp.x * 0.94) if is_portrait else minf(vp.x * 0.54, 620.0)
+	var max_mat_w := max_rug_w / 1.48
+	var max_mat_h := maxf(150.0, tier2_h / 1.48)
 
-	var max_mat_w := col_w - 48.0
-	var max_mat_h := usable_h * 0.56
 	cell_size = floorf(minf(max_mat_w / maxf(1.0, float(grid_w)), max_mat_h / maxf(1.0, float(grid_h))))
-	cell_size = clampf(cell_size, 48.0, 118.0)
+	cell_size = clampf(cell_size, 44.0, 114.0)
 
 	var mat_px := Vector2(grid_w * cell_size, grid_h * cell_size)
+	var rug_pad_y := maxf(mat_px.y * 0.24, 64.0)
 	mat_origin = Vector2(
-		col_x + (col_w - mat_px.x) * 0.5,
-		top_hud_h + (max_mat_h - mat_px.y) * 0.5 + 8.0
+		(vp.x - mat_px.x) * 0.5,
+		tier2_top + rug_pad_y + maxf(0.0, (tier2_h - (mat_px.y + rug_pad_y * 2.0)) * 0.5)
 	)
 
-	var tray_top := mat_origin.y + mat_px.y + 24.0
-	var tray_h := maxf(160.0, vp.y - bottom_reserve - tray_top - 12.0)
-	tray_rect = Rect2(col_x + 20.0, tray_top, col_w - 40.0, tray_h)
+	# Tier-3: Clean OPEN wooden floor below L1 Rug (no tray box, clear of BL/BR floor props)
+	var rug_bottom_y := mat_origin.y + mat_px.y + rug_pad_y
+	var tray_top := rug_bottom_y + (16.0 if is_portrait else 12.0)
+	var side_pad := (58.0 if is_portrait else maxf(140.0, vp.x * 0.14))
+	var bot_pad := 24.0 if is_portrait else 14.0
+	var tray_h := maxf(120.0, vp.y - bot_pad - tray_top)
+	tray_rect = Rect2(side_pad, tray_top, maxf(240.0, vp.x - side_pad * 2.0), tray_h)
 
 	if biome_vfx:
 		biome_vfx.set_mat_rect(Rect2(mat_origin, mat_px))
+	if bg_controller:
+		bg_controller.set_mat_rect(Rect2(mat_origin, mat_px))
 
 
 func grid_to_world(gpos: Vector2i) -> Vector2:
@@ -255,29 +307,66 @@ func _layout_tray_pieces(animate: bool) -> void:
 	var count := tray_cats.size()
 	if count == 0:
 		return
-	var cols := mini(4, maxi(2, int(ceilf(float(count) / 2.0))))
-	var rows := int(ceilf(float(count) / float(cols)))
-	var slot_w := tray_rect.size.x / float(cols)
-	var slot_h := tray_rect.size.y / float(maxi(1, rows))
 
-	for i in range(count):
-		var c := tray_cats[i]
-		var col := i % cols
-		var row := int(floorf(float(i) / float(cols)))
-		var slot_center := tray_rect.position + Vector2((col + 0.5) * slot_w, (row + 0.5) * slot_h)
-		var psize := c.get_pixel_size()
-		var fit_s := minf((slot_w * 0.80) / maxf(1.0, psize.x), (slot_h * 0.80) / maxf(1.0, psize.y))
-		c.tray_scale = clampf(fit_s, 0.38, 0.68)
-		var target_pos := slot_center - (psize * c.tray_scale) * 0.5
-		c.tray_home_pos = target_pos
-		if animate:
-			var tw := create_tween().set_parallel(true)
-			tw.tween_property(c, "position", target_pos, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			tw.tween_property(c, "scale", Vector2(c.tray_scale, c.tray_scale), 0.22)
-		else:
-			c.position = target_pos
-			c.scale = Vector2(c.tray_scale, c.tray_scale)
-		c.set_anim_state(CatPiece.AnimState.IDLE_TRAY)
+	# 1 horizontal row for <= 4 waiting cats; 2 neat centered rows if > 4
+	var rows := 1 if count <= 4 else 2
+	var row_lists: Array = []
+	if rows == 1:
+		row_lists.append(tray_cats)
+	else:
+		var split := int(ceilf(float(count) * 0.5))
+		row_lists.append(tray_cats.slice(0, split))
+		row_lists.append(tray_cats.slice(split, count))
+
+	var row_h := tray_rect.size.y / float(rows)
+	var gap_x := 22.0
+
+	for r_idx in range(row_lists.size()):
+		var r_cats: Array = row_lists[r_idx]
+		var r_cnt := r_cats.size()
+		if r_cnt == 0:
+			continue
+		var row_cy := tray_rect.position.y + (float(r_idx) + 0.46) * row_h
+
+		# Proportional horizontal fit so waiting cats sit cleanly at ~0.58-0.68 preview scale
+		var total_w_units := 0.0
+		var max_h_units := 1.0
+		for item in r_cats:
+			var cp := item as CatPiece
+			var ps := cp.get_pixel_size()
+			total_w_units += maxf(cell_size * 0.9, ps.x)
+			max_h_units = maxf(max_h_units, ps.y)
+
+		var avail_w := maxf(180.0, tray_rect.size.x - gap_x * float(maxi(0, r_cnt - 1)))
+		var avail_h := maxf(88.0, row_h * 0.76)
+		var uniform_s := minf(avail_w / maxf(1.0, total_w_units), avail_h / maxf(1.0, max_h_units))
+		var row_scale := clampf(uniform_s, 0.48, 0.66)
+
+		var used_w := 0.0
+		for item in r_cats:
+			var cp := item as CatPiece
+			used_w += cp.get_pixel_size().x * row_scale
+		used_w += gap_x * float(maxi(0, r_cnt - 1))
+
+		var cur_x := tray_rect.position.x + (tray_rect.size.x - used_w) * 0.5
+		for item in r_cats:
+			var c := item as CatPiece
+			var psize := c.get_pixel_size()
+			var fit_single := minf(row_scale, (avail_h / maxf(1.0, psize.y)))
+			c.tray_scale = clampf(fit_single, 0.48, 0.66)
+			var scaled_sz := psize * c.tray_scale
+			var slot_w := psize.x * row_scale
+			var target_pos := Vector2(cur_x + (slot_w - scaled_sz.x) * 0.5, row_cy - scaled_sz.y * 0.5)
+			cur_x += slot_w + gap_x
+			c.tray_home_pos = target_pos
+			if animate:
+				var tw := create_tween().set_parallel(true)
+				tw.tween_property(c, "position", target_pos, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				tw.tween_property(c, "scale", Vector2(c.tray_scale, c.tray_scale), 0.20).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			else:
+				c.position = target_pos
+				c.scale = Vector2(c.tray_scale, c.tray_scale)
+			c.set_anim_state(CatPiece.AnimState.IDLE_TRAY)
 
 
 func _process(delta: float) -> void:
@@ -287,7 +376,15 @@ func _process(delta: float) -> void:
 		if _hint_timer <= 0.0:
 			_clear_hint_ghost()
 
-	if is_tutorial and _mat_drawer != null:
+	# Decay prop micro-animation impulses
+	for k in _cushion_bounce.keys():
+		_cushion_bounce[k] = maxf(0.0, float(_cushion_bounce[k]) - delta * 2.8)
+	for k in _cushion_hearts.keys():
+		_cushion_hearts[k] = maxf(0.0, float(_cushion_hearts[k]) - delta * 1.1)
+	for k in _yarn_hop.keys():
+		_yarn_hop[k] = maxf(0.0, float(_yarn_hop[k]) - delta * 2.5)
+
+	if _mat_drawer != null and (is_playing or is_tutorial):
 		_mat_drawer.queue_redraw()
 
 	if not is_playing:
@@ -312,6 +409,54 @@ func _check_hard_urgency() -> void:
 			biome_vfx.set_urgency_active(urgent)
 		if has_node("/root/SoundManager"):
 			SoundManager.set_hard_urgency(urgent)
+
+
+func _on_bg_theme_changed(_theme_id: String, sh_col: Color, cat_sh_alpha: float) -> void:
+	for c in cats:
+		if is_instance_valid(c):
+			c.shadow_color = sh_col
+			c.shadow_alpha = cat_sh_alpha
+
+
+func _input(event: InputEvent) -> void:
+	# Debug hotkeys (F5 testing): B = cycle 4 background themes, K = cycle skin presets, C = toggle CATNIP
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_B and bg_controller != null:
+			_theme_manual_override = true
+			var next_theme := bg_controller.cycle_next_theme()
+			print("[BG] Active theme -> ", next_theme)
+			get_viewport().set_input_as_handled()
+			return
+		elif event.keycode == KEY_K:
+			var cycle := ["default", "pastel_cafe", "starry_pajama", "cozy_pajama"]
+			var idx := cycle.find(active_skin_preset)
+			active_skin_preset = cycle[(idx + 1) % cycle.size()]
+			for c in cats:
+				if is_instance_valid(c):
+					c.apply_skin_preset(active_skin_preset)
+			print("[SKIN] Active preset -> ", active_skin_preset)
+			get_viewport().set_input_as_handled()
+			return
+		elif event.keycode == KEY_C and is_playing:
+			var target_cats: Array[CatPiece] = []
+			for c in cats:
+				if is_instance_valid(c) and c.is_placed:
+					target_cats.append(c)
+			if target_cats.is_empty():
+				for c in cats:
+					if is_instance_valid(c):
+						target_cats.append(c)
+			var any_off := false
+			for c in target_cats:
+				if not c.catnip_active:
+					any_off = true
+					break
+			for c in target_cats:
+				c.set_catnip(any_off)
+			if any_off:
+				_evaluate_all_cats()
+			get_viewport().set_input_as_handled()
+			return
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -360,6 +505,12 @@ func _pick_piece_at(screen_pos: Vector2) -> CatPiece:
 func _handle_pointer_down(screen_pos: Vector2, _is_touch: bool) -> void:
 	var hit := _pick_piece_at(screen_pos)
 	if hit == null:
+		# Check if player tapped a yarn_ball prop for playful micro-hop
+		var gpos := world_to_grid(screen_pos)
+		if str(obstacles.get(gpos, "")) == "yarn_ball":
+			_yarn_hop[gpos] = 1.0
+			if has_node("/root/SoundManager"):
+				SoundManager.play_sfx("ui_click", 1.25)
 		return
 
 	# Catnip targeting mode: tap any placed cat to bless it with catnip!
@@ -376,6 +527,7 @@ func _handle_pointer_down(screen_pos: Vector2, _is_touch: bool) -> void:
 		return
 
 	_active_piece = hit
+	_active_piece.is_held_preview = true
 	_is_dragging = false
 	_press_screen_pos = screen_pos
 	_drag_grab_offset = hit.get_local_center()
@@ -392,7 +544,8 @@ func _handle_pointer_move(screen_pos: Vector2, is_touch: bool) -> void:
 		_is_dragging = true
 		_active_piece.is_placed = false
 		_active_piece.grid_pos = Vector2i(-1, -1)
-		_active_piece.scale = Vector2.ONE
+		var pickup_tw := create_tween()
+		pickup_tw.tween_property(_active_piece, "scale", Vector2.ONE, 0.13).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_active_piece.set_anim_state(CatPiece.AnimState.HOVER_PICKUP)
 		_set_buddy_drag_pulse(_active_piece, true)
 		if has_node("/root/SoundManager"):
@@ -412,6 +565,7 @@ func _handle_pointer_up(_screen_pos: Vector2) -> void:
 		return
 	var piece := _active_piece
 	_active_piece = null
+	piece.is_held_preview = false
 	piece.live_preview_text = ""
 	_set_buddy_drag_pulse(piece, false)
 
@@ -429,6 +583,13 @@ func _handle_pointer_up(_screen_pos: Vector2) -> void:
 
 func _handle_tap_rotate(piece: CatPiece) -> void:
 	piece.pet_taps += 1
+	if not piece.can_rotate():
+		# 1x1 & 2x2 never rotate: playful squish + meow feedback only
+		piece.set_anim_state(CatPiece.AnimState.ROTATE_POP)
+		if has_node("/root/SoundManager"):
+			SoundManager.play_meow(piece.shape_id)
+		return
+
 	rotations_used += 1
 	var old_rot := piece.rotation_deg
 	piece.rotate_cw_90()
@@ -493,6 +654,7 @@ func _handle_drop_piece(piece: CatPiece) -> void:
 		piece.scale = Vector2.ONE
 		piece.position = grid_to_world(gpos)
 		piece.set_anim_state(CatPiece.AnimState.DROP_VALID)
+		_trigger_prop_land_reactions(piece)
 		_consume_hard_move()
 		if has_node("/root/SoundManager"):
 			SoundManager.play_sfx("cat_drop_ok")
@@ -569,9 +731,10 @@ func _get_piece_world_cells(piece: CatPiece, override_pos: Vector2i = Vector2i(-
 
 func _evaluate_piece_hypothetical(piece: CatPiece, test_pos: Vector2i) -> Dictionary:
 	if piece.catnip_active:
-		return {"ok": true, "label": "CATNIP OK!"}
+		return {"ok": true, "label": "CATNIP OK!", "missing_keys": []}
 	var my_cells := _get_piece_world_cells(piece, test_pos)
 	var missing: PackedStringArray = []
+	var missing_keys: Array[String] = []
 
 	for w in piece.wants:
 		if FLOOR_PROPS.has(w):
@@ -582,6 +745,7 @@ func _evaluate_piece_hypothetical(piece: CatPiece, test_pos: Vector2i) -> Dictio
 					break
 			if not covered:
 				missing.append(w.to_upper())
+				missing_keys.append(w)
 		elif OBS_PROPS.has(w):
 			var obs_cells: Array[Vector2i] = []
 			for opos in obstacles.keys():
@@ -589,6 +753,7 @@ func _evaluate_piece_hypothetical(piece: CatPiece, test_pos: Vector2i) -> Dictio
 					obs_cells.append(opos)
 			if not _are_cell_sets_adjacent(my_cells, obs_cells):
 				missing.append(w.to_upper())
+				missing_keys.append(w)
 
 	if piece.traits.has("buddy"):
 		var found_buddy := false
@@ -600,6 +765,7 @@ func _evaluate_piece_hypothetical(piece: CatPiece, test_pos: Vector2i) -> Dictio
 				break
 		if not found_buddy:
 			missing.append("BUDDY")
+			missing_keys.append("buddy")
 
 	if piece.traits.has("shy"):
 		for other in cats:
@@ -607,27 +773,124 @@ func _evaluate_piece_hypothetical(piece: CatPiece, test_pos: Vector2i) -> Dictio
 				continue
 			if _are_cell_sets_adjacent(my_cells, _get_piece_world_cells(other)):
 				missing.append("NO LOUD!")
+				missing_keys.append("shy")
 				break
 
 	if missing.is_empty():
-		return {"ok": true, "label": "PURR-FECT!"}
-	return {"ok": false, "label": "Need: " + ", ".join(missing)}
+		return {"ok": true, "label": "PURR-FECT!", "missing_keys": []}
+	return {"ok": false, "label": "Need: " + ", ".join(missing), "missing_keys": missing_keys}
+
+
+func _trigger_prop_land_reactions(piece: CatPiece) -> void:
+	var pcells := _get_piece_world_cells(piece)
+	for cell in pcells:
+		if str(floors.get(cell, "")) == "cushion":
+			_cushion_bounce[cell] = 1.0
+			if piece.wants.has("cushion"):
+				_cushion_hearts[cell] = 1.0
+	for opos in obstacles.keys():
+		if str(obstacles[opos]) == "yarn_ball":
+			if _are_cell_sets_adjacent(pcells, [opos]):
+				_yarn_hop[opos] = 1.0
+
+
+func _pick_distinct_preset_for_cat(
+	shape_id: String,
+	preset_pool: Array[String],
+	used_per_shape: Dictionary,
+	used_global_count: Dictionary,
+	start_offset: int
+) -> String:
+	if preset_pool.is_empty():
+		return "default"
+	var shape_used: Array = used_per_shape.get(shape_id, [])
+	var best_pid := ""
+	var best_score := 999999
+	var n := preset_pool.size()
+	for i in range(n):
+		var pid: String = preset_pool[(start_offset + i) % n]
+		var already_on_shape := shape_used.has(pid)
+		var gcount := int(used_global_count.get(pid, 0))
+		# Strongly prefer presets never used on this shape AND least used globally across the level
+		var score := (1000 if already_on_shape else 0) + gcount * 10 + i
+		if score < best_score:
+			best_score = score
+			best_pid = pid
+	if best_pid == "":
+		best_pid = preset_pool[0]
+	shape_used.append(best_pid)
+	used_per_shape[shape_id] = shape_used
+	used_global_count[best_pid] = int(used_global_count.get(best_pid, 0)) + 1
+	return best_pid
 
 
 func _evaluate_all_cats() -> bool:
 	var any_newly_satisfied := false
+	_loud_wave_sources.clear()
+	_buddy_links.clear()
+
 	for c in cats:
 		if not is_instance_valid(c):
 			continue
 		var was_sat := c.is_satisfied
+		c.on_sunbeam = false
+		c.annoyed_by_loud = false
+		if c.locked_anchor:
+			var my_cells_a := _get_piece_world_cells(c)
+			for cell in my_cells_a:
+				if str(floors.get(cell, "")) == "sunbeam":
+					c.on_sunbeam = true
+					break
+			c.is_satisfied = true
+			if c._sheet_mode != "REACT_TRANSIENT":
+				c.force_sleep_immediately()
+			c.set_biome_lighting(int(level_data.get("map_id", 1)), c.on_sunbeam)
+			continue
 		if not c.is_placed:
+			c.missing_wants.clear()
 			c.set_satisfied(false)
 		else:
+			var my_cells := _get_piece_world_cells(c)
+			for cell in my_cells:
+				if str(floors.get(cell, "")) == "sunbeam":
+					c.on_sunbeam = true
+					break
+			if c.traits.has("shy"):
+				for other in cats:
+					if other == c or not other.is_placed or not other.traits.has("loud"):
+						continue
+					if _are_cell_sets_adjacent(my_cells, _get_piece_world_cells(other)):
+						c.annoyed_by_loud = true
+						var lpos := other.grid_pos
+						if not _loud_wave_sources.has(lpos):
+							_loud_wave_sources.append(lpos)
 			var res := _evaluate_piece_hypothetical(c, c.grid_pos)
 			var now_sat := bool(res["ok"])
+			c.missing_wants.clear()
+			for mk in res.get("missing_keys", []):
+				c.missing_wants.append(str(mk))
+			if not now_sat and was_sat:
+				c._unhappy_age = 0.0
 			c.set_satisfied(now_sat)
 			if now_sat and not was_sat:
+				c.trigger_happy_burst()
 				any_newly_satisfied = true
+			c.set_biome_lighting(int(level_data.get("map_id", 1)), c.on_sunbeam)
+
+	# Collect satisfied adjacent buddy pairs for heart/sparkle link VFX
+	for i in range(cats.size()):
+		var a := cats[i]
+		if not is_instance_valid(a) or not a.is_placed or not a.traits.has("buddy"):
+			continue
+		for j in range(i + 1, cats.size()):
+			var b := cats[j]
+			if not is_instance_valid(b) or not b.is_placed or not b.traits.has("buddy"):
+				continue
+			if _are_cell_sets_adjacent(_get_piece_world_cells(a), _get_piece_world_cells(b)):
+				var ca := a.position + a.get_local_center()
+				var cb := b.position + b.get_local_center()
+				_buddy_links.append([ca, cb])
+
 	return any_newly_satisfied
 
 
@@ -651,9 +914,10 @@ func _check_victory() -> void:
 			SoundManager.set_hard_urgency(false)
 			SoundManager.play_sfx("victory_jingle")
 
-		# Wave jump celebration!
-		for i in range(cats.size()):
-			cats[i].play_victory_jump(float(i) * 0.06)
+		# Diagonal wave jump celebration (cell.x + cell.y)!
+		for c in cats:
+			var diag_delay := float(c.grid_pos.x + c.grid_pos.y) * 0.08
+			c.play_victory_jump(diag_delay)
 
 		var stars := 3
 		if is_hard:
@@ -792,7 +1056,7 @@ func _spawn_hint_ghost(target: CatPiece) -> void:
 
 
 func _is_piece_at_solution(c: CatPiece) -> bool:
-	return c.is_placed and c.grid_pos == c.solution_pos and c.rotation_deg == c.solution_rot
+	return c.is_placed and c.grid_pos == c.solution_pos and c.normalize_rotation_deg(c.rotation_deg) == c.normalize_rotation_deg(c.solution_rot)
 
 
 func _set_buddy_drag_pulse(dragged: CatPiece, active: bool) -> void:
@@ -879,7 +1143,7 @@ func _apply_catnip_to_piece(piece: CatPiece) -> void:
 
 func _find_unsolved_piece() -> CatPiece:
 	for c in cats:
-		if not c.locked_anchor and (not c.is_placed or c.grid_pos != c.solution_pos or c.rotation_deg != c.solution_rot):
+		if not c.locked_anchor and not _is_piece_at_solution(c):
 			return c
 	return null
 
@@ -940,6 +1204,43 @@ func _emit_hud_state() -> void:
 
 class _MatDrawer extends Node2D:
 	var gm: GameManager
+
+	func _make_box(bg: Color, border: Color, rad: int, bw_all: int = 0, bw_bot: int = 0) -> StyleBoxFlat:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = bg
+		sb.border_color = border
+		sb.set_corner_radius_all(rad)
+		if bw_all > 0:
+			sb.set_border_width_all(bw_all)
+		if bw_bot > 0:
+			sb.border_width_bottom = bw_bot
+		return sb
+
+	func _draw_dashed_rect(r: Rect2, col: Color, dash_len: float = 10.0, gap_len: float = 8.0) -> void:
+		var step := dash_len + gap_len
+		var x := r.position.x
+		while x < r.end.x - 4.0:
+			var x2 := minf(x + dash_len, r.end.x)
+			draw_line(Vector2(x, r.position.y), Vector2(x2, r.position.y), col, 2.0)
+			draw_line(Vector2(x, r.end.y), Vector2(x2, r.end.y), col, 2.0)
+			x += step
+		var y := r.position.y
+		while y < r.end.y - 4.0:
+			var y2 := minf(y + dash_len, r.end.y)
+			draw_line(Vector2(r.position.x, y), Vector2(r.position.x, y2), col, 2.0)
+			draw_line(Vector2(r.end.x, y), Vector2(r.end.x, y2), col, 2.0)
+			y += step
+
+	func _draw_vec_heart(c: Vector2, s: float, col: Color) -> void:
+		draw_circle(c + Vector2(-s * 0.34, -s * 0.18), s * 0.36, col)
+		draw_circle(c + Vector2(s * 0.34, -s * 0.18), s * 0.36, col)
+		var tri := PackedVector2Array([
+			c + Vector2(-s * 0.68, -s * 0.05),
+			c + Vector2(s * 0.68, -s * 0.05),
+			c + Vector2(0.0, s * 0.72),
+		])
+		draw_colored_polygon(tri, col)
+
 	func _draw() -> void:
 		if gm == null or gm.grid_w <= 0 or gm.grid_h <= 0:
 			return
@@ -951,30 +1252,42 @@ class _MatDrawer extends Node2D:
 		var cell_a := Color(str(gm.biome_data.get("mat_cell_a", "#F8F1FF")))
 		var cell_b := Color(str(gm.biome_data.get("mat_cell_b", "#F2E7FE")))
 		var border_col := Color(str(gm.biome_data.get("mat_border", "#6F53A8")))
-
-		# Soft drop shadow under mat
-		draw_rect(Rect2(orig + Vector2(-10, -4), mat_px + Vector2(20, 22)), Color(0.10, 0.07, 0.20, 0.24), true)
-		# Outer border frame
-		draw_rect(Rect2(orig + Vector2(-10, -10), mat_px + Vector2(20, 20)), border_col, true)
-		draw_rect(Rect2(orig + Vector2(-4, -4), mat_px + Vector2(8, 8)), mat_fill, true)
+		var border_dark := border_col.darkened(0.28)
 
 		var font := ThemeDB.fallback_font
+		var sb_cell_a: StyleBoxFlat
+		var sb_cell_b: StyleBoxFlat
+
+		if gm.bg_controller != null:
+			# New 4-layer BackgroundController renders L1 Rug + RugShadow directly beneath the grid!
+			# Draw only clean translucent tile cells so the scalloped/woven rug texture shines through 100%.
+			sb_cell_a = _make_box(Color(1.0, 1.0, 1.0, 0.20), Color(0.45, 0.36, 0.52, 0.24), 10, 1, 0)
+			sb_cell_b = _make_box(Color(0.28, 0.20, 0.36, 0.06), Color(0.45, 0.36, 0.52, 0.24), 10, 1, 0)
+		else:
+			# Legacy fallback frame when BackgroundController is absent
+			var shadow_sb := _make_box(Color(0.10, 0.07, 0.22, 0.24), Color.TRANSPARENT, 30)
+			draw_style_box(shadow_sb, Rect2(orig + Vector2(-18, -4), mat_px + Vector2(36, 40)))
+			var outer_sb := _make_box(border_col, border_dark, 26, 3, 13)
+			draw_style_box(outer_sb, Rect2(orig + Vector2(-18, -18), mat_px + Vector2(36, 44)))
+			var inner_sb := _make_box(mat_fill, border_col.lightened(0.25), 20, 2, 0)
+			draw_style_box(inner_sb, Rect2(orig + Vector2(-10, -10), mat_px + Vector2(20, 20)))
+			_draw_dashed_rect(Rect2(orig + Vector2(-5, -5), mat_px + Vector2(10, 10)), Color(border_col.r, border_col.g, border_col.b, 0.36))
+			sb_cell_a = _make_box(cell_a, Color(border_col.r, border_col.g, border_col.b, 0.14), 9, 1, 0)
+			sb_cell_b = _make_box(cell_b, Color(border_col.r, border_col.g, border_col.b, 0.14), 9, 1, 0)
+
 		for y in range(gm.grid_h):
 			for x in range(gm.grid_w):
 				var p := Vector2i(x, y)
 				var r := Rect2(orig + Vector2(x * cs, y * cs), Vector2(cs, cs))
-				var ccol := cell_a if (x + y) % 2 == 0 else cell_b
-				draw_rect(r.grow(-1.5), ccol, true)
+				draw_style_box(sb_cell_a if (x + y) % 2 == 0 else sb_cell_b, r.grow(-2.5))
 
-				# Floor props (sunbeam / cushion)
 				if gm.floors.has(p):
 					_draw_prop(str(gm.floors[p]), r)
-				# Obstacle props (fish_bowl / yarn_ball)
 				if gm.obstacles.has(p):
 					_draw_prop(str(gm.obstacles[p]), r)
 
 				if gm.debug_overlay:
-					draw_string(font, r.position + Vector2(4, 14), "%d,%d" % [x, y], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.3, 0.25, 0.45, 0.75))
+					draw_string(font, r.position + Vector2(5, 15), "%d,%d" % [x, y], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.3, 0.25, 0.45, 0.75))
 
 		# When dragging a SHY cat: tint & stripe cells adjacent to any placed LOUD cat in soft red
 		if gm._is_dragging and gm._active_piece != null and gm._active_piece.traits.has("shy"):
@@ -987,27 +1300,45 @@ class _MatDrawer extends Node2D:
 						var adj: Vector2i = lc + d
 						if adj.x >= 0 and adj.x < gm.grid_w and adj.y >= 0 and adj.y < gm.grid_h:
 							danger_cells[adj] = true
+			var danger_sb := _make_box(Color(1.0, 0.26, 0.34, 0.22), Color(0.95, 0.24, 0.34, 0.78), 9, 2, 0)
 			for dcell in danger_cells.keys():
-				var dr := Rect2(orig + Vector2(dcell.x * cs, dcell.y * cs), Vector2(cs, cs)).grow(-2.0)
-				draw_rect(dr, Color(1.0, 0.26, 0.34, 0.20), true)
-				draw_rect(dr, Color(0.95, 0.24, 0.34, 0.72), false, 2.5)
-				# Soft diagonal warning stripes
-				draw_line(dr.position + Vector2(6, dr.size.y * 0.5), dr.position + Vector2(dr.size.x * 0.5, 6), Color(1.0, 0.30, 0.38, 0.45), 2.0)
-				draw_line(dr.position + Vector2(dr.size.x * 0.5, dr.size.y - 6), dr.position + Vector2(dr.size.x - 6, dr.size.y * 0.5), Color(1.0, 0.30, 0.38, 0.45), 2.0)
+				var dr := Rect2(orig + Vector2(dcell.x * cs, dcell.y * cs), Vector2(cs, cs)).grow(-2.5)
+				draw_style_box(danger_sb, dr)
+				draw_line(dr.position + Vector2(8, dr.size.y * 0.5), dr.position + Vector2(dr.size.x * 0.5, 8), Color(1.0, 0.30, 0.38, 0.48), 2.0)
+				draw_line(dr.position + Vector2(dr.size.x * 0.5, dr.size.y - 8), dr.position + Vector2(dr.size.x - 8, dr.size.y * 0.5), Color(1.0, 0.30, 0.38, 0.48), 2.0)
 
 		# Ghost Preview when dragging a piece
 		if gm._is_dragging and gm._active_piece != null and gm._hover_grid_pos.x != -99:
-			var gcol := Color(0.25, 0.85, 0.48, 0.45) if gm._hover_valid else Color(0.95, 0.28, 0.36, 0.45)
+			var gcol := Color(0.25, 0.85, 0.48, 0.46) if gm._hover_valid else Color(0.95, 0.28, 0.36, 0.46)
+			var g_sb := _make_box(gcol, Color(1, 1, 1, 0.65), 9, 2, 0)
 			for rc in gm._active_piece.get_cells():
 				var cell := gm._hover_grid_pos + rc
 				if cell.x >= 0 and cell.x < gm.grid_w and cell.y >= 0 and cell.y < gm.grid_h:
 					var rr := Rect2(orig + Vector2(cell.x * cs, cell.y * cs), Vector2(cs, cs)).grow(-3.0)
-					draw_rect(rr, gcol, true)
+					draw_style_box(g_sb, rr)
 
-		# Waiting tray backdrop
-		var tray_box := gm.tray_rect
-		draw_rect(tray_box, Color(1.0, 1.0, 1.0, 0.24), true)
-		draw_rect(tray_box, Color(border_col.r, border_col.g, border_col.b, 0.42), false, 3.0)
+		# Expanding concentric soundwaves ONLY while actively dragging a SHY or LOUD cat (clean static board!)
+		if gm._active_piece != null and (gm._active_piece.traits.has("shy") or gm._active_piece.traits.has("loud")):
+			for lpos in gm._loud_wave_sources:
+				var lcenter := orig + Vector2((lpos.x + 0.5) * cs, (lpos.y + 0.5) * cs)
+				for ring in range(2):
+					var p := fmod(gm._ui_time * 1.15 + float(ring) * 0.5, 1.0)
+					var rad := cs * (0.35 + p * 1.15)
+					var al := (1.0 - p) * 0.55
+					draw_arc(lcenter, rad, 0.0, TAU, 28, Color(1.0, 0.36, 0.24, al), 2.5)
+
+		# Sparkle/heart link between satisfied adjacent BUDDY cats (pure vector heart)
+		for pair in gm._buddy_links:
+			var p0: Vector2 = pair[0]
+			var p1: Vector2 = pair[1]
+			var mid := (p0 + p1) * 0.5
+			var pulse_b := 0.55 + 0.45 * sin(gm._ui_time * 4.2)
+			draw_line(p0, p1, Color(1.0, 0.45, 0.72, 0.45 * pulse_b), 3.0)
+			draw_circle(mid, 10.5, Color(1.0, 0.90, 0.95, 0.94))
+			draw_arc(mid, 10.5, 0, TAU, 16, Color("#FF4D8D"), 2.0)
+			_draw_vec_heart(mid, 7.5, Color("#FF4D8D"))
+
+		# Tier-3 is an OPEN wooden floor (no translucent tray rectangle!)
 
 		# LVL 1 Tutorial callout + soft animated arrow for p_white -> sunbeam (2,1)
 		if gm.is_tutorial and gm.is_playing:
@@ -1017,12 +1348,12 @@ class _MatDrawer extends Node2D:
 					p_white = c
 					break
 			if p_white != null and not (p_white.is_placed and p_white.is_satisfied):
-				var tip_txt := "Chạm mèo trắng để xoay ngang ↻" if p_white.rotation_deg != 0 else "Kéo mèo trắng xuống ô Nắng ☀"
+				var tip_txt := "Chạm mèo đêm để xoay ngang" if p_white.rotation_deg != 0 else "Kéo mèo đêm xuống ô Nắng"
 				var tsz := font.get_string_size(tip_txt, HORIZONTAL_ALIGNMENT_CENTER, -1, 14)
-				var pill := Rect2(Vector2(orig.x + mat_px.x * 0.5 - tsz.x * 0.5 - 12, orig.y - 44), Vector2(tsz.x + 24, 28))
-				draw_rect(pill, Color(0.24, 0.17, 0.42, 0.88), true)
-				draw_string(font, pill.position + Vector2(12, 19), tip_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#FFE699"))
-				# Soft pulsing arrow from p_white toward sunbeam cell (2,1)
+				var pill := Rect2(Vector2(orig.x + mat_px.x * 0.5 - tsz.x * 0.5 - 14, orig.y - 52), Vector2(tsz.x + 28, 30))
+				var tip_sb := _make_box(Color(0.24, 0.17, 0.42, 0.92), Color("#FFFDF8"), 15, 2, 4)
+				draw_style_box(tip_sb, pill)
+				draw_string(font, pill.position + Vector2(14, 19), tip_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#FFE699"))
 				var from_pt := p_white.position + (p_white.get_local_center() * p_white.scale)
 				var to_pt := orig + Vector2(2.5 * cs, 1.5 * cs)
 				var pulse := 0.45 + 0.35 * sin(gm._ui_time * 4.5)
@@ -1040,29 +1371,67 @@ class _MatDrawer extends Node2D:
 
 
 	func _draw_prop(prop_type: String, r: Rect2) -> void:
+		var gpos := gm.world_to_grid(r.get_center())
+		var t := gm._ui_time
+		var draw_rect_target := r.grow(-6.0)
+
+		if prop_type == "sunbeam":
+			var breath := 0.5 + 0.5 * sin(t * 0.6 * TAU)
+			var sun_sb := _make_box(Color(1.0, 0.90, 0.36, 0.18 + 0.16 * breath), Color(1.0, 0.78, 0.16, 0.75 + 0.22 * breath), 9, 3, 0)
+			draw_style_box(sun_sb, r.grow(-2.5))
+			draw_circle(r.position + Vector2(10, 10), 4.0, Color("#FFD54F"))
+			draw_circle(r.position + Vector2(r.size.x - 10, 10), 4.0, Color("#FFD54F"))
+		elif prop_type == "cushion":
+			var b_imp := float(gm._cushion_bounce.get(gpos, 0.0))
+			var halo := 0.5 + 0.5 * sin(t * 2.4)
+			var pad_sb := _make_box(Color(1.0, 0.56, 0.76, 0.16 + 0.12 * halo), Color(0.95, 0.42, 0.66, 0.75 + 0.22 * halo), 9, 3, 0)
+			draw_style_box(pad_sb, r.grow(-2.5))
+			draw_circle(r.position + Vector2(10, 10), 4.0, Color("#FF85B3"))
+			draw_circle(r.position + Vector2(r.size.x - 10, 10), 4.0, Color("#FF85B3"))
+			if b_imp > 0.01:
+				var sq := sin(b_imp * PI) * 5.0
+				draw_rect_target = Rect2(draw_rect_target.position + Vector2(-sq, sq * 0.7), draw_rect_target.size + Vector2(sq * 2.0, -sq * 1.4))
+		elif prop_type == "yarn_ball":
+			var hop := float(gm._yarn_hop.get(gpos, 0.0))
+			var lift := sin(hop * PI) * 9.0 if hop > 0.01 else 0.0
+			var rock := sin(t * 2.2 + float(gpos.x)) * 2.2
+			draw_rect_target = Rect2(draw_rect_target.position + Vector2(rock, -lift), draw_rect_target.size)
+		elif prop_type == "fish_bowl":
+			var sway := sin(t * 1.9 + float(gpos.y)) * 1.8
+			draw_rect_target = Rect2(draw_rect_target.position + Vector2(sway, 0.0), draw_rect_target.size)
+
 		if gm._prop_textures.has(prop_type):
 			var tex: Texture2D = gm._prop_textures[prop_type]
-			draw_texture_rect(tex, r.grow(-6.0), false)
-			return
+			draw_texture_rect(tex, draw_rect_target, false)
+		else:
+			var center := draw_rect_target.get_center()
+			var rad := draw_rect_target.size.x * 0.34
+			match prop_type:
+				"sunbeam":
+					draw_circle(center, rad * 0.65, Color(1.0, 0.82, 0.25, 0.85))
+				"cushion":
+					draw_rect(draw_rect_target.grow(-2.0), Color("#FF9EC4"), true)
+				"fish_bowl":
+					draw_circle(center, rad * 1.0, Color("#7DE2FF"))
+				"yarn_ball":
+					draw_circle(center, rad * 1.0, Color("#FF6B9D"))
 
-		var center := r.get_center()
-		var rad := r.size.x * 0.32
-		match prop_type:
-			"sunbeam":
-				draw_rect(r.grow(-4.0), Color(1.0, 0.90, 0.45, 0.45), true)
-				draw_circle(center, rad * 0.65, Color(1.0, 0.82, 0.25, 0.85))
-			"cushion":
-				draw_rect(r.grow(-8.0), Color("#FF9EC4"), true)
-				draw_rect(r.grow(-8.0), Color("#B84A7A"), false, 2.5)
-				draw_circle(center, rad * 0.22, Color("#FFE4EE"))
-			"fish_bowl":
-				draw_rect(r.grow(-4.0), Color(0.18, 0.14, 0.30, 0.20), true)
-				draw_circle(center, rad * 1.05, Color("#7DE2FF"))
-				draw_arc(center, rad * 1.05, 0, TAU, 20, Color("#246894"), 3.0)
-				draw_circle(center + Vector2(-rad * 0.12, 2), rad * 0.35, Color("#FF8A47"))
-			"yarn_ball":
-				draw_rect(r.grow(-4.0), Color(0.18, 0.14, 0.30, 0.20), true)
-				draw_circle(center, rad * 1.0, Color("#FF6B9D"))
-				draw_arc(center, rad * 1.0, 0, TAU, 20, Color("#7A2346"), 3.0)
-				draw_arc(center, rad * 0.6, 0.2, 2.6, 10, Color("#FFD1E2"), 2.0)
-				draw_arc(center, rad * 0.6, 3.4, 5.8, 10, Color("#FFD1E2"), 2.0)
+		if prop_type == "sunbeam":
+			for i in range(4):
+				var p := fmod(t * 0.35 + float(i) * 0.27, 1.0)
+				var mx := r.position.x + r.size.x * (0.2 + 0.6 * fmod(float(i) * 0.37 + p * 0.35, 1.0))
+				var my := r.position.y + r.size.y * (0.85 - p * 0.72)
+				draw_circle(Vector2(mx, my), 2.4, Color(1.0, 0.95, 0.55, sin(p * PI) * 0.85))
+		elif prop_type == "fish_bowl":
+			for i in range(3):
+				var p := fmod(t * 0.55 + float(i) * 0.34, 1.0)
+				var bx := r.get_center().x + sin(p * TAU + float(i)) * 6.0 + float(i - 1) * 5.0
+				var by := r.position.y + r.size.y * 0.32 - p * 22.0
+				draw_arc(Vector2(bx, by), 2.5 + p * 1.8, 0, TAU, 10, Color(0.85, 0.97, 1.0, sin(p * PI) * 0.85), 1.5)
+		elif prop_type == "cushion":
+			var ch_t := float(gm._cushion_hearts.get(gpos, 0.0))
+			if ch_t > 0.01:
+				var rise := (1.0 - ch_t) * 26.0
+				for s in [-1.0, 1.0]:
+					var hp := Vector2(r.get_center().x + s * 14.0, r.position.y + 8.0 - rise)
+					_draw_vec_heart(hp, 7.0, Color(1.0, 0.35, 0.60, ch_t))

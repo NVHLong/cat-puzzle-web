@@ -1,0 +1,14 @@
+{
+  "name": "home_grey",
+  "frame_w": 220,
+  "frame_h": 181,
+  "cols": 4,
+  "rows": 3,
+  "frame_count": 12,
+  "fps": 10.0,
+  "loop": true,
+  "foot_pivot_norm": [
+    0.5,
+    0.94
+  ]
+}

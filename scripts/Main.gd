@@ -7,6 +7,7 @@ extends Node
 @onready var hud_and_popups: CanvasLayer = $HUDAndPopups
 
 var biome_vfx: BiomeVFX = null
+var bg_controller: BackgroundController = null
 var game_manager: GameManager = null
 var screen_router: ScreenRouter = null
 var dev_inspector: DevInspector = null
@@ -14,16 +15,21 @@ var victory_particles: CPUParticles2D = null
 
 
 func _ready() -> void:
-	# 1. BackdropLayer -> BiomeVFX
+	# 1. BackdropLayer -> BackgroundController (4-layer 2.5D art) + BiomeVFX (urgency vignette only)
+	bg_controller = BackgroundController.new()
+	bg_controller.name = "BackgroundController"
+	backdrop_layer.add_child(bg_controller)
+
 	biome_vfx = BiomeVFX.new()
 	biome_vfx.name = "BiomeVFX"
+	biome_vfx.visible = false
 	backdrop_layer.add_child(biome_vfx)
 
 	# 2. PlayLayer -> GameManager
 	game_manager = GameManager.new()
 	game_manager.name = "GameManager"
 	play_layer.add_child(game_manager)
-	game_manager.attach_layers(mat_surface_layer, play_layer, biome_vfx)
+	game_manager.attach_layers(mat_surface_layer, play_layer, biome_vfx, bg_controller)
 
 	# 3. AmbientVFXOverlay -> Victory Celebration Particles (non-blocking)
 	victory_particles = CPUParticles2D.new()
@@ -46,6 +52,7 @@ func _ready() -> void:
 	screen_router = ScreenRouter.new()
 	screen_router.name = "ScreenRouter"
 	screen_router.victory_particles = victory_particles
+	screen_router.bg_controller = bg_controller
 	hud_and_popups.add_child(screen_router)
 
 	dev_inspector = DevInspector.new()

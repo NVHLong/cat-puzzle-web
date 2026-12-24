@@ -1,21 +1,20 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bhbx3sy3mhw11"]
 
-[ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://twbyeleys0xc" path="res://scripts/Main.gd" id="1_main"]
 
-[node name="Main" type="Node"]
+[node name="Main" type="Node" unique_id=997942036]
 script = ExtResource("1_main")
 
-[node name="BackdropLayer" type="Node2D" parent="."]
+[node name="BackdropLayer" type="Node2D" parent="." unique_id=1131258759]
 z_index = -10
 
-[node name="MatSurfaceLayer" type="Node2D" parent="."]
-z_index = 0
+[node name="MatSurfaceLayer" type="Node2D" parent="." unique_id=118165053]
 
-[node name="PlayLayer" type="Node2D" parent="."]
+[node name="PlayLayer" type="Node2D" parent="." unique_id=1329910446]
 z_index = 10
 
-[node name="AmbientVFXOverlay" type="CanvasLayer" parent="."]
+[node name="AmbientVFXOverlay" type="CanvasLayer" parent="." unique_id=12684240]
 layer = 20
 
-[node name="HUDAndPopups" type="CanvasLayer" parent="."]
+[node name="HUDAndPopups" type="CanvasLayer" parent="." unique_id=1781681960]
 layer = 30

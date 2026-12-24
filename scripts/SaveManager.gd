@@ -20,6 +20,8 @@ func _default_data() -> Dictionary:
 		"ftue_completed": false,
 		"fish": 120,
 		"tickets": 1,
+		"yarn": 45,
+		"gacha_pity": 12,
 		"boosters": {
 			"hint": 3,
 			"wand": 2,
@@ -139,6 +141,27 @@ func add_fish(amount: int, reason: String = "reward") -> void:
 
 func get_tickets() -> int:
 	return int(data.get("tickets", 0))
+
+
+func get_yarn() -> int:
+	return int(data.get("yarn", 45))
+
+
+func add_yarn(amount: int) -> void:
+	if amount == 0:
+		return
+	data["yarn"] = maxi(0, get_yarn() + amount)
+	save_data()
+	currency_changed.emit()
+
+
+func get_pity() -> int:
+	return int(data.get("gacha_pity", 0))
+
+
+func set_pity(val: int) -> void:
+	data["gacha_pity"] = clampi(val, 0, 40)
+	save_data()
 
 
 func add_tickets(amount: int, reason: String = "reward") -> void:

@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "comment": "Normalized head_anchor [u, v] inside logical piece bounding box (get_pixel_size()), independent of skin_presets.json accessories.",
+  "cats": {
+    "cream_1x1": {
+      "anchors": {
+        "0": [0.54, 0.14]
+      },
+      "sleep_scale": 0.78,
+      "sleep_speed": 0.80
+    },
+    "calico_1x2": {
+      "anchors": {
+        "0": [0.24, 0.12],
+        "90": [0.56, 0.14]
+      },
+      "sleep_scale": 0.94,
+      "sleep_speed": 0.95
+    },
+    "white_1x3": {
+      "anchors": {
+        "0": [0.18, 0.12],
+        "90": [0.54, 0.11]
+      },
+      "sleep_scale": 0.96,
+      "sleep_speed": 0.95
+    },
+    "black_2x2": {
+      "anchors": {
+        "0": [0.64, 0.11]
+      },
+      "sleep_scale": 1.0,
+      "sleep_speed": 1.0
+    },
+    "orange_l3": {
+      "anchors": {
+        "TR": [0.28, 0.10],
+        "TL": [0.72, 0.10],
+        "BR": [0.30, 0.10],
+        "BL": [0.70, 0.10]
+      },
+      "sleep_scale": 0.95,
+      "sleep_speed": 0.95
+    }
+  }
+}

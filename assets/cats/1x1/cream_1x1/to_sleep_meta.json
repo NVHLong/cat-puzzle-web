@@ -1,0 +1,39 @@
+{
+  "cols": 3,
+  "rows": 4,
+  "frame_count": 11,
+  "frame_w": 256,
+  "frame_h": 222,
+  "padding": 2,
+  "fps": 11,
+  "loop": false,
+  "hold_last": true,
+  "hold_last_ms": 0,
+  "return_mode": "hold",
+  "source_file": "cream_to_sleep.mp4",
+  "bbox_union_norm": [
+    0.2313,
+    0.0847,
+    0.7438,
+    0.8764
+  ],
+  "body_rect_in_frame": [
+    26,
+    14,
+    217,
+    194
+  ],
+  "body_center_in_frame": [
+    134.5,
+    111.0
+  ],
+  "body_fill_ratio": 0.7407,
+  "body_fill": 1.0,
+  "size_kb": 100.3,
+  "align_scale": 0.9061,
+  "align_dx": 1.88,
+  "align_dy": -4.58,
+  "clip_bbox_ratio_vs_idle": 1.0992,
+  "body_ratio_diff_pct": 0.41,
+  "catnip_frame": 5
+}

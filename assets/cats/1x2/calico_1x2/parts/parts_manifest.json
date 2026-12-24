@@ -1,0 +1,110 @@
+{
+  "skin_id": "calico_1x2",
+  "shape_id": "1x2",
+  "orientation": "horiz",
+  "canvas_size": [
+    384,
+    230
+  ],
+  "outline_hex": "#4B2B28",
+  "paws_separated": false,
+  "paws_note": "Omitted separate paws per spec because body.png already includes clean tucked loaf paws.",
+  "parts": {
+    "ear_l": {
+      "file": "ear_l.png",
+      "pivot_px": [
+        64,
+        72
+      ],
+      "pivot_uv": [
+        0.1667,
+        0.313
+      ],
+      "z_order": 0
+    },
+    "body": {
+      "file": "body.png",
+      "pivot_px": [
+        192,
+        230
+      ],
+      "pivot_uv": [
+        0.5,
+        1.0
+      ],
+      "z_order": 1
+    },
+    "tail": {
+      "file": "tail.png",
+      "pivot_px": [
+        324,
+        152
+      ],
+      "pivot_uv": [
+        0.8438,
+        0.6609
+      ],
+      "z_order": 2
+    },
+    "ear_r": {
+      "file": "ear_r.png",
+      "pivot_px": [
+        158,
+        86
+      ],
+      "pivot_uv": [
+        0.4115,
+        0.3739
+      ],
+      "z_order": 3
+    },
+    "face_awake": {
+      "file": "face_awake.png",
+      "pivot_px": [
+        110,
+        123
+      ],
+      "pivot_uv": [
+        0.2865,
+        0.5348
+      ],
+      "z_order": 4
+    },
+    "face_blink": {
+      "file": "face_blink.png",
+      "pivot_px": [
+        110,
+        123
+      ],
+      "pivot_uv": [
+        0.2865,
+        0.5348
+      ],
+      "z_order": 4
+    },
+    "face_sleep": {
+      "file": "face_sleep.png",
+      "pivot_px": [
+        110,
+        123
+      ],
+      "pivot_uv": [
+        0.2865,
+        0.5348
+      ],
+      "z_order": 4
+    },
+    "face_judge": {
+      "file": "face_judge.png",
+      "pivot_px": [
+        110,
+        123
+      ],
+      "pivot_uv": [
+        0.2865,
+        0.5348
+      ],
+      "z_order": 4
+    }
+  }
+}

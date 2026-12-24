@@ -1,0 +1,39 @@
+{
+  "cols": 3,
+  "rows": 4,
+  "frame_count": 11,
+  "frame_w": 320,
+  "frame_h": 168,
+  "padding": 2,
+  "fps": 11,
+  "loop": false,
+  "hold_last": true,
+  "hold_last_ms": 0,
+  "return_mode": "hold",
+  "source_file": "calico_to_sleep.mp4",
+  "bbox_union_norm": [
+    0.2352,
+    0.1931,
+    0.9734,
+    0.8764
+  ],
+  "body_rect_in_frame": [
+    15,
+    14,
+    221,
+    132
+  ],
+  "body_center_in_frame": [
+    125.5,
+    80.0
+  ],
+  "body_fill_ratio": 0.5426,
+  "body_fill": 1.05,
+  "size_kb": 88.9,
+  "align_scale": 1.003,
+  "align_dx": 15.34,
+  "align_dy": -5.74,
+  "clip_bbox_ratio_vs_idle": 0.9897,
+  "body_ratio_diff_pct": 0.78,
+  "catnip_frame": 4
+}

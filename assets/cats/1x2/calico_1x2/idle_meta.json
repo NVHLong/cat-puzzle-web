@@ -1,0 +1,38 @@
+{
+  "cols": 3,
+  "rows": 4,
+  "frame_count": 12,
+  "frame_w": 320,
+  "frame_h": 168,
+  "padding": 2,
+  "fps": 11,
+  "loop": true,
+  "hold_last": false,
+  "hold_last_ms": 0,
+  "return_mode": "loop",
+  "source_file": "calico_idle.mp4",
+  "bbox_union_norm": [
+    0.2352,
+    0.1931,
+    0.9734,
+    0.8764
+  ],
+  "body_rect_in_frame": [
+    15,
+    14,
+    221,
+    132
+  ],
+  "body_center_in_frame": [
+    125.5,
+    80.0
+  ],
+  "body_fill_ratio": 0.5426,
+  "body_fill": 1.05,
+  "size_kb": 108.4,
+  "align_scale": 1.0,
+  "align_dx": 0.0,
+  "align_dy": 0.0,
+  "clip_bbox_ratio_vs_idle": 1.0,
+  "body_ratio_diff_pct": 0.0
+}

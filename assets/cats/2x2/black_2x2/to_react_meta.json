@@ -1,0 +1,43 @@
+{
+  "cols": 3,
+  "rows": 4,
+  "frame_count": 10,
+  "frame_w": 400,
+  "frame_h": 332,
+  "padding": 2,
+  "fps": 14,
+  "loop": false,
+  "hold_last": false,
+  "hold_last_ms": 300,
+  "return_mode": "hold_and_reverse",
+  "source_file": "black_to_react.mp4",
+  "bbox_union_norm": [
+    0.2617,
+    0.2042,
+    0.6672,
+    0.8014
+  ],
+  "body_rect_in_frame": [
+    88,
+    22,
+    292,
+    291
+  ],
+  "body_center_in_frame": [
+    234.0,
+    167.5
+  ],
+  "body_fill_ratio": 0.6398,
+  "body_fill": 0.99,
+  "size_kb": 270.4,
+  "align_scale": 0.987,
+  "align_dx": 3.45,
+  "align_dy": -2.79,
+  "clip_bbox_ratio_vs_idle": 1.0108,
+  "body_ratio_diff_pct": 0.23,
+  "react_peak_frame": 9,
+  "react_hold_range": [
+    7,
+    9
+  ]
+}

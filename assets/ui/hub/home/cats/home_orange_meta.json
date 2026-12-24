@@ -1,0 +1,14 @@
+{
+  "name": "home_orange",
+  "frame_w": 210,
+  "frame_h": 187,
+  "cols": 4,
+  "rows": 3,
+  "frame_count": 12,
+  "fps": 10.0,
+  "loop": true,
+  "foot_pivot_norm": [
+    0.5,
+    0.94
+  ]
+}

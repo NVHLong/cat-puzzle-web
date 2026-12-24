@@ -1,0 +1,118 @@
+{
+  "defaults": {
+    "padding": 2,
+    "webp_quality": 92,
+    "max_sheet_dim": 2048,
+    "watermark_roi_norm": [0.90, 0.86, 1.0, 1.0],
+    "body_fill": 1.0,
+    "clips": {
+      "idle": {
+        "target_frames": 12,
+        "fps": 11,
+        "loop": true,
+        "hold_last": false,
+        "hold_last_ms": 0,
+        "return_mode": "loop"
+      },
+      "to_sleep": {
+        "target_frames": 11,
+        "fps": 11,
+        "loop": false,
+        "hold_last": true,
+        "hold_last_ms": 0,
+        "return_mode": "hold"
+      },
+      "to_react": {
+        "target_frames": 10,
+        "fps": 14,
+        "loop": false,
+        "hold_last": false,
+        "hold_last_ms": 300,
+        "return_mode": "hold_and_reverse"
+      }
+    }
+  },
+  "cats": {
+    "cream": {
+      "shape": "1x1",
+      "skin_id": "cream_1x1",
+      "frame_max_dim": 256,
+      "body_fill": 1.0,
+      "catnip_frame": 5,
+      "clips": {
+        "to_sleep": {
+          "auto_align": true
+        },
+        "to_react": {
+          "auto_align": true,
+          "return_mode": "forward_to_idle",
+          "hold_last_ms": 0,
+          "react_peak_frame": 3,
+          "react_hold_range": [2, 4]
+        }
+      }
+    },
+    "calico": {
+      "shape": "1x2",
+      "skin_id": "calico_1x2",
+      "frame_max_dim": 320,
+      "body_fill": 1.05,
+      "catnip_frame": 4,
+      "clips": {
+        "to_react": {
+          "return_mode": "forward_to_idle",
+          "hold_last_ms": 0,
+          "react_peak_frame": 3,
+          "react_hold_range": [2, 4]
+        }
+      }
+    },
+    "white": {
+      "shape": "1x3",
+      "skin_id": "white_1x3",
+      "frame_max_dim": 384,
+      "body_fill": 1.0,
+      "catnip_frame": 4,
+      "clips": {
+        "to_react": {
+          "return_mode": "hold_and_reverse",
+          "hold_last_ms": 300,
+          "react_peak_frame": 9,
+          "react_hold_range": [7, 9]
+        }
+      }
+    },
+    "black": {
+      "shape": "2x2",
+      "skin_id": "black_2x2",
+      "frame_max_dim": 400,
+      "webp_quality": 94,
+      "body_fill": 0.99,
+      "catnip_frame": 5,
+      "clips": {
+        "to_react": {
+          "return_mode": "hold_and_reverse",
+          "hold_last_ms": 300,
+          "react_peak_frame": 9,
+          "react_hold_range": [7, 9]
+        }
+      }
+    },
+    "orange_l3": {
+      "shape": "L-3",
+      "skin_id": "orange_l3",
+      "frame_max_dim": 320,
+      "body_fill": 1.0,
+      "catnip_frame": 3,
+      "enforce_tr_empty": true,
+      "clips": {
+        "to_react": {
+          "return_mode": "hold_and_reverse",
+          "hold_last_ms": 300,
+          "react_peak_frame": 9,
+          "react_hold_range": [7, 9]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "cols": 4,
+  "rows": 3,
+  "frame_count": 11,
+  "frame_w": 302,
+  "frame_h": 320,
+  "padding": 2,
+  "fps": 11,
+  "loop": false,
+  "hold_last": true,
+  "hold_last_ms": 0,
+  "return_mode": "hold",
+  "source_file": "orange_l3_to_sleep.mp4",
+  "bbox_union_norm": [
+    0.3297,
+    0.1958,
+    0.6602,
+    0.8181
+  ],
+  "body_rect_in_frame": [
+    17,
+    19,
+    271,
+    272
+  ],
+  "body_center_in_frame": [
+    152.5,
+    155.0
+  ],
+  "body_fill_ratio": 0.7627,
+  "body_fill": 1.0,
+  "size_kb": 189.2,
+  "align_scale": 0.999,
+  "align_dx": -2.96,
+  "align_dy": -1.83,
+  "clip_bbox_ratio_vs_idle": 1.012,
+  "body_ratio_diff_pct": 1.18,
+  "catnip_frame": 3
+}

@@ -1,0 +1,1362 @@
+extends Control
+class_name HubDataTabs
+
+signal currency_updated
+signal toast_requested(msg: String)
+
+const HUB_DIR := "res://assets/ui/hub/"
+const SHELF_DIR := "res://assets/ui/shelf/"
+
+var _active_tab: String = ""
+var _shop_page: Control = null
+var _cats_page: Control = null
+var _rank_page: Control = null
+
+# SHOP state
+var _shop_sub: String = "boost"
+var _shop_tab_btns: Dictionary = {}
+var _shop_grid: GridContainer = null
+var _shop_plaque_sh: TextureRect = null
+var _shop_plaque: TextureRect = null
+var _shop_plaque_lbl: Label = null
+var _shop_tabs_row: HBoxContainer = null
+var _shop_shelf_holder: Control = null
+var _shop_awning: TextureRect = null
+var _shop_shelf_frame: Panel = null
+
+# CATS / ALBUM state
+var _cats_sub: String = "album"
+var _album_page_idx: int = 0
+var _cats_tab_btns: Dictionary = {}
+var _cats_plaque_sh: TextureRect = null
+var _cats_plaque: TextureRect = null
+var _cats_plaque_lbl: Label = null
+var _cats_tabs_row: HBoxContainer = null
+var _album_holder: Control = null
+var _album_book: TextureRect = null
+var _album_rings: Array[TextureRect] = []
+var _album_content: Control = null
+var _album_set_lbl: Label = null
+var _album_prog_fill: ColorRect = null
+var _album_claim_btn: Button = null
+var _album_grid: GridContainer = null
+var _album_dots_row: HBoxContainer = null
+var _album_page_lbl: Label = null
+var _skins_scroll: ScrollContainer = null
+var _skins_list: VBoxContainer = null
+var _album_claimed_sets: Dictionary = {}
+
+# RANK state
+var _rank_sub: String = "global"
+var _rank_tab_btns: Dictionary = {}
+var _rank_plaque_sh: TextureRect = null
+var _rank_plaque: TextureRect = null
+var _rank_plaque_lbl: Label = null
+var _rank_tabs_row: HBoxContainer = null
+var _rank_podium_holder: Control = null
+var _rank_podium_img: TextureRect = null
+var _rank_podium_slots: Array[Dictionary] = []
+var _rank_list_frame: PanelContainer = null
+var _rank_list_vbox: VBoxContainer = null
+var _rank_fx_items: Array[Dictionary] = []
+var _time: float = 0.0
+
+const SHOP_DATA := {
+	"boost": [
+		{"id": "hint_1", "name": "HINT", "icon": SHELF_DIR + "tool_hint_bulb.webp", "cost": 80, "cur": "fish", "give": "hint", "qty": 1, "hot": false},
+		{"id": "wand_1", "name": "WAND", "icon": SHELF_DIR + "tool_wand_cup.webp", "cost": 110, "cur": "fish", "give": "wand", "qty": 1, "hot": false},
+		{"id": "nip_1", "name": "NIP", "icon": SHELF_DIR + "tool_nip_jar.webp", "cost": 150, "cur": "fish", "give": "catnip", "qty": 1, "hot": false},
+		{"id": "hint_3", "name": "x3", "icon": HUB_DIR + "icons/bundle_hint_x3.webp", "cost": 210, "cur": "fish", "give": "hint", "qty": 3, "hot": false},
+		{"id": "tkt_1", "name": "TICKET", "icon": HUB_DIR + "icons/icon_ticket.webp", "cost": 150, "cur": "fish", "give": "ticket", "qty": 1, "hot": true},
+		{"id": "theme_1", "name": "THEME", "icon": HUB_DIR + "icons/rolled_rug.webp", "cost": 650, "cur": "fish", "give": "theme", "qty": 1, "hot": false},
+	],
+	"ticket": [
+		{"id": "tkt_1b", "name": "TICKET x1", "icon": HUB_DIR + "icons/icon_ticket.webp", "cost": 150, "cur": "fish", "give": "ticket", "qty": 1, "hot": false},
+		{"id": "tkt_3", "name": "TICKET x3", "icon": HUB_DIR + "icons/icon_ticket.webp", "cost": 420, "cur": "fish", "give": "ticket", "qty": 3, "hot": false},
+		{"id": "tkt_5", "name": "TICKET x5", "icon": HUB_DIR + "icons/icon_ticket.webp", "cost": 680, "cur": "fish", "give": "ticket", "qty": 5, "hot": true},
+		{"id": "tkt_10", "name": "TICKET x10", "icon": HUB_DIR + "icons/icon_ticket.webp", "cost": 1250, "cur": "fish", "give": "ticket", "qty": 10, "hot": true},
+		{"id": "wand_3", "name": "WAND x3", "icon": SHELF_DIR + "tool_wand_cup.webp", "cost": 290, "cur": "fish", "give": "wand", "qty": 3, "hot": false},
+		{"id": "nip_3", "name": "NIP x3", "icon": SHELF_DIR + "tool_nip_jar.webp", "cost": 390, "cur": "fish", "give": "catnip", "qty": 3, "hot": false},
+	],
+	"shard": [
+		{"id": "s_hint", "name": "HINT", "icon": SHELF_DIR + "tool_hint_bulb.webp", "cost": 15, "cur": "yarn", "give": "hint", "qty": 1, "hot": false},
+		{"id": "s_wand", "name": "WAND", "icon": SHELF_DIR + "tool_wand_cup.webp", "cost": 20, "cur": "yarn", "give": "wand", "qty": 1, "hot": false},
+		{"id": "s_nip", "name": "NIP", "icon": SHELF_DIR + "tool_nip_jar.webp", "cost": 25, "cur": "yarn", "give": "catnip", "qty": 1, "hot": false},
+		{"id": "s_tkt", "name": "TICKET", "icon": HUB_DIR + "icons/icon_ticket.webp", "cost": 35, "cur": "yarn", "give": "ticket", "qty": 1, "hot": true},
+		{"id": "s_fish", "name": "FISH x120", "icon": HUB_DIR + "icons/coin_stack.webp", "cost": 20, "cur": "yarn", "give": "fish", "qty": 120, "hot": false},
+		{"id": "s_rug", "name": "THEME", "icon": HUB_DIR + "icons/rolled_rug.webp", "cost": 90, "cur": "yarn", "give": "theme", "qty": 1, "hot": false},
+	],
+}
+
+const ALBUM_SETS := [
+	{
+		"name": "BAKERY",
+		"reward_fish": 180,
+		"items": [
+			{"rarity": "R", "img": HUB_DIR + "cats/cat_peek_calico.webp", "unlocked": true, "name": "CALICO"},
+			{"rarity": "R", "img": HUB_DIR + "cats/cat_sleep_cream_beret.webp", "unlocked": true, "name": "CREAM"},
+			{"rarity": "SR", "img": HUB_DIR + "cats/cat_peek_grey.webp", "unlocked": true, "name": "ROYAL GREY"},
+			{"rarity": "R", "img": "", "unlocked": false, "name": "???"},
+			{"rarity": "R", "img": "", "unlocked": false, "name": "???"},
+			{"rarity": "SR", "img": HUB_DIR + "cats/cat_peek_black.webp", "unlocked": true, "name": "MIDNIGHT"},
+		],
+	},
+	{
+		"name": "LIVING ROOM",
+		"reward_fish": 220,
+		"items": [
+			{"rarity": "R", "img": HUB_DIR + "cats/cat_peek_orange.webp", "unlocked": true, "name": "HONEY"},
+			{"rarity": "R", "img": HUB_DIR + "avatars/av_cream.webp", "unlocked": true, "name": "MOCHI"},
+			{"rarity": "SR", "img": "", "unlocked": false, "name": "???"},
+			{"rarity": "R", "img": HUB_DIR + "avatars/av_calico.webp", "unlocked": true, "name": "LATTE"},
+			{"rarity": "SR", "img": "", "unlocked": false, "name": "???"},
+			{"rarity": "R", "img": "", "unlocked": false, "name": "???"},
+		],
+	},
+	{
+		"name": "STARRY NIGHT",
+		"reward_fish": 300,
+		"items": [
+			{"rarity": "SR", "img": HUB_DIR + "avatars/av_black.webp", "unlocked": true, "name": "NORI"},
+			{"rarity": "SSR", "img": "", "unlocked": false, "name": "???"},
+			{"rarity": "SR", "img": HUB_DIR + "avatars/av_grey.webp", "unlocked": true, "name": "CLOUD"},
+			{"rarity": "R", "img": "", "unlocked": false, "name": "???"},
+			{"rarity": "R", "img": "", "unlocked": false, "name": "???"},
+			{"rarity": "SSR", "img": "", "unlocked": false, "name": "???"},
+		],
+	},
+]
+
+const RANK_DATA := {
+	"global": {
+		"top": [
+			{"rank": 1, "name": "Luna", "score": 8420, "av": HUB_DIR + "avatars/av_calico.webp", "medal": HUB_DIR + "icons/medal_gold.webp"},
+			{"rank": 2, "name": "Milo", "score": 7980, "av": HUB_DIR + "avatars/av_grey.webp", "medal": HUB_DIR + "icons/medal_silver.webp"},
+			{"rank": 3, "name": "Creamy", "score": 7650, "av": HUB_DIR + "avatars/av_cream.webp", "medal": HUB_DIR + "icons/medal_bronze.webp"},
+		],
+		"rows": [
+			{"rank": 4, "name": "Mochi", "score": 7410, "av": HUB_DIR + "avatars/av_cream.webp"},
+			{"rank": 5, "name": "Nori", "score": 7180, "av": HUB_DIR + "avatars/av_black.webp"},
+			{"rank": 6, "name": "Yuzu", "score": 6950, "av": HUB_DIR + "avatars/av_orange.webp"},
+		],
+		"you_rank": 42,
+		"you_base": 3840,
+	},
+	"week": {
+		"top": [
+			{"rank": 1, "name": "Yuzu", "score": 2180, "av": HUB_DIR + "avatars/av_orange.webp", "medal": HUB_DIR + "icons/medal_gold.webp"},
+			{"rank": 2, "name": "Nori", "score": 1940, "av": HUB_DIR + "avatars/av_black.webp", "medal": HUB_DIR + "icons/medal_silver.webp"},
+			{"rank": 3, "name": "Mochi", "score": 1720, "av": HUB_DIR + "avatars/av_cream.webp", "medal": HUB_DIR + "icons/medal_bronze.webp"},
+		],
+		"rows": [
+			{"rank": 4, "name": "Luna", "score": 1590, "av": HUB_DIR + "avatars/av_calico.webp"},
+			{"rank": 5, "name": "Milo", "score": 1410, "av": HUB_DIR + "avatars/av_grey.webp"},
+			{"rank": 6, "name": "Boba", "score": 1260, "av": HUB_DIR + "avatars/av_cream.webp"},
+		],
+		"you_rank": 18,
+		"you_base": 920,
+	},
+}
+
+
+func _tex(path: String) -> Texture2D:
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
+func _ready() -> void:
+	theme = CozyUITheme.get_theme()
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build_shop_page()
+	_build_cats_page()
+	_build_rank_page()
+	visible = false
+	if get_viewport() != null:
+		get_viewport().size_changed.connect(_relayout)
+	call_deferred("_relayout")
+
+
+func _make_plaque(parent: Control, title_txt: String) -> Dictionary:
+	var sh := TextureRect.new()
+	sh.texture = _tex(HUB_DIR + "icons/plaque_small.webp")
+	sh.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sh.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sh.modulate = Color("#5A426E", 0.25)
+	sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(sh)
+
+	var p := TextureRect.new()
+	p.texture = _tex(HUB_DIR + "icons/plaque_small.webp")
+	p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	p.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(p)
+
+	var lbl := Label.new()
+	lbl.text = title_txt
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 40)
+	lbl.add_theme_color_override("font_color", Color("#644138"))
+	lbl.add_theme_color_override("font_outline_color", Color("#FFF8EE"))
+	lbl.add_theme_constant_override("outline_size", 3)
+	p.add_child(lbl)
+	return {"shadow": sh, "plaque": p, "label": lbl}
+
+
+func _style_sub_tab(btn: Button, active: bool) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#F5C16C") if active else Color("#EEDFCC")
+	sb.border_color = Color("#B5752A") if active else Color("#AD8E76")
+	sb.border_width_left = 3
+	sb.border_width_top = 3
+	sb.border_width_right = 3
+	sb.border_width_bottom = 5
+	sb.set_corner_radius_all(20)
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
+	sb.content_margin_top = 7
+	sb.content_margin_bottom = 8
+	sb.shadow_color = Color("#5A426E", 0.20)
+	sb.shadow_size = 3
+	sb.shadow_offset = Vector2(0, 2)
+	btn.add_theme_stylebox_override("normal", sb)
+	var sbh := sb.duplicate() as StyleBoxFlat
+	sbh.bg_color = sb.bg_color.lightened(0.06)
+	btn.add_theme_stylebox_override("hover", sbh)
+	btn.add_theme_stylebox_override("pressed", sbh)
+	btn.add_theme_color_override("font_color", Color("#5C3D2E") if active else Color("#7A5E4E"))
+	btn.add_theme_color_override("font_hover_color", Color("#5C3D2E"))
+	btn.add_theme_color_override("font_pressed_color", Color("#5C3D2E"))
+
+
+func show_tab(tab_key: String) -> void:
+	_active_tab = tab_key
+	var show_any := (tab_key == "shop" or tab_key == "cats" or tab_key == "rank")
+	visible = show_any
+	_shop_page.visible = (tab_key == "shop")
+	_cats_page.visible = (tab_key == "cats")
+	_rank_page.visible = (tab_key == "rank")
+	if tab_key == "shop":
+		_refresh_shop()
+	elif tab_key == "cats":
+		_refresh_cats()
+	elif tab_key == "rank":
+		_refresh_rank()
+	_relayout()
+
+
+# ==============================================================================
+# 1. SHOP PAGE
+# ==============================================================================
+func _build_shop_page() -> void:
+	_shop_page = Control.new()
+	_shop_page.name = "ShopPage"
+	_shop_page.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_shop_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_shop_page)
+
+	var pq := _make_plaque(_shop_page, "SHOP")
+	_shop_plaque_sh = pq["shadow"]
+	_shop_plaque = pq["plaque"]
+	_shop_plaque_lbl = pq["label"]
+
+	_shop_tabs_row = HBoxContainer.new()
+	_shop_tabs_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_shop_tabs_row.add_theme_constant_override("separation", 16)
+	_shop_page.add_child(_shop_tabs_row)
+
+	for pair in [["boost", "BOOST"], ["ticket", "TICKET"], ["shard", "SHARD"]]:
+		var b := Button.new()
+		b.text = pair[1]
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(148, 48)
+		b.add_theme_font_size_override("font_size", 21)
+		var key: String = pair[0]
+		b.pressed.connect(func() -> void:
+			_shop_sub = key
+			if has_node("/root/SoundManager"): SoundManager.play_ui("ui_tab")
+			_refresh_shop()
+		)
+		_shop_tabs_row.add_child(b)
+		_shop_tab_btns[key] = b
+
+	_shop_shelf_holder = Control.new()
+	_shop_shelf_holder.name = "ShelfHolder"
+	_shop_shelf_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shop_page.add_child(_shop_shelf_holder)
+
+	# Soft plum drop shadow behind bookcase
+	var shelf_sh := Panel.new()
+	shelf_sh.name = "ShelfShadow"
+	var sh_sb := StyleBoxFlat.new()
+	sh_sb.bg_color = Color("#4E3961", 0.22)
+	sh_sb.set_corner_radius_all(24)
+	shelf_sh.add_theme_stylebox_override("panel", sh_sb)
+	shelf_sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shop_shelf_holder.add_child(shelf_sh)
+
+	# Cozy bright oak bookcase outer frame (warm tones matching Mockup 1)
+	_shop_shelf_frame = Panel.new()
+	var f_sb := StyleBoxFlat.new()
+	f_sb.bg_color = Color("#DDA97E")
+	f_sb.border_color = Color("#8C5C3E")
+	f_sb.border_width_left = 4
+	f_sb.border_width_top = 4
+	f_sb.border_width_right = 4
+	f_sb.border_width_bottom = 0
+	f_sb.corner_radius_top_left = 20
+	f_sb.corner_radius_top_right = 20
+	_shop_shelf_frame.add_theme_stylebox_override("panel", f_sb)
+	_shop_shelf_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shop_shelf_holder.add_child(_shop_shelf_frame)
+
+	# Recessed warm honey-wood backing
+	var inner_bg := Panel.new()
+	inner_bg.name = "InnerWood"
+	var ib_sb := StyleBoxFlat.new()
+	ib_sb.bg_color = Color("#BC885E")
+	ib_sb.border_color = Color("#8C5C3E")
+	ib_sb.set_border_width_all(3)
+	ib_sb.set_corner_radius_all(12)
+	inner_bg.add_theme_stylebox_override("panel", ib_sb)
+	inner_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shop_shelf_frame.add_child(inner_bg)
+
+	# Horizontal wood planks for the 3 shelf rows (light highlight top + thick bottom edge)
+	for i in range(3):
+		var plank := Panel.new()
+		plank.name = "Plank%d" % i
+		var p_sb := StyleBoxFlat.new()
+		p_sb.bg_color = Color("#F0CB9E")
+		p_sb.border_color = Color("#8C5C3E")
+		p_sb.border_width_top = 3
+		p_sb.border_width_bottom = 5
+		p_sb.set_corner_radius_all(6)
+		plank.add_theme_stylebox_override("panel", p_sb)
+		plank.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_shop_shelf_frame.add_child(plank)
+
+	_shop_grid = GridContainer.new()
+	_shop_grid.columns = 2
+	_shop_grid.add_theme_constant_override("h_separation", 22)
+	_shop_grid.add_theme_constant_override("v_separation", 34)
+	_shop_shelf_frame.add_child(_shop_grid)
+
+	# Awning drop shadow strip + full-width overhanging canopy
+	var awn_sh := ColorRect.new()
+	awn_sh.name = "AwningShadow"
+	awn_sh.color = Color("#5C3528", 0.24)
+	awn_sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shop_shelf_holder.add_child(awn_sh)
+
+	_shop_awning = TextureRect.new()
+	_shop_awning.texture = _tex(HUB_DIR + "icons/awning_shop.webp")
+	_shop_awning.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_shop_awning.stretch_mode = TextureRect.STRETCH_SCALE
+	_shop_awning.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shop_shelf_holder.add_child(_shop_awning)
+
+	_refresh_shop()
+
+
+func _refresh_shop() -> void:
+	for k in _shop_tab_btns.keys():
+		_style_sub_tab(_shop_tab_btns[k], str(k) == _shop_sub)
+	if _shop_grid == null:
+		return
+	for ch in _shop_grid.get_children():
+		ch.queue_free()
+
+	var items: Array = SHOP_DATA.get(_shop_sub, [])
+	for item in items:
+		var card := PanelContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size = Vector2(226, 154)
+		var csb := StyleBoxFlat.new()
+		csb.bg_color = Color("#FFF7EC")
+		csb.border_color = Color("#C8A386")
+		csb.border_width_left = 3
+		csb.border_width_top = 3
+		csb.border_width_right = 3
+		csb.border_width_bottom = 5
+		csb.set_corner_radius_all(20)
+		csb.content_margin_left = 10
+		csb.content_margin_right = 10
+		csb.content_margin_top = 8
+		csb.content_margin_bottom = 10
+		csb.shadow_color = Color("#4E3961", 0.16)
+		csb.shadow_size = 3
+		csb.shadow_offset = Vector2(0, 3)
+		card.add_theme_stylebox_override("panel", csb)
+		_shop_grid.add_child(card)
+
+		var wrap := Control.new()
+		wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(wrap)
+
+		var top_row := HBoxContainer.new()
+		top_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		top_row.add_theme_constant_override("separation", 8)
+		top_row.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		top_row.offset_top = 6
+		top_row.offset_bottom = 96
+		top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wrap.add_child(top_row)
+
+		var ic := TextureRect.new()
+		ic.texture = _tex(str(item["icon"]))
+		ic.custom_minimum_size = Vector2(102, 98)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		top_row.add_child(ic)
+
+		var name_lbl := Label.new()
+		name_lbl.text = str(item["name"])
+		name_lbl.add_theme_font_size_override("font_size", 24)
+		name_lbl.add_theme_color_override("font_color", Color("#5C3D32"))
+		top_row.add_child(name_lbl)
+
+		if bool(item.get("hot", false)):
+			var hot := PanelContainer.new()
+			var hsb := StyleBoxFlat.new()
+			hsb.bg_color = Color("#DF564F")
+			hsb.border_color = Color("#8D2F2A")
+			hsb.set_border_width_all(2)
+			hsb.set_corner_radius_all(12)
+			hsb.content_margin_left = 8
+			hsb.content_margin_right = 8
+			hsb.content_margin_top = 1
+			hsb.content_margin_bottom = 2
+			hot.add_theme_stylebox_override("panel", hsb)
+			hot.position = Vector2(-12, -14)
+			hot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			wrap.add_child(hot)
+			var hl := Label.new()
+			hl.text = "HOT"
+			hl.add_theme_font_size_override("font_size", 14)
+			hl.add_theme_color_override("font_color", Color.WHITE)
+			hot.add_child(hl)
+
+		# Gold price button anchored cleanly at bottom edge of card
+		var buy_btn := Button.new()
+		buy_btn.focus_mode = Control.FOCUS_NONE
+		buy_btn.custom_minimum_size = Vector2(142, 42)
+		buy_btn.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		buy_btn.offset_left = -74
+		buy_btn.offset_right = 74
+		buy_btn.offset_top = -36
+		buy_btn.offset_bottom = 8
+		CozyUITheme.apply_25d_button(buy_btn, "gold", 42.0)
+		var it_copy: Dictionary = item
+		buy_btn.pressed.connect(func() -> void: _on_buy_item(it_copy))
+		wrap.add_child(buy_btn)
+
+		var bh := HBoxContainer.new()
+		bh.alignment = BoxContainer.ALIGNMENT_CENTER
+		bh.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bh.offset_bottom = -3
+		bh.add_theme_constant_override("separation", 6)
+		bh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		buy_btn.add_child(bh)
+
+		var cur_ic := TextureRect.new()
+		cur_ic.texture = _tex(HUB_DIR + ("icons/coin_fish.webp" if str(item["cur"]) == "fish" else "icons/icon_yarn.webp"))
+		cur_ic.custom_minimum_size = Vector2(26, 26)
+		cur_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		cur_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		cur_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bh.add_child(cur_ic)
+
+		var cost_lbl := Label.new()
+		cost_lbl.text = str(item["cost"])
+		cost_lbl.add_theme_font_size_override("font_size", 20)
+		cost_lbl.add_theme_color_override("font_color", Color("#5C3D2E"))
+		bh.add_child(cost_lbl)
+
+
+func _on_buy_item(item: Dictionary) -> void:
+	if not has_node("/root/SaveManager"):
+		return
+	var cost := int(item["cost"])
+	var cur := str(item["cur"])
+	var ok := false
+	if cur == "fish" and SaveManager.get_fish() >= cost:
+		SaveManager.add_fish(-cost, "shop_" + str(item["id"]))
+		ok = true
+	elif cur == "yarn" and SaveManager.get_yarn() >= cost:
+		SaveManager.add_yarn(-cost)
+		ok = true
+	if not ok:
+		if has_node("/root/SoundManager"): SoundManager.play_sfx("cat_drop_bad")
+		toast_requested.emit("Không đủ %s!" % ("Cá" if cur == "fish" else "Len"))
+		return
+	var give := str(item["give"])
+	var qty := int(item["qty"])
+	match give:
+		"hint", "wand", "catnip": SaveManager.add_booster(give, qty)
+		"ticket": SaveManager.add_tickets(qty, "shop")
+		"fish": SaveManager.add_fish(qty, "shop_exchange")
+		"theme": toast_requested.emit("Đã mở khóa Theme mới!")
+	if has_node("/root/SoundManager"): SoundManager.play_sfx("fish_collect")
+	currency_updated.emit()
+
+
+# ==============================================================================
+# 2. CATS / ALBUM PAGE
+# ==============================================================================
+func _build_cats_page() -> void:
+	_cats_page = Control.new()
+	_cats_page.name = "CatsPage"
+	_cats_page.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cats_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_cats_page)
+
+	var pq := _make_plaque(_cats_page, "CATS")
+	_cats_plaque_sh = pq["shadow"]
+	_cats_plaque = pq["plaque"]
+	_cats_plaque_lbl = pq["label"]
+
+	_cats_tabs_row = HBoxContainer.new()
+	_cats_tabs_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_cats_tabs_row.add_theme_constant_override("separation", 18)
+	_cats_page.add_child(_cats_tabs_row)
+
+	for pair in [["skins", "SKINS"], ["album", "ALBUM"]]:
+		var b := Button.new()
+		b.text = pair[1]
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(184, 50)
+		b.add_theme_font_size_override("font_size", 22)
+		var key: String = pair[0]
+		b.pressed.connect(func() -> void:
+			_cats_sub = key
+			if has_node("/root/SoundManager"): SoundManager.play_ui("ui_tab")
+			_refresh_cats()
+		)
+		_cats_tabs_row.add_child(b)
+		_cats_tab_btns[key] = b
+
+	_album_holder = Control.new()
+	_album_holder.name = "AlbumHolder"
+	_album_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cats_page.add_child(_album_holder)
+
+	_album_book = TextureRect.new()
+	_album_book.texture = _tex(HUB_DIR + "album/album_book_open.webp")
+	_album_book.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_album_book.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_album_book.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_album_holder.add_child(_album_book)
+
+	# 6 binder rings along top edge of scrapbook matching mockup (3 left, 3 right)
+	_album_rings.clear()
+	for i in range(6):
+		var r := TextureRect.new()
+		r.texture = _tex(HUB_DIR + "icons/ring_binder_c.webp")
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_album_holder.add_child(r)
+		_album_rings.append(r)
+
+	_album_content = Control.new()
+	_album_content.name = "AlbumContent"
+	_album_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_album_holder.add_child(_album_content)
+
+	# Header bar inside book: banner + progress bar + claim chest button
+	var hdr := HBoxContainer.new()
+	hdr.name = "AlbumHeader"
+	hdr.alignment = BoxContainer.ALIGNMENT_CENTER
+	hdr.add_theme_constant_override("separation", 12)
+	_album_content.add_child(hdr)
+
+	var ribbon_box := PanelContainer.new()
+	var rb_sb := StyleBoxFlat.new()
+	rb_sb.bg_color = Color("#FFE08E")
+	rb_sb.border_color = Color("#CC9234")
+	rb_sb.border_width_left = 3
+	rb_sb.border_width_top = 3
+	rb_sb.border_width_right = 3
+	rb_sb.border_width_bottom = 5
+	rb_sb.set_corner_radius_all(12)
+	rb_sb.content_margin_left = 12
+	rb_sb.content_margin_right = 12
+	rb_sb.content_margin_top = 5
+	rb_sb.content_margin_bottom = 5
+	ribbon_box.add_theme_stylebox_override("panel", rb_sb)
+	ribbon_box.custom_minimum_size = Vector2(146, 58)
+	hdr.add_child(ribbon_box)
+
+	_album_set_lbl = Label.new()
+	_album_set_lbl.text = "BAKERY\n4/6"
+	_album_set_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_album_set_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_album_set_lbl.add_theme_font_size_override("font_size", 17)
+	_album_set_lbl.add_theme_color_override("font_color", Color("#603E2E"))
+	ribbon_box.add_child(_album_set_lbl)
+
+	var prog_track := Panel.new()
+	prog_track.custom_minimum_size = Vector2(180, 26)
+	prog_track.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	prog_track.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var pt_sb := StyleBoxFlat.new()
+	pt_sb.bg_color = Color("#DCC9B4")
+	pt_sb.border_color = Color("#A8866B")
+	pt_sb.set_border_width_all(2)
+	pt_sb.set_corner_radius_all(13)
+	prog_track.add_theme_stylebox_override("panel", pt_sb)
+	hdr.add_child(prog_track)
+
+	_album_prog_fill = ColorRect.new()
+	_album_prog_fill.color = Color("#74CF83")
+	_album_prog_fill.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	_album_prog_fill.anchor_right = 0.66
+	_album_prog_fill.offset_left = 3
+	_album_prog_fill.offset_top = 3
+	_album_prog_fill.offset_right = -3
+	_album_prog_fill.offset_bottom = -3
+	_album_prog_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prog_track.add_child(_album_prog_fill)
+
+	_album_claim_btn = Button.new()
+	_album_claim_btn.text = ""
+	_album_claim_btn.focus_mode = Control.FOCUS_NONE
+	_album_claim_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	CozyUITheme.apply_25d_button(_album_claim_btn, "gold", 80.0)
+	_album_claim_btn.custom_minimum_size = Vector2(96, 80)
+	_album_claim_btn.pressed.connect(func() -> void:
+		if _album_claimed_sets.get(_album_page_idx, false):
+			return
+		var set_info: Dictionary = ALBUM_SETS[_album_page_idx]
+		_album_claimed_sets[_album_page_idx] = true
+		if has_node("/root/SaveManager"):
+			SaveManager.add_fish(int(set_info["reward_fish"]), "album_claim")
+		if has_node("/root/SoundManager"):
+			SoundManager.play_sfx("fish_collect")
+		currency_updated.emit()
+		_refresh_cats()
+	)
+	hdr.add_child(_album_claim_btn)
+
+	var cv_claim := VBoxContainer.new()
+	cv_claim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cv_claim.offset_top = 4
+	cv_claim.offset_bottom = -6
+	cv_claim.alignment = BoxContainer.ALIGNMENT_CENTER
+	cv_claim.add_theme_constant_override("separation", 0)
+	cv_claim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_album_claim_btn.add_child(cv_claim)
+
+	var chest_ic := TextureRect.new()
+	chest_ic.texture = _tex(HUB_DIR + "map/chest_closed.webp")
+	chest_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	chest_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	chest_ic.custom_minimum_size = Vector2(48, 42)
+	chest_ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	chest_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cv_claim.add_child(chest_ic)
+
+	var cl_lbl := Label.new()
+	cl_lbl.name = "ClaimTxt"
+	cl_lbl.text = "CLAIM"
+	cl_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cl_lbl.add_theme_font_size_override("font_size", 15)
+	cl_lbl.add_theme_color_override("font_color", Color("#5C3D2E"))
+	cl_lbl.add_theme_color_override("font_outline_color", Color("#FFF8EC"))
+	cl_lbl.add_theme_constant_override("outline_size", 2)
+	cl_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cv_claim.add_child(cl_lbl)
+	_album_claim_btn.set_meta("txt_lbl", cl_lbl)
+
+	_album_grid = GridContainer.new()
+	_album_grid.name = "AlbumGrid"
+	_album_grid.columns = 3
+	_album_grid.add_theme_constant_override("h_separation", 14)
+	_album_grid.add_theme_constant_override("v_separation", 14)
+	_album_content.add_child(_album_grid)
+
+	_album_dots_row = HBoxContainer.new()
+	_album_dots_row.name = "DotsRow"
+	_album_dots_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_album_dots_row.add_theme_constant_override("separation", 10)
+	_album_content.add_child(_album_dots_row)
+
+	for i in range(ALBUM_SETS.size()):
+		var dot_btn := Button.new()
+		dot_btn.custom_minimum_size = Vector2(18, 18)
+		dot_btn.focus_mode = Control.FOCUS_NONE
+		var idx := i
+		dot_btn.pressed.connect(func() -> void:
+			_album_page_idx = idx
+			if has_node("/root/SoundManager"): SoundManager.play_ui("ui_tab")
+			_refresh_cats()
+		)
+		_album_dots_row.add_child(dot_btn)
+
+	_album_page_lbl = Label.new()
+	_album_page_lbl.name = "PageLbl"
+	_album_page_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_album_page_lbl.add_theme_font_size_override("font_size", 18)
+	_album_page_lbl.add_theme_color_override("font_color", Color("#7B6050"))
+	_album_content.add_child(_album_page_lbl)
+
+	# SKINS sub-view inside the same cozy scrapbook frame
+	_skins_scroll = ScrollContainer.new()
+	_skins_scroll.name = "SkinsScroll"
+	_skins_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_skins_scroll.visible = false
+	_album_holder.add_child(_skins_scroll)
+
+	_skins_list = VBoxContainer.new()
+	_skins_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_skins_list.add_theme_constant_override("separation", 12)
+	_skins_scroll.add_child(_skins_list)
+
+	_refresh_cats()
+
+
+func _refresh_cats() -> void:
+	for k in _cats_tab_btns.keys():
+		_style_sub_tab(_cats_tab_btns[k], str(k) == _cats_sub)
+	if _album_content == null:
+		return
+	var is_album := (_cats_sub == "album")
+	_album_content.visible = is_album
+	_skins_scroll.visible = not is_album
+	if is_album:
+		_refresh_album_page()
+	else:
+		_refresh_skins_list()
+
+
+func _refresh_album_page() -> void:
+	var set_info: Dictionary = ALBUM_SETS[_album_page_idx]
+	var items: Array = set_info["items"]
+	var unlocked_cnt := 0
+	for it in items:
+		if bool(it["unlocked"]):
+			unlocked_cnt += 1
+	_album_set_lbl.text = "%s\n%d/%d" % [str(set_info["name"]), unlocked_cnt, items.size()]
+	var ratio := float(unlocked_cnt) / maxf(1.0, float(items.size()))
+	_album_prog_fill.anchor_right = clampf(ratio, 0.06, 1.0)
+	var claimed := bool(_album_claimed_sets.get(_album_page_idx, false))
+	if _album_claim_btn.has_meta("txt_lbl"):
+		(_album_claim_btn.get_meta("txt_lbl") as Label).text = "CLAIMED" if claimed else "CLAIM"
+	_album_claim_btn.disabled = claimed
+	_album_page_lbl.text = "%d/%d" % [_album_page_idx + 1, ALBUM_SETS.size()]
+
+	for i in range(_album_dots_row.get_child_count()):
+		var db := _album_dots_row.get_child(i) as Button
+		var dsb := StyleBoxFlat.new()
+		dsb.set_corner_radius_all(9)
+		dsb.bg_color = Color("#8E6550") if i == _album_page_idx else Color("#D8C2B0")
+		dsb.border_color = Color("#5F4132") if i == _album_page_idx else Color("#BEA490")
+		dsb.set_border_width_all(2)
+		db.add_theme_stylebox_override("normal", dsb)
+		db.add_theme_stylebox_override("hover", dsb)
+		db.add_theme_stylebox_override("pressed", dsb)
+
+	for ch in _album_grid.get_children():
+		ch.queue_free()
+	for it in items:
+		var unl := bool(it["unlocked"])
+		var card := Panel.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size = Vector2(148, 146)
+		var csb := StyleBoxFlat.new()
+		csb.bg_color = Color("#FFF9F0") if unl else Color("#BFAFD8")
+		csb.border_color = Color("#CDB096") if unl else Color("#8772AA")
+		csb.border_width_left = 3
+		csb.border_width_top = 3
+		csb.border_width_right = 3
+		csb.border_width_bottom = 5
+		csb.set_corner_radius_all(20)
+		card.add_theme_stylebox_override("panel", csb)
+		_album_grid.add_child(card)
+
+		if unl:
+			var pic := TextureRect.new()
+			pic.texture = _tex(str(it["img"]))
+			pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+			pic.offset_left = 10
+			pic.offset_top = 14
+			pic.offset_right = -10
+			pic.offset_bottom = -8
+			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card.add_child(pic)
+
+			var rar := str(it["rarity"])
+			var badge := TextureRect.new()
+			badge.texture = _tex(HUB_DIR + ("icons/badge_heart_r.webp" if rar == "R" else "icons/badge_star_sr.webp"))
+			badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			badge.custom_minimum_size = Vector2(46, 44)
+			badge.position = Vector2(-8, -10)
+			badge.size = Vector2(46, 44)
+			badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card.add_child(badge)
+
+			var bl := Label.new()
+			bl.text = rar
+			bl.set_anchors_preset(Control.PRESET_FULL_RECT)
+			bl.offset_top = -2
+			bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			bl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			bl.add_theme_font_size_override("font_size", 15)
+			bl.add_theme_color_override("font_color", Color.WHITE)
+			bl.add_theme_color_override("font_outline_color", Color("#6A4050"))
+			bl.add_theme_constant_override("outline_size", 4)
+			badge.add_child(bl)
+		else:
+			var sil := TextureRect.new()
+			sil.texture = _tex(HUB_DIR + "album/cat_silhouette.webp")
+			sil.set_anchors_preset(Control.PRESET_FULL_RECT)
+			sil.offset_left = 20
+			sil.offset_top = 14
+			sil.offset_right = -20
+			sil.offset_bottom = -14
+			sil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			sil.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			sil.modulate = Color("#8C79AE", 0.90)
+			sil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card.add_child(sil)
+
+			var q := Label.new()
+			q.text = "?"
+			q.set_anchors_preset(Control.PRESET_FULL_RECT)
+			q.offset_top = -6
+			q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			q.add_theme_font_size_override("font_size", 44)
+			q.add_theme_color_override("font_color", Color("#F8F4FF"))
+			card.add_child(q)
+
+			var lk := TextureRect.new()
+			lk.texture = _tex(HUB_DIR + "map/icon_lock.webp")
+			lk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			lk.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			lk.custom_minimum_size = Vector2(28, 34)
+			lk.position = Vector2(8, 102)
+			lk.size = Vector2(28, 34)
+			lk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card.add_child(lk)
+
+
+func _refresh_skins_list() -> void:
+	for ch in _skins_list.get_children():
+		ch.queue_free()
+	var defs := [
+		["CREAM (1×1)", HUB_DIR + "avatars/av_cream.webp", "Default • Cozy Pajama • Pastel"],
+		["CALICO (1×2)", HUB_DIR + "avatars/av_calico.webp", "Default • Cozy Pajama • Pastel"],
+		["MIDNIGHT (1×3)", HUB_DIR + "avatars/av_black.webp", "Default • Cozy Pajama • Starry"],
+		["SILVER (2×2)", HUB_DIR + "avatars/av_grey.webp", "Default • Cozy Pajama • Pastel"],
+		["ORANGE (L-3)", HUB_DIR + "avatars/av_orange.webp", "Default • Cozy Pajama • Starry"],
+	]
+	for d in defs:
+		var row := PanelContainer.new()
+		var rsb := StyleBoxFlat.new()
+		rsb.bg_color = Color("#FFF7EC")
+		rsb.border_color = Color("#CFB095")
+		rsb.border_width_left = 2
+		rsb.border_width_top = 2
+		rsb.border_width_right = 2
+		rsb.border_width_bottom = 4
+		rsb.set_corner_radius_all(18)
+		rsb.content_margin_left = 12
+		rsb.content_margin_right = 14
+		rsb.content_margin_top = 8
+		rsb.content_margin_bottom = 8
+		row.add_theme_stylebox_override("panel", rsb)
+		_skins_list.add_child(row)
+
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override("separation", 12)
+		row.add_child(hb)
+
+		var av := TextureRect.new()
+		av.texture = _tex(d[1])
+		av.custom_minimum_size = Vector2(62, 58)
+		av.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		hb.add_child(av)
+
+		var vb := VBoxContainer.new()
+		vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vb.alignment = BoxContainer.ALIGNMENT_CENTER
+		hb.add_child(vb)
+
+		var tl := Label.new()
+		tl.text = d[0]
+		tl.add_theme_font_size_override("font_size", 19)
+		tl.add_theme_color_override("font_color", Color("#5C3D32"))
+		vb.add_child(tl)
+
+		var sl := Label.new()
+		sl.text = d[2]
+		sl.add_theme_font_size_override("font_size", 14)
+		sl.add_theme_color_override("font_color", Color("#8C6F5D"))
+		vb.add_child(sl)
+
+
+# ==============================================================================
+# 3. RANK PAGE
+# ==============================================================================
+func _build_rank_page() -> void:
+	_rank_page = Control.new()
+	_rank_page.name = "RankPage"
+	_rank_page.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_rank_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_rank_page)
+
+	var pq := _make_plaque(_rank_page, "RANK")
+	_rank_plaque_sh = pq["shadow"]
+	_rank_plaque = pq["plaque"]
+	_rank_plaque_lbl = pq["label"]
+
+	_rank_tabs_row = HBoxContainer.new()
+	_rank_tabs_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_rank_tabs_row.add_theme_constant_override("separation", 18)
+	_rank_page.add_child(_rank_tabs_row)
+
+	for pair in [["global", "GLOBAL"], ["week", "WEEK"]]:
+		var b := Button.new()
+		b.text = pair[1]
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(184, 50)
+		b.add_theme_font_size_override("font_size", 22)
+		var key: String = pair[0]
+		b.pressed.connect(func() -> void:
+			_rank_sub = key
+			if has_node("/root/SoundManager"): SoundManager.play_ui("ui_tab")
+			_refresh_rank()
+		)
+		_rank_tabs_row.add_child(b)
+		_rank_tab_btns[key] = b
+
+	_rank_podium_holder = Control.new()
+	_rank_podium_holder.name = "PodiumHolder"
+	_rank_podium_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rank_page.add_child(_rank_podium_holder)
+
+	_rank_podium_img = TextureRect.new()
+	_rank_podium_img.texture = _tex(HUB_DIR + "icons/podium_wood.webp")
+	_rank_podium_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_rank_podium_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_rank_podium_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rank_podium_holder.add_child(_rank_podium_img)
+
+	# Trophy resting atop #1 podium center
+	var trophy := TextureRect.new()
+	trophy.name = "Trophy"
+	trophy.texture = _tex(HUB_DIR + "icons/icon_trophy.webp")
+	trophy.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	trophy.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	trophy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rank_podium_holder.add_child(trophy)
+
+	# Decorative sparkles floating around podium (using explicit size after expand_mode)
+	_rank_fx_items.clear()
+	var fx_defs := [
+		["fx/sparkle_gold.webp", Vector2(-92, -148), 28.0, 0.0],
+		["fx/sparkle_gold.webp", Vector2(72, -138), 24.0, 1.4],
+		["fx/confetti_pink.webp", Vector2(-118, -110), 20.0, 2.3],
+		["fx/star_purple.webp", Vector2(218, -32), 24.0, 0.8],
+		["fx/star_purple.webp", Vector2(-246, -18), 22.0, 3.0],
+	]
+	for fd in fx_defs:
+		var sp := TextureRect.new()
+		sp.texture = _tex(HUB_DIR + str(fd[0]))
+		sp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var sz_f := float(fd[2])
+		sp.custom_minimum_size = Vector2(sz_f, sz_f)
+		sp.size = Vector2(sz_f, sz_f)
+		sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_rank_podium_holder.add_child(sp)
+		_rank_fx_items.append({"node": sp, "offset": fd[1], "phase": float(fd[3]), "sz": sz_f})
+
+	# 3 Podium avatar + medal + score pill slots (index 0=#1, 1=#2, 2=#3)
+	_rank_podium_slots.clear()
+	for i in range(3):
+		var slot := Control.new()
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_rank_podium_holder.add_child(slot)
+
+		var ring := Panel.new()
+		var rsb := StyleBoxFlat.new()
+		rsb.bg_color = Color("#E7F3FA") if i == 1 else Color("#FFF8EE")
+		rsb.border_color = Color("#D9A85B") if i == 0 else (Color("#9AAEC4") if i == 1 else Color("#B88055"))
+		rsb.set_border_width_all(4)
+		rsb.set_corner_radius_all(999)
+		rsb.shadow_color = Color("#4E3961", 0.22)
+		rsb.shadow_size = 4
+		rsb.shadow_offset = Vector2(0, 3)
+		ring.add_theme_stylebox_override("panel", rsb)
+		ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(ring)
+
+		var av := TextureRect.new()
+		av.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		av.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ring.add_child(av)
+
+		var medal := TextureRect.new()
+		medal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		medal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		medal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(medal)
+
+		var m_lbl := Label.new()
+		m_lbl.text = str(i + 1)
+		m_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+		m_lbl.offset_top = 10 if i == 0 else 2
+		m_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		m_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		m_lbl.add_theme_font_size_override("font_size", 22)
+		m_lbl.add_theme_color_override("font_color", Color("#7C4E16") if i == 0 else (Color("#4D5B6D") if i == 1 else Color("#6E3E1E")))
+		m_lbl.add_theme_color_override("font_outline_color", Color("#FFF8EE"))
+		m_lbl.add_theme_constant_override("outline_size", 2)
+		medal.add_child(m_lbl)
+
+		var pill := PanelContainer.new()
+		var psb := StyleBoxFlat.new()
+		psb.bg_color = Color("#FFF9EF")
+		psb.border_color = Color("#8D644C")
+		psb.border_width_left = 2
+		psb.border_width_top = 2
+		psb.border_width_right = 2
+		psb.border_width_bottom = 4
+		psb.set_corner_radius_all(16)
+		psb.content_margin_left = 10
+		psb.content_margin_right = 10
+		psb.content_margin_top = 2
+		psb.content_margin_bottom = 3
+		pill.add_theme_stylebox_override("panel", psb)
+		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(pill)
+
+		var sc_lbl := Label.new()
+		sc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sc_lbl.add_theme_font_size_override("font_size", 21)
+		sc_lbl.add_theme_color_override("font_color", Color("#5C3D2E"))
+		pill.add_child(sc_lbl)
+
+		_rank_podium_slots.append({"slot": slot, "ring": ring, "av": av, "medal": medal, "pill": pill, "score": sc_lbl})
+
+	# Leaderboard warm oak wood frame (matching Mockup 4!)
+	_rank_list_frame = PanelContainer.new()
+	var lsb := StyleBoxFlat.new()
+	lsb.bg_color = Color("#DFB086")
+	lsb.border_color = Color("#8C5C3E")
+	lsb.border_width_left = 4
+	lsb.border_width_top = 4
+	lsb.border_width_right = 4
+	lsb.border_width_bottom = 8
+	lsb.set_corner_radius_all(26)
+	lsb.set_content_margin_all(14)
+	lsb.shadow_color = Color("#4E3961", 0.22)
+	lsb.shadow_size = 6
+	lsb.shadow_offset = Vector2(0, 5)
+	_rank_list_frame.add_theme_stylebox_override("panel", lsb)
+	_rank_page.add_child(_rank_list_frame)
+
+	var inner_tray := PanelContainer.new()
+	var itsb := StyleBoxFlat.new()
+	itsb.bg_color = Color("#C29169")
+	itsb.border_color = Color("#8C5C3E")
+	itsb.set_border_width_all(3)
+	itsb.set_corner_radius_all(18)
+	itsb.set_content_margin_all(10)
+	inner_tray.add_theme_stylebox_override("panel", itsb)
+	_rank_list_frame.add_child(inner_tray)
+
+	_rank_list_vbox = VBoxContainer.new()
+	_rank_list_vbox.add_theme_constant_override("separation", 10)
+	inner_tray.add_child(_rank_list_vbox)
+
+	_refresh_rank()
+
+
+func _refresh_rank() -> void:
+	for k in _rank_tab_btns.keys():
+		_style_sub_tab(_rank_tab_btns[k], str(k) == _rank_sub)
+	var rd: Dictionary = RANK_DATA.get(_rank_sub, RANK_DATA["global"])
+	var top_arr: Array = rd["top"]
+	for i in range(3):
+		var d: Dictionary = top_arr[i]
+		var s: Dictionary = _rank_podium_slots[i]
+		(s["av"] as TextureRect).texture = _tex(str(d["av"]))
+		(s["medal"] as TextureRect).texture = _tex(str(d["medal"]))
+		(s["score"] as Label).text = str(d["score"])
+
+	for ch in _rank_list_vbox.get_children():
+		_rank_list_vbox.remove_child(ch)
+		ch.queue_free()
+
+	for r in (rd["rows"] as Array):
+		_add_rank_row(int(r["rank"]), str(r["name"]), int(r["score"]), str(r["av"]), false)
+
+	var you_score := int(rd["you_base"])
+	if has_node("/root/SaveManager"):
+		you_score += SaveManager.get_total_stars() * 60
+	_add_rank_row(int(rd["you_rank"]), "YOU", you_score, HUB_DIR + "avatars/av_calico.webp", true)
+	if _rank_list_frame != null:
+		_rank_list_frame.size.y = 0.0
+		_rank_list_frame.call_deferred("reset_size")
+
+
+func _add_rank_row(rank_num: int, pname: String, score: int, av_path: String, is_you: bool) -> void:
+	var row := PanelContainer.new()
+	var rsb := StyleBoxFlat.new()
+	rsb.bg_color = Color("#C2ECD0") if is_you else Color("#FFF7EC")
+	rsb.border_color = Color("#5FA87A") if is_you else Color("#9B7254")
+	rsb.border_width_left = 3
+	rsb.border_width_top = 3
+	rsb.border_width_right = 3
+	rsb.border_width_bottom = 5
+	rsb.set_corner_radius_all(20)
+	rsb.content_margin_left = 14
+	rsb.content_margin_right = 14
+	rsb.content_margin_top = 5
+	rsb.content_margin_bottom = 6
+	row.add_theme_stylebox_override("panel", rsb)
+	_rank_list_vbox.add_child(row)
+
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 12)
+	row.add_child(hb)
+
+	var num_lbl := Label.new()
+	num_lbl.text = "#%d" % rank_num
+	num_lbl.custom_minimum_size = Vector2(54, 0)
+	num_lbl.add_theme_font_size_override("font_size", 22)
+	num_lbl.add_theme_color_override("font_color", Color("#4D352B"))
+	hb.add_child(num_lbl)
+
+	var av_bg := Panel.new()
+	av_bg.custom_minimum_size = Vector2(46, 46)
+	var asb := StyleBoxFlat.new()
+	asb.bg_color = Color("#E8F2E8") if is_you else Color("#F5ECE2")
+	asb.border_color = Color("#709A7E") if is_you else Color("#9E7A60")
+	asb.set_border_width_all(2)
+	asb.set_corner_radius_all(27)
+	av_bg.add_theme_stylebox_override("panel", asb)
+	hb.add_child(av_bg)
+
+	var av := TextureRect.new()
+	av.texture = _tex(av_path)
+	av.set_anchors_preset(Control.PRESET_FULL_RECT)
+	av.offset_left = 4
+	av.offset_top = 4
+	av.offset_right = -4
+	av.offset_bottom = -4
+	av.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	av_bg.add_child(av)
+
+	var nm_lbl := Label.new()
+	nm_lbl.text = pname
+	nm_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm_lbl.add_theme_font_size_override("font_size", 24)
+	nm_lbl.add_theme_color_override("font_color", Color("#4D352B"))
+	hb.add_child(nm_lbl)
+
+	var star_ic := TextureRect.new()
+	star_ic.texture = _tex(HUB_DIR + "icons/icon_star_gold.webp")
+	star_ic.custom_minimum_size = Vector2(30, 30)
+	star_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	star_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hb.add_child(star_ic)
+
+	var sc_lbl := Label.new()
+	sc_lbl.text = str(score)
+	sc_lbl.add_theme_font_size_override("font_size", 24)
+	sc_lbl.add_theme_color_override("font_color", Color("#5C3D2E"))
+	hb.add_child(sc_lbl)
+
+	if is_you:
+		var chest := TextureRect.new()
+		chest.texture = _tex(HUB_DIR + "map/chest_closed.webp")
+		chest.custom_minimum_size = Vector2(44, 40)
+		chest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		chest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		hb.add_child(chest)
+
+
+# ==============================================================================
+# LAYOUT & ANIMATION
+# ==============================================================================
+func _relayout() -> void:
+	if get_viewport() == null:
+		return
+	var vp := get_viewport().get_visible_rect().size
+	if vp.x <= 1.0 or vp.y <= 1.0:
+		return
+	var cx := vp.x * 0.5
+	var nav_h := 138.0
+
+	# Shared plaque helper
+	var place_plaque := func(sh: TextureRect, p: TextureRect, lbl: Label, y_frac: float) -> void:
+		var pw := minf(vp.x * 0.54, 380.0)
+		var ph := pw * (172.0 / 360.0)
+		p.size = Vector2(pw, ph)
+		p.position = Vector2(cx - pw * 0.5, vp.y * y_frac)
+		sh.size = p.size
+		sh.position = p.position + Vector2(3, 6)
+		lbl.position = Vector2(0, ph * 0.25)
+		lbl.size = Vector2(pw, ph * 0.58)
+
+	# --- SHOP (full-width overhanging awning + bookcase docked into BottomNavBar) ---
+	place_plaque.call(_shop_plaque_sh, _shop_plaque, _shop_plaque_lbl, 0.088)
+	_shop_tabs_row.position = Vector2(0, vp.y * 0.228)
+	_shop_tabs_row.size = Vector2(vp.x, 54)
+
+	var sw := minf(vp.x * 0.94, 676.0)
+	var sh_top := vp.y * 0.292
+	var sh_h := vp.y - nav_h - sh_top + 28.0
+	_shop_shelf_holder.position = Vector2(cx - sw * 0.5, sh_top)
+	_shop_shelf_holder.size = Vector2(sw, sh_h)
+
+	var shelf_sh: Panel = _shop_shelf_holder.get_node("ShelfShadow")
+	shelf_sh.position = Vector2(22, 62)
+	shelf_sh.size = Vector2(sw - 34, sh_h - 40)
+
+	_shop_shelf_frame.position = Vector2(22, 58)
+	_shop_shelf_frame.size = Vector2(sw - 44, sh_h - 58)
+
+	var inner_wood: Panel = _shop_shelf_frame.get_node("InnerWood")
+	inner_wood.position = Vector2(18, 22)
+	inner_wood.size = Vector2(_shop_shelf_frame.size.x - 36, _shop_shelf_frame.size.y - 22)
+
+	var awn_h := sw * 0.23
+	_shop_awning.position = Vector2(-12, -2)
+	_shop_awning.size = Vector2(sw + 24, awn_h)
+	var awn_sh: ColorRect = _shop_shelf_holder.get_node("AwningShadow")
+	awn_sh.position = Vector2(24, awn_h - 14)
+	awn_sh.size = Vector2(sw - 48, 16)
+
+	var grid_top := awn_h - 32.0
+	var card_h := 162.0
+	_shop_grid.position = Vector2(34, grid_top)
+	_shop_grid.size = Vector2(_shop_shelf_frame.size.x - 68, _shop_shelf_frame.size.y - grid_top - 10)
+	var card_w := (_shop_grid.size.x - 22.0) * 0.5
+	for ch in _shop_grid.get_children():
+		(ch as Control).custom_minimum_size = Vector2(card_w, card_h)
+
+	for i in range(3):
+		var plank: Panel = _shop_shelf_frame.get_node("Plank%d" % i)
+		plank.position = Vector2(14, grid_top + card_h - 4.0 + float(i) * (card_h + 34.0))
+		plank.size = Vector2(_shop_shelf_frame.size.x - 28, 22)
+
+	# --- CATS / ALBUM (wide full-bleed open scrapbook matching Mockup 3) ---
+	place_plaque.call(_cats_plaque_sh, _cats_plaque, _cats_plaque_lbl, 0.088)
+	_cats_tabs_row.position = Vector2(0, vp.y * 0.228)
+	_cats_tabs_row.size = Vector2(vp.x, 54)
+
+	var bw := minf(vp.x * 1.03, 742.0)
+	var bh := bw * (681.0 / 720.0)
+	var by := vp.y * 0.296
+	_album_holder.position = Vector2(cx - bw * 0.5, by)
+	_album_holder.size = Vector2(bw, bh)
+	_album_book.position = Vector2.ZERO
+	_album_book.size = Vector2(bw, bh)
+
+	var ring_xs := [0.22, 0.29, 0.36, 0.64, 0.71, 0.78]
+	for i in range(_album_rings.size()):
+		var r := _album_rings[i]
+		r.size = Vector2(bw * 0.068, bw * 0.112)
+		r.position = Vector2(bw * float(ring_xs[i]) - r.size.x * 0.5, -r.size.y * 0.04)
+
+	_album_content.position = Vector2(bw * 0.125, bh * 0.135)
+	_album_content.size = Vector2(bw * 0.755, bh * 0.765)
+
+	var hdr: HBoxContainer = _album_content.get_node("AlbumHeader")
+	hdr.position = Vector2(0, 0)
+	hdr.size = Vector2(_album_content.size.x, 84)
+
+	var grid_y := 98.0
+	_album_grid.position = Vector2(0, grid_y)
+	_album_grid.size = Vector2(_album_content.size.x, _album_content.size.y - grid_y - 54.0)
+	var cw := (_album_grid.size.x - 28.0) / 3.0
+	for ch in _album_grid.get_children():
+		(ch as Control).custom_minimum_size = Vector2(cw, cw * 0.96)
+
+	var dots: HBoxContainer = _album_content.get_node("DotsRow")
+	dots.position = Vector2(0, _album_content.size.y - 44.0)
+	dots.size = Vector2(_album_content.size.x, 20)
+
+	var plbl: Label = _album_content.get_node("PageLbl")
+	plbl.position = Vector2(0, _album_content.size.y - 22.0)
+	plbl.size = Vector2(_album_content.size.x, 22)
+
+	_skins_scroll.position = Vector2(bw * 0.12, bh * 0.14)
+	_skins_scroll.size = Vector2(bw * 0.76, bh * 0.75)
+
+	# --- RANK (tight podium avatars/medals + snug oak frame with ZERO empty bottom gap) ---
+	place_plaque.call(_rank_plaque_sh, _rank_plaque, _rank_plaque_lbl, 0.088)
+	_rank_tabs_row.position = Vector2(0, vp.y * 0.228)
+	_rank_tabs_row.size = Vector2(vp.x, 54)
+
+	var pod_w := minf(vp.x * 0.88, 620.0)
+	var pod_h := pod_w * (180.0 / 380.0)
+	var pod_y := vp.y * 0.375
+	_rank_podium_holder.position = Vector2(cx, pod_y + pod_h * 0.5)
+	_rank_podium_img.size = Vector2(pod_w, pod_h)
+	_rank_podium_img.position = Vector2(-pod_w * 0.5, -pod_h * 0.5)
+
+	var trophy: TextureRect = _rank_podium_holder.get_node("Trophy")
+	trophy.size = Vector2(132, 132)
+	trophy.position = Vector2(-66, -pod_h * 0.5 - 110.0)
+
+	var slot_defs := [
+		{"pos": Vector2(0, -pod_h * 0.02), "ring_sz": 116.0, "medal_off": Vector2(-24, -84), "medal_sz": Vector2(48, 56), "pill_y": 56.0},
+		{"pos": Vector2(-pod_w * 0.335, -pod_h * 0.32), "ring_sz": 106.0, "medal_off": Vector2(-24, 34), "medal_sz": Vector2(48, 52), "pill_y": 82.0},
+		{"pos": Vector2(pod_w * 0.335, -pod_h * 0.25), "ring_sz": 106.0, "medal_off": Vector2(-24, 34), "medal_sz": Vector2(48, 52), "pill_y": 82.0},
+	]
+	for i in range(3):
+		var sd: Dictionary = slot_defs[i]
+		var s: Dictionary = _rank_podium_slots[i]
+		var slot: Control = s["slot"]
+		slot.position = sd["pos"]
+		var rsz: float = float(sd["ring_sz"])
+		var ring: Panel = s["ring"]
+		ring.size = Vector2(rsz, rsz)
+		ring.position = Vector2(-rsz * 0.5, -rsz * 0.5)
+		var av: TextureRect = s["av"]
+		av.position = Vector2(6, 6)
+		av.size = Vector2(rsz - 12, rsz - 12)
+		var medal: TextureRect = s["medal"]
+		var msz: Vector2 = sd["medal_sz"]
+		medal.custom_minimum_size = msz
+		medal.size = msz
+		medal.position = sd["medal_off"]
+		var pill: PanelContainer = s["pill"]
+		pill.size = Vector2(104, 38)
+		pill.position = Vector2(-52, float(sd["pill_y"]))
+
+	var lf_w := minf(vp.x * 0.92, 660.0)
+	var lf_y := pod_y + pod_h + 26.0
+	_rank_list_frame.custom_minimum_size = Vector2(lf_w, 0.0)
+	_rank_list_frame.position = Vector2(cx - lf_w * 0.5, lf_y)
+	_rank_list_frame.size = Vector2(lf_w, 0.0)
+	_rank_list_frame.reset_size()
+
+
+func _process(delta: float) -> void:
+	if not visible or _active_tab != "rank":
+		return
+	_time += delta
+	for fx in _rank_fx_items:
+		var sp: TextureRect = fx["node"]
+		var off: Vector2 = fx["offset"]
+		var ph: float = float(fx["phase"])
+		sp.position = off + Vector2(sin(_time * 1.9 + ph) * 3.0, cos(_time * 2.2 + ph) * 4.0)
+		sp.modulate.a = 0.65 + 0.35 * sin(_time * 3.4 + ph)
