@@ -1,0 +1,41 @@
+NATIVE
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+SHOT 01-splash (720, 1280) 0
+SHOT 02-home (720, 1280) 0
+SHOT 08-settings (720, 1280) 0
+SHOT 05-gacha (720, 1280) 0
+SHOT 06-shop (720, 1280) 0
+SHOT 07-collection (720, 1280) 0
+SHOT 12-collection-skins (720, 1280) 0
+SHOT 03-world-map (720, 1280) 0
+SHOT 04-gameplay (720, 1280) 0
+SHOT 09-pause (720, 1280) 0
+SHOT 10-victory (720, 1280) 0
+[ART TODO] missing using_tinted_base:calico_1x2 for grey_1x2
+[ART TODO] missing using_tinted_base:calico_1x2 for tabby_1x2
+[ART TODO] missing using_tinted_base:cream_1x1 for mochi_1x1
+SHOT 11-gameplay-lv8 (720, 1280) 0
+
+MOTION
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+Captured motion frames: 231
+
+CONTROL
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+SHOT control-splash (720, 1280) 0
+SHOT control-home (720, 1280) 0
+EXPR 14 IDLE 5 (80.38615, 33.088)
+EXPR 15 SLEEP 0 (83.49141, 58.43584)
+EXPR 16 SLEEP 0 (83.49141, 58.43584)
+EXPR 17 SLEEP 1 (83.49141, 58.43584)
+EXPR 18 SLEEP 1 (83.49141, 58.43584)
+EXPR 19 SLEEP 1 (83.49141, 58.43584)
+EXPR 30 SLEEP 5 (83.49141, 58.43584)
+EXPR 55 SLEEP 10 (83.49141, 58.43584)
+EXPR 56 WAKE 10 (80.38615, 33.088)
+EXPR 57 WAKE 9 (80.38615, 33.088)
+EXPR 58 WAKE 9 (80.38615, 33.088)
+EXPR 70 WAKE 2 (80.38615, 33.088)
