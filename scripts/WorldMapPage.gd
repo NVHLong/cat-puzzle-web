@@ -8,20 +8,18 @@ signal daily_login_pressed
 const HUB_DIR := "res://assets/ui/hub/"
 const SILHOUETTE_SHADOW_SHADER := preload("res://shaders/cat_silhouette_shadow.gdshader")
 
-# 12 nodes matching Mockup 2 winding path bottom-right -> top-center
+# Placement slots only. LevelData owns node IDs and progression.
 const NODE_NORMS: Array[Vector2] = [
 	Vector2(0.50, 0.925), # 1 (Sunny Cream)
 	Vector2(0.73, 0.885), # 2
-	Vector2(0.80, 0.785), # 3
-	Vector2(0.50, 0.735), # 4 (Cozy Lavender)
-	Vector2(0.53, 0.610), # 5 (Current Cat-Ear Gold Node)
-	Vector2(0.24, 0.480), # 6 (Matcha Balcony)
-	Vector2(0.50, 0.460), # 7
-	Vector2(0.73, 0.425), # 8 (+ Chest)
-	Vector2(0.76, 0.320), # 9 (Starry Room)
-	Vector2(0.50, 0.270), # 10
-	Vector2(0.28, 0.220), # 11
-	Vector2(0.50, 0.130), # 12
+	Vector2(0.65, 0.740), # 3 (Cozy Lavender)
+	Vector2(0.38, 0.650), # 4
+	Vector2(0.57, 0.530), # 5 (Matcha Balcony)
+	Vector2(0.72, 0.420), # 6
+	Vector2(0.42, 0.324), # 7 (Starry Room)
+	Vector2(0.24, 0.245), # 8 (+ Chest)
+	Vector2(0.65, 0.258), # 9
+	Vector2(0.50, 0.176), # 10
 ]
 
 var _bg: TextureRect = null
@@ -40,6 +38,7 @@ var _chest_btn: TextureButton = null
 var _pin_node: Control = null
 var _node_btns: Array[TextureButton] = []
 var _node_meta: Array[Dictionary] = []
+var _current_id := 0
 var _time: float = 0.0
 
 
@@ -115,15 +114,18 @@ func _build_ui() -> void:
 	)
 	_nodes_root.add_child(_chest_btn)
 
-	for i in range(12):
-		var lv := i + 1
+	var ids := LevelData.get_level_ids()
+	if ids.size() > NODE_NORMS.size():
+		push_warning("World Map has %d slots for %d levels" % [NODE_NORMS.size(), ids.size()])
+	for i in mini(ids.size(), NODE_NORMS.size()):
+		var lv := ids[i]
 		var btn := TextureButton.new()
 		btn.ignore_texture_size = true
 		btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		btn.pressed.connect(func() -> void:
 			if has_node("/root/SoundManager"):
 				SoundManager.play_ui("ui_click")
-			if lv <= 10:
+			if SaveManager.is_level_unlocked(lv):
 				level_selected.emit(lv)
 		)
 		_nodes_root.add_child(btn)
@@ -248,7 +250,7 @@ func _build_ui() -> void:
 	_fish_lbl = f_pill.get_meta("lbl")
 	_top_bar.add_child(f_pill)
 
-	var s_pill := _make_hud_pill(HUB_DIR + "icons/icon_star_gold.webp", "0/30")
+	var s_pill := _make_hud_pill(HUB_DIR + "icons/icon_star_gold.webp", "")
 	s_pill.name = "MapStarPill"
 	_star_lbl = s_pill.get_meta("lbl")
 	_top_bar.add_child(s_pill)
@@ -289,17 +291,11 @@ func _make_hud_pill(icon_path: String, text_val: String) -> PanelContainer:
 
 
 func refresh_map() -> void:
-	var highest := 5
-	var fish := 1250
-	var total_stars := 0
-	if has_node("/root/SaveManager"):
-		highest = int(SaveManager.data.get("highest_unlocked", 1))
-		fish = SaveManager.get_fish()
-		total_stars = SaveManager.get_total_stars()
-	if _fish_lbl:
-		_fish_lbl.text = str(fish)
-	if _star_lbl:
-		_star_lbl.text = "%d/30" % total_stars
+	var highest := SaveManager.get_highest_unlocked_id()
+	_current_id = highest if highest > 0 and SaveManager.get_stars(highest) == 0 else 0
+	_pin_node.visible = _current_id > 0
+	_fish_lbl.text = str(SaveManager.get_fish())
+	_star_lbl.text = "%d/%d" % [SaveManager.get_total_stars(), LevelData.levels_by_id.size() * 3]
 
 	var tex_green := _tex(HUB_DIR + "map/node_green.webp")
 	var tex_gold := _tex(HUB_DIR + "map/node_gold.webp")
@@ -315,10 +311,9 @@ func refresh_map() -> void:
 		var stars_row: HBoxContainer = meta["stars_row"]
 		var stars_arr: Array = meta["stars"]
 
-		var earned := SaveManager.get_stars(lv) if has_node("/root/SaveManager") else 0
-		var is_current := (lv == highest)
-		var is_done := (lv < highest)
-		var unlocked := (lv <= highest and lv <= 10)
+		var earned := SaveManager.get_stars(lv)
+		var is_current := lv == _current_id
+		var unlocked := SaveManager.is_level_unlocked(lv)
 
 		btn.disabled = not unlocked
 		if is_current:
@@ -326,7 +321,7 @@ func refresh_map() -> void:
 			num_lbl.add_theme_color_override("font_outline_color", Color("#A8651C"))
 			lock_ic.visible = false
 			stars_row.visible = false
-		elif is_done:
+		elif unlocked:
 			btn.texture_normal = tex_green
 			num_lbl.add_theme_color_override("font_outline_color", Color("#3A664C"))
 			lock_ic.visible = false
@@ -380,17 +375,16 @@ func _relayout() -> void:
 	_daily_btn.position = Vector2(vp.x - 74.0, 82.0)
 
 	# Nodes + Winding Dashed Road points
-	var highest := int(SaveManager.data.get("highest_unlocked", 1)) if has_node("/root/SaveManager") else 1
 	var pts: Array[Vector2] = []
 	var pin_target := Vector2.ZERO
 
-	for i in range(12):
+	for i in _node_meta.size():
 		var p := Vector2(NODE_NORMS[i].x * vp.x, NODE_NORMS[i].y * vp.y)
 		pts.append(p)
 		var meta := _node_meta[i]
 		var lv: int = int(meta["lv"])
 		var btn: TextureButton = meta["btn"]
-		var is_cur := (lv == highest)
+		var is_cur := (lv == _current_id)
 		var sz := Vector2(114, 98) if is_cur else Vector2(96, 76)
 		btn.size = sz
 		btn.position = p - sz * 0.5
@@ -410,8 +404,10 @@ func _relayout() -> void:
 		stars_row.position = Vector2(0.0, sz.y - 20.0)
 
 	_path_drawer.set_points(pts)
-	_chest_btn.size = Vector2(72, 66)
-	_chest_btn.position = pts[7] + Vector2(22, 6)
+	_chest_btn.visible = pts.size() >= 8
+	if _chest_btn.visible:
+		_chest_btn.size = Vector2(72, 66)
+		_chest_btn.position = pts[7] - Vector2(_chest_btn.size.x + 66, -6)
 	_pin_node.position = pin_target
 	_pin_node.set_meta("base_y", pin_target.y)
 
@@ -429,6 +425,10 @@ class _DashedPathDrawer extends Node2D:
 	var _curve_pts: PackedVector2Array = PackedVector2Array()
 
 	func set_points(nodes: Array[Vector2]) -> void:
+		if nodes.size() < 2:
+			_curve_pts.clear()
+			queue_redraw()
+			return
 		var c := Curve2D.new()
 		for i in range(nodes.size()):
 			var p := nodes[i]

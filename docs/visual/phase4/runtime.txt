@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+
+MAP start 10 nodes and correct road, 9 locked, 0/30
+MAP pin positions 2-10, chest hitbox clear
+LV01  map=1  room=sunny_cream  limit=0  free=2  turns=1  win 3/3  NEXT LVL
+[ART TODO] missing using_tinted_base:cream_1x1 for mochi_1x1
+LV02  map=1  room=sunny_cream  limit=0  free=3  turns=0  win 3/3  NEXT LVL
+[ART TODO] missing awake_top.webp for orange_l3
+LV03  map=2  room=cozy_lavender  limit=0  free=3  turns=1  win 3/3  NEXT LVL
+LV04  map=2  room=cozy_lavender  limit=0  free=4  turns=2  win 3/3  NEXT LVL
+LV05  map=3  room=matcha_balcony  limit=0  free=5  turns=1  win 3/3  NEXT LVL
+LV06  map=3  room=matcha_balcony  limit=0  free=5  turns=2  win 3/3  NEXT LVL
+[ART TODO] missing using_tinted_base:white_1x3 for mint_1x3
+[ART TODO] missing using_tinted_base:white_1x3 for tabby_1x3
+LV07  map=4  room=starry_room  limit=0  free=5  turns=3  win 3/3  NEXT LVL
+LV08  map=4  room=starry_room  limit=150  free=7  turns=3  win 3/3  NEXT LVL
+[ART TODO] missing using_tinted_base:black_2x2 for astro_2x2
+LV09  map=5  room=starry_room  limit=0  free=7  turns=2  win 3/3  NEXT LVL
+[ART TODO] missing using_tinted_base:black_2x2 for mint_2x2
+[ART TODO] missing using_tinted_base:white_1x3 for astro_1x3
+[ART TODO] missing using_tinted_base:orange_l3 for croissant_l3
+[ART TODO] missing awake_top.webp for croissant_l3
+LV10  map=5  room=starry_room  limit=120  free=6  turns=4  win 3/3  MAP
+MAP final 10 completed, 30/30 after reload, pin hidden
+[BG] Active theme -> sunny_cream
+[BG] Active theme -> cozy_lavender
+[BG] Active theme -> matcha_balcony
+[BG] Active theme -> starry_room
+[BG] Active theme -> sunny_cream
+DEBUG B 4 themes, shadows and interrupted switch passed
+TIMEOUT LV8 passed
+TIMEOUT LV10 passed
+MAP isolated non-contiguous IDs passed, next 3 -> 5, no next after 10
+PHASE4 PASSED

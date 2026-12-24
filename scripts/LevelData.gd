@@ -72,6 +72,19 @@ func get_all_levels() -> Array[Dictionary]:
 	return levels
 
 
+func get_level_ids() -> Array[int]:
+	var ids: Array[int] = []
+	ids.assign(levels_by_id.keys())
+	ids.sort()
+	return ids
+
+
+func get_next_level_id(level_id: int) -> int:
+	var ids := get_level_ids()
+	var index := ids.find(level_id)
+	return ids[index + 1] if index >= 0 and index + 1 < ids.size() else 0
+
+
 func get_biome(map_id: int) -> Dictionary:
 	return biomes_by_id.get(map_id, biomes[0] if not biomes.is_empty() else {})
 

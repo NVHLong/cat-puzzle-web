@@ -341,12 +341,15 @@ func get_current_shadow_params() -> Dictionary:
 	return {"shadow_color": sh_col, "cat_shadow_alpha": cat_alpha}
 
 
-func set_theme_for_map(map_id: int) -> void:
+func set_theme_for_map(map_id: int, level_id: int = 1) -> void:
 	match map_id:
 		1: apply_theme("sunny_cream", false)
 		2: apply_theme("cozy_lavender", false)
 		3: apply_theme("matcha_balcony", false)
-		_: apply_theme("starry_room", false)
+		4, 5: apply_theme("starry_room", false)
+		_:
+			push_warning("Unknown map_id %d for level %d, using level range" % [map_id, level_id])
+			set_theme_for_level(level_id, false)
 
 
 func set_theme_for_level(level_id: int, animate: bool = true) -> void:
@@ -372,11 +375,13 @@ func cycle_next_theme() -> String:
 func apply_theme(theme_id: String, animate: bool = false) -> void:
 	if not _themes_data.has(theme_id):
 		return
+	# An immediate level load must also cancel a pending debug B callback.
+	if _fade_tween != null and _fade_tween.is_valid():
+		_fade_tween.kill()
+		_fade_veil.visible = false
 	if not animate or _fade_veil == null or not is_inside_tree():
 		set_theme(theme_id)
 		return
-	if _fade_tween != null and _fade_tween.is_valid():
-		_fade_tween.kill()
 	_fade_veil.visible = true
 	_fade_veil.color = Color(1.0, 0.98, 0.95, 0.0)
 	_fade_tween = create_tween()

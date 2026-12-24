@@ -28,6 +28,7 @@ var _vic_fish_lbl: Label = null
 var _vic_pts_lbl: Label = null
 var _vic_x2_btn: Button = null
 var _vic_next_btn: Button = null
+var _vic_map_btn: Button = null
 var _vic_last_level: int = 1
 var _vic_last_fish: int = 65
 var _vic_x2_claimed: bool = false
@@ -347,7 +348,11 @@ func _build_victory() -> void:
 	_vic_next_btn.add_theme_font_size_override("font_size", 24)
 	_vic_next_btn.pressed.connect(func() -> void:
 		victory_overlay.visible = false
-		victory_next_requested.emit(_vic_last_level + 1)
+		var next_id := LevelData.get_next_level_id(_vic_last_level)
+		if next_id > 0:
+			victory_next_requested.emit(next_id)
+		else:
+			victory_map_requested.emit()
 	)
 	body.add_child(_vic_next_btn)
 
@@ -365,15 +370,15 @@ func _build_victory() -> void:
 	)
 	sub.add_child(rep_btn)
 
-	var map_btn := Button.new()
-	map_btn.text = "MAP"
-	map_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	CozyUITheme.apply_25d_button(map_btn, "secondary", 48.0)
-	map_btn.pressed.connect(func() -> void:
+	_vic_map_btn = Button.new()
+	_vic_map_btn.text = "MAP"
+	_vic_map_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	CozyUITheme.apply_25d_button(_vic_map_btn, "secondary", 48.0)
+	_vic_map_btn.pressed.connect(func() -> void:
 		victory_overlay.visible = false
 		victory_map_requested.emit()
 	)
-	sub.add_child(map_btn)
+	sub.add_child(_vic_map_btn)
 
 
 func _build_pause() -> void:
@@ -831,6 +836,9 @@ func _refresh_lang_btns() -> void:
 
 func show_victory(result: Dictionary, animate: bool = true) -> void:
 	_vic_last_level = int(result.get("level_id", 1))
+	var has_next := LevelData.get_next_level_id(_vic_last_level) > 0
+	_vic_next_btn.text = "NEXT LVL" if has_next else "MAP"
+	_vic_map_btn.visible = has_next
 	var stars := int(result.get("stars", 3))
 	_vic_last_fish = int(result.get("fish_reward", 65))
 	_vic_x2_claimed = false

@@ -121,7 +121,7 @@
           ],
           "wants": [],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": true
         },
         {
           "id": "p_calico",
@@ -132,11 +132,10 @@
             0,
             1
           ],
-          "wants": [
-            "fish_bowl"
-          ],
+          "wants": [],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 90
         },
         {
           "id": "p_black",
@@ -214,11 +213,11 @@
             2
           ],
           "wants": [
-            "fish_bowl",
             "cushion"
           ],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 0
         },
         {
           "id": "p_orange",
@@ -230,11 +229,11 @@
             0
           ],
           "wants": [
-            "sunbeam",
-            "fish_bowl"
+            "sunbeam"
           ],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 0
         },
         {
           "id": "p_cream",
@@ -303,9 +302,7 @@
             2,
             1
           ],
-          "wants": [
-            "yarn_ball"
-          ],
+          "wants": [],
           "traits": [],
           "locked_anchor": true
         },
@@ -323,7 +320,8 @@
             "sunbeam"
           ],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 0
         },
         {
           "id": "p_orange",
@@ -335,11 +333,11 @@
             1
           ],
           "wants": [
-            "fish_bowl",
             "yarn_ball"
           ],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 0
         },
         {
           "id": "p_calico",
@@ -354,7 +352,8 @@
             "yarn_ball"
           ],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 90
         },
         {
           "id": "p_grey",
@@ -369,7 +368,8 @@
             "cushion"
           ],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 0
         }
       ]
     },
@@ -439,11 +439,11 @@
             0
           ],
           "wants": [
-            "sunbeam",
-            "fish_bowl"
+            "sunbeam"
           ],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 0
         },
         {
           "id": "p_cream",
@@ -473,7 +473,8 @@
             "yarn_ball"
           ],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 90
         },
         {
           "id": "p_tabby",
@@ -490,7 +491,8 @@
           "traits": [
             "buddy"
           ],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 0
         },
         {
           "id": "p_grey",
@@ -501,13 +503,12 @@
             1,
             3
           ],
-          "wants": [
-            "yarn_ball"
-          ],
+          "wants": [],
           "traits": [
             "buddy"
           ],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 0
         }
       ]
     },
@@ -574,10 +575,9 @@
           "wants": [
             "sunbeam"
           ],
-          "traits": [
-            "shy"
-          ],
-          "locked_anchor": false
+          "traits": [],
+          "locked_anchor": false,
+          "start_rot": 0
         },
         {
           "id": "p_grey",
@@ -592,7 +592,8 @@
             "fish_bowl"
           ],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 0
         },
         {
           "id": "p_calico",
@@ -609,7 +610,8 @@
           "traits": [
             "shy"
           ],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 90
         },
         {
           "id": "p_black",
@@ -641,7 +643,8 @@
             "fish_bowl"
           ],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 90
         }
       ]
     },
@@ -675,8 +678,8 @@
         {
           "type": "sunbeam",
           "pos": [
-            0,
-            1
+            3,
+            2
           ]
         },
         {
@@ -718,7 +721,8 @@
           "traits": [
             "shy"
           ],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 90
         },
         {
           "id": "p_white",
@@ -729,12 +733,10 @@
             0,
             1
           ],
-          "wants": [
-            "sunbeam",
-            "fish_bowl"
-          ],
+          "wants": [],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 0
         },
         {
           "id": "p_mint",
@@ -747,10 +749,10 @@
           ],
           "wants": [],
           "traits": [
-            "buddy",
-            "shy"
+            "buddy"
           ],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 90
         },
         {
           "id": "p_tabby",
@@ -765,10 +767,10 @@
             "cushion"
           ],
           "traits": [
-            "buddy",
-            "shy"
+            "buddy"
           ],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 0
         },
         {
           "id": "p_orange",
@@ -780,10 +782,12 @@
             2
           ],
           "wants": [
+            "sunbeam",
             "yarn_ball"
           ],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 270
         }
       ]
     },
@@ -795,7 +799,7 @@
       "width": 5,
       "height": 4,
       "difficulty": "hard",
-      "time_limit": 120,
+      "time_limit": 150,
       "move_limit": 0,
       "obstacles": [
         {
@@ -839,9 +843,7 @@
             1,
             2
           ],
-          "wants": [
-            "yarn_ball"
-          ],
+          "wants": [],
           "traits": [],
           "locked_anchor": true
         },
@@ -860,7 +862,8 @@
           "traits": [
             "buddy"
           ],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 0
         },
         {
           "id": "p_grey",
@@ -877,7 +880,8 @@
           "traits": [
             "buddy"
           ],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 90
         },
         {
           "id": "p_white",
@@ -892,7 +896,8 @@
             "yarn_ball"
           ],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 0
         },
         {
           "id": "p_tabby",
@@ -909,7 +914,8 @@
           "traits": [
             "loud"
           ],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 90
         },
         {
           "id": "p_orange",
@@ -924,7 +930,8 @@
             "cushion"
           ],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 90
         },
         {
           "id": "p_cream",
@@ -938,9 +945,7 @@
           "wants": [
             "yarn_ball"
           ],
-          "traits": [
-            "shy"
-          ],
+          "traits": [],
           "locked_anchor": false
         },
         {
@@ -1013,9 +1018,7 @@
             1
           ],
           "wants": [],
-          "traits": [
-            "buddy"
-          ],
+          "traits": [],
           "locked_anchor": true
         },
         {
@@ -1028,9 +1031,7 @@
             3
           ],
           "wants": [],
-          "traits": [
-            "buddy"
-          ],
+          "traits": [],
           "locked_anchor": true
         },
         {
@@ -1047,7 +1048,8 @@
             "sunbeam"
           ],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 0
         },
         {
           "id": "p_cream",
@@ -1074,11 +1076,9 @@
           "wants": [
             "fish_bowl"
           ],
-          "traits": [
-            "buddy",
-            "shy"
-          ],
-          "locked_anchor": false
+          "traits": [],
+          "locked_anchor": false,
+          "start_rot": 90
         },
         {
           "id": "p_grey",
@@ -1095,7 +1095,8 @@
           "traits": [
             "loud"
           ],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 90
         },
         {
           "id": "p_tabby",
@@ -1110,7 +1111,8 @@
             "yarn_ball"
           ],
           "traits": [],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 90
         },
         {
           "id": "p_cyber",
@@ -1122,11 +1124,9 @@
             3
           ],
           "wants": [],
-          "traits": [
-            "buddy",
-            "shy"
-          ],
-          "locked_anchor": false
+          "traits": [],
+          "locked_anchor": false,
+          "start_rot": 90
         },
         {
           "id": "p_orange",
@@ -1144,7 +1144,8 @@
           "traits": [
             "shy"
           ],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 180
         }
       ]
     },
@@ -1156,7 +1157,7 @@
       "width": 5,
       "height": 5,
       "difficulty": "hard",
-      "time_limit": 180,
+      "time_limit": 120,
       "move_limit": 0,
       "obstacles": [
         {
@@ -1185,7 +1186,7 @@
         {
           "type": "sunbeam",
           "pos": [
-            3,
+            1,
             0
           ]
         },
@@ -1215,10 +1216,8 @@
             1
           ],
           "wants": [],
-          "traits": [
-            "buddy"
-          ],
-          "locked_anchor": true
+          "traits": [],
+          "locked_anchor": false
         },
         {
           "id": "p_white",
@@ -1230,13 +1229,11 @@
             0
           ],
           "wants": [
-            "fish_bowl",
             "sunbeam"
           ],
-          "traits": [
-            "buddy"
-          ],
-          "locked_anchor": false
+          "traits": [],
+          "locked_anchor": false,
+          "start_rot": 90
         },
         {
           "id": "p_grey",
@@ -1247,13 +1244,11 @@
             4,
             0
           ],
-          "wants": [
-            "yarn_ball"
-          ],
+          "wants": [],
           "traits": [
             "loud"
           ],
-          "locked_anchor": false
+          "locked_anchor": true
         },
         {
           "id": "p_mint",
@@ -1264,9 +1259,7 @@
             0,
             1
           ],
-          "wants": [
-            "fish_bowl"
-          ],
+          "wants": [],
           "traits": [
             "shy"
           ],
@@ -1288,7 +1281,8 @@
           "traits": [
             "shy"
           ],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 270
         },
         {
           "id": "p_astro",
@@ -1303,9 +1297,11 @@
             "fish_bowl"
           ],
           "traits": [
+            "buddy",
             "shy"
           ],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 0
         },
         {
           "id": "p_croissant",
@@ -1321,9 +1317,11 @@
             "yarn_ball"
           ],
           "traits": [
+            "buddy",
             "shy"
           ],
-          "locked_anchor": false
+          "locked_anchor": false,
+          "start_rot": 90
         }
       ]
     }

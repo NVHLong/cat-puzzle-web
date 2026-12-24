@@ -14,7 +14,6 @@ var mat_layer: Node2D = null
 var play_layer: Node2D = null
 var biome_vfx: BiomeVFX = null
 var bg_controller: BackgroundController = null
-var _theme_manual_override: bool = false
 
 var current_level_id: int = 1
 var level_data: Dictionary = {}
@@ -102,21 +101,21 @@ func _load_prop_textures() -> void:
 
 
 func start_level(level_id: int) -> void:
-	clear_board()
-	current_level_id = clampi(level_id, 1, 10)
-	level_data = LevelData.get_level(current_level_id)
-	if level_data.is_empty():
+	if not LevelData.levels_by_id.has(level_id):
 		return
+	clear_board()
+	current_level_id = level_id
+	level_data = LevelData.get_level(current_level_id)
 
 	grid_w = int(level_data.get("width", 4))
 	grid_h = int(level_data.get("height", 3))
-	var map_id := int(level_data.get("map_id", 1))
+	var map_id := int(level_data.get("map_id", 0))
 	biome_data = LevelData.get_biome(map_id)
 	if biome_vfx:
 		biome_vfx.set_biome(map_id)
 		biome_vfx.set_urgency_active(false)
-	if bg_controller and not _theme_manual_override:
-		bg_controller.set_theme_for_level(current_level_id, true)
+	if bg_controller:
+		bg_controller.set_theme_for_map(map_id, current_level_id)
 
 	is_hard = str(level_data.get("difficulty", "normal")) == "hard"
 	is_tutorial = bool(level_data.get("is_tutorial", false))
@@ -425,8 +424,7 @@ func _on_bg_theme_changed(_theme_id: String, sh_col: Color, cat_sh_alpha: float)
 func _input(event: InputEvent) -> void:
 	# Debug hotkeys (F5 testing): B = cycle 4 background themes, K = cycle skin presets, C = toggle CATNIP
 	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_B and bg_controller != null:
-			_theme_manual_override = true
+		if event.keycode == KEY_B and is_playing and bg_controller != null:
 			var next_theme := bg_controller.cycle_next_theme()
 			print("[BG] Active theme -> ", next_theme)
 			get_viewport().set_input_as_handled()

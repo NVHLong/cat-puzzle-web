@@ -225,12 +225,7 @@ func _build_all_ui() -> void:
 
 	_cozy_popups = CozyPopups.new()
 	_cozy_popups.name = "CozyPopups"
-	_cozy_popups.victory_next_requested.connect(func(next_lv: int) -> void:
-		if next_lv <= 10:
-			play_level_requested.emit(next_lv)
-		else:
-			show_world_map()
-	)
+	_cozy_popups.victory_next_requested.connect(play_level_requested.emit)
 	_cozy_popups.victory_replay_requested.connect(func() -> void:
 		restart_level_requested.emit()
 	)
@@ -451,8 +446,9 @@ func _build_home() -> void:
 	_home_play_btn.pressed.connect(func() -> void:
 		if has_node("/root/SoundManager"):
 			SoundManager.play_ui("ui_click")
-		var next_id := int(SaveManager.data.get("highest_unlocked", 1)) if has_node("/root/SaveManager") else 1
-		play_level_requested.emit(clampi(next_id, 1, 10))
+		var next_id := SaveManager.get_highest_unlocked_id()
+		if next_id > 0:
+			play_level_requested.emit(next_id)
 	)
 	play_wrap.add_child(_home_play_btn)
 
@@ -1312,10 +1308,12 @@ func _build_victory_popup() -> void:
 	CozyUITheme.apply_25d_button(_vic_next_btn, "primary", 52.0)
 	_vic_next_btn.pressed.connect(func() -> void:
 		_victory_popup.visible = false
-		if _vic_last_level < 10:
-			play_level_requested.emit(_vic_last_level + 1)
+		var next_id := LevelData.get_next_level_id(_vic_last_level)
+		if next_id > 0:
+			play_level_requested.emit(next_id)
 		else:
 			return_to_map_requested.emit()
+			show_world_map()
 	)
 	vbox.add_child(_vic_next_btn)
 
@@ -1645,7 +1643,8 @@ func show_victory(result: Dictionary, instant: bool = false) -> void:
 	_vic_fish_lbl.text = "+%d Cá" % _vic_last_fish
 	_vic_x2_btn.disabled = false
 	_vic_x2_btn.text = "x2 Cá"
-	_vic_next_btn.text = "Màn tiếp theo (LVL %d)" % (_vic_last_level + 1) if _vic_last_level < 10 else "Hoàn tất! Về bản đồ"
+	var next_id := LevelData.get_next_level_id(_vic_last_level)
+	_vic_next_btn.text = "Màn tiếp theo (LVL %d)" % next_id if next_id > 0 else "Hoàn tất! Về bản đồ"
 	if _vic_stars_view != null:
 		_vic_stars_view.set_stars(stars if instant else 0)
 	_open_modal(_victory_popup, not instant)
@@ -1704,9 +1703,9 @@ func _refresh_home_and_hud() -> void:
 		if _home_fish_lbl:
 			_home_fish_lbl.text = "FISH %d  |  TKT %d" % [SaveManager.get_fish(), SaveManager.get_tickets()]
 		if _home_stars_lbl:
-			_home_stars_lbl.text = "STARS %d/30" % SaveManager.get_total_stars()
+			_home_stars_lbl.text = "STARS %d/%d" % [SaveManager.get_total_stars(), LevelData.levels_by_id.size() * 3]
 		if _home_play_btn:
-			var next_lv := int(SaveManager.data.get("highest_unlocked", 1))
+			var next_lv := SaveManager.get_highest_unlocked_id()
 			_home_play_btn.text = SaveManager.tr_text("CHƠI LVL %d" % next_lv, "PLAY LVL %d" % next_lv)
 		if _current_screen == "home":
 			_bottom_tab_bar.visible = false

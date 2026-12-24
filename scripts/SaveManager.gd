@@ -92,9 +92,8 @@ func get_stars(level_id: int) -> int:
 
 func get_total_stars() -> int:
 	var total := 0
-	var stars_dict: Dictionary = data.get("stars", {})
-	for v in stars_dict.values():
-		total += int(v)
+	for id in LevelData.get_level_ids():
+		total += clampi(get_stars(id), 0, 3)
 	return total
 
 
@@ -105,7 +104,7 @@ func record_level_win(level_id: int, stars_earned: int) -> void:
 	if stars_earned > prev:
 		stars_dict[key] = stars_earned
 	data["stars"] = stars_dict
-	var next_lv := mini(10, level_id + 1)
+	var next_lv := LevelData.get_next_level_id(level_id)
 	if next_lv > int(data.get("highest_unlocked", 1)):
 		data["highest_unlocked"] = next_lv
 	if level_id == 1:
@@ -114,7 +113,15 @@ func record_level_win(level_id: int, stars_earned: int) -> void:
 
 
 func is_level_unlocked(level_id: int) -> bool:
-	return level_id <= int(data.get("highest_unlocked", 1))
+	return LevelData.levels_by_id.has(level_id) and level_id <= int(data.get("highest_unlocked", 1))
+
+
+func get_highest_unlocked_id() -> int:
+	var highest := 0
+	for id in LevelData.get_level_ids():
+		if is_level_unlocked(id):
+			highest = id
+	return highest
 
 
 func is_ftue_completed() -> bool:
