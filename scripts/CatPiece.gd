@@ -134,7 +134,8 @@ var _accessory_shadows_enabled: bool = true
 var _accessory_defs: Array = []
 static var _acc_tex_cache: Dictionary = {}
 static var _acc_meta_cache: Dictionary = {}
-static var _calico_anchors: Dictionary = {}
+static var _anchors_root_cache: Dictionary = {}
+static var _anchors_by_cat: Dictionary = {}
 var _frame_anchors: Dictionary = {}
 var procedural_body: Node2D = null
 var overlay_ui: Node2D = null
@@ -155,6 +156,7 @@ static var _logged_missing_art: Dictionary = {}
 
 # WebP Sprite Sheet AtlasTexture animation player
 var _sheet_clips: Dictionary = {}      # "idle" | "to_sleep" | "to_react" -> {tex, meta}
+var _base_sheet_clips: Dictionary = {} # Original base sheets for safe full_body override fallback
 var _anim_atlas: AtlasTexture = null
 var _sheet_mode: String = "IDLE"       # "IDLE" | "SLEEP" | "WAKE" | "REACT_TRANSIENT" | "REACT_HOLD" | "CATNIP"
 var _sheet_clip_key: String = "idle"
@@ -230,8 +232,9 @@ func setup(cat_def: Dictionary, p_cell_size: float, gameplay: bool = true) -> vo
 
 	_build_hierarchy()
 	_try_load_textures()
-	if gameplay and skin_id == "calico_1x2" and has_anim_sheets():
-		_frame_anchors = _load_calico_anchors()
+	if has_anim_sheets():
+		var anchor_key := skin_id if _has_anchors_for(skin_id) else str(BASE_SHAPE_SKIN.get(shape_id, skin_id))
+		_frame_anchors = _load_cat_anchors(anchor_key)
 	_try_attach_cutout_rig()
 	_refresh_visuals()
 
@@ -392,6 +395,7 @@ func _try_load_textures() -> void:
 
 func _try_load_anim_sheets(target_skin_id: String) -> void:
 	_sheet_clips.clear()
+	_base_sheet_clips.clear()
 	var base_dir := "res://assets/cats/%s/%s/" % [shape_id, target_skin_id]
 	var clip_aliases := {
 		"idle": ["idle"],
@@ -410,10 +414,43 @@ func _try_load_anim_sheets(target_skin_id: String) -> void:
 					f.close()
 					if parsed is Dictionary:
 						_sheet_clips[key] = {"tex": tex, "meta": parsed}
+						_base_sheet_clips[key] = {"tex": tex, "meta": parsed}
 						break
 	if _sheet_clips.has("idle"):
 		_anim_atlas = AtlasTexture.new()
 		_play_sheet_mode("IDLE")
+
+
+func _apply_override_sheets(override_dict: Dictionary) -> void:
+	if _base_sheet_clips.is_empty():
+		return
+	_sheet_clips.clear()
+	for k in _base_sheet_clips:
+		var base_entry: Dictionary = _base_sheet_clips[k]
+		_sheet_clips[k] = {"tex": base_entry["tex"], "meta": base_entry["meta"]}
+	if not override_dict.is_empty():
+		for key: String in ["idle", "to_sleep", "to_react"]:
+			var spath := str(override_dict.get(key, ""))
+			if spath == "" or not ResourceLoader.exists(spath):
+				continue
+			var otex := load(spath) as Texture2D
+			if otex == null:
+				continue
+			var ometa: Dictionary = _base_sheet_clips.get(key, {}).get("meta", {})
+			if spath.ends_with("_sheet.webp") or spath.ends_with("_sheet.png"):
+				var ext_len := 11 if spath.ends_with("_sheet.webp") else 10
+				var mpath := spath.substr(0, spath.length() - ext_len) + "_meta.json"
+				if FileAccess.file_exists(mpath):
+					var f := FileAccess.open(mpath, FileAccess.READ)
+					if f != null:
+						var parsed: Variant = JSON.parse_string(f.get_as_text())
+						f.close()
+						if parsed is Dictionary:
+							ometa = parsed
+			if not ometa.is_empty():
+				_sheet_clips[key] = {"tex": otex, "meta": ometa}
+	if has_anim_sheets():
+		_apply_sheet_frame()
 
 
 func has_anim_sheets() -> bool:
@@ -1074,6 +1111,7 @@ func apply_skin_preset(preset_id: String) -> void:
 	_ensure_skin_presets_loaded()
 	current_skin_preset = preset_id
 	if not _skin_presets_cache.has(preset_id):
+		_apply_override_sheets({})
 		clear_recolor()
 		_clear_accessories()
 		return
@@ -1082,6 +1120,7 @@ func apply_skin_preset(preset_id: String) -> void:
 	var base_key := str(BASE_SHAPE_SKIN.get(shape_id, skin_id))
 	var key := skin_id if cats_map.has(skin_id) else base_key
 	if not cats_map.has(key) or not (cats_map[key] is Dictionary):
+		_apply_override_sheets({})
 		clear_recolor()
 		_clear_accessories()
 		return
@@ -1090,14 +1129,62 @@ func apply_skin_preset(preset_id: String) -> void:
 	if body_sprite != null:
 		body_sprite.modulate = Color.WHITE
 	var params: Dictionary = cats_map[key]
+
+	# Type 2 (full_body): apply override_sheets safely if files exist; otherwise fall back to base sheets
+	var ov_sheets: Variant = params.get("override_sheets", null)
+	if ov_sheets is Dictionary:
+		_apply_override_sheets(ov_sheets as Dictionary)
+	else:
+		_apply_override_sheets({})
+
 	if not bool(params.get("recolor_enabled", false)):
 		clear_recolor()
 	else:
 		set_recolor_params(params)
 
+	var merged_acc: Array = []
 	var acc_list: Variant = params.get("accessories", [])
-	if acc_list is Array and not (acc_list as Array).is_empty():
-		_set_accessories(acc_list as Array)
+	if acc_list is Array:
+		for item in (acc_list as Array):
+			if item is Dictionary:
+				var tp := str((item as Dictionary).get("texture", ""))
+				if tp != "" and ResourceLoader.exists(tp):
+					merged_acc.append(item)
+
+	# Schema v2: anchor_accessories (only attach entries with existing textures — silent safe fallback)
+	var anchor_acc_list: Variant = params.get("anchor_accessories", [])
+	if anchor_acc_list is Array:
+		for item in (anchor_acc_list as Array):
+			if item is Dictionary:
+				var d_in: Dictionary = item
+				var tp := str(d_in.get("texture", ""))
+				if tp != "" and ResourceLoader.exists(tp):
+					var norm := d_in.duplicate(true)
+					if not norm.has("z_offset"):
+						norm["z_offset"] = int(d_in.get("z_index", 2))
+					if not norm.has("flip_follow"):
+						norm["flip_follow"] = true
+					merged_acc.append(norm)
+
+	# Schema v2: costume_overlay (full-body / torso overlay anchored to frame_anchors)
+	var overlay: Variant = params.get("costume_overlay", null)
+	if overlay is Dictionary:
+		var ov_d: Dictionary = overlay
+		var ov_tex := str(ov_d.get("texture", ""))
+		if ov_tex != "" and ResourceLoader.exists(ov_tex):
+			var ov_norm := ov_d.duplicate(true)
+			if not ov_norm.has("id"):
+				ov_norm["id"] = "costume_overlay"
+			if not ov_norm.has("scale_rel"):
+				ov_norm["scale_rel"] = 1.0
+			if not ov_norm.has("z_offset"):
+				ov_norm["z_offset"] = int(ov_d.get("z_index", 2))
+			if not ov_norm.has("flip_follow"):
+				ov_norm["flip_follow"] = true
+			merged_acc.append(ov_norm)
+
+	if not merged_acc.is_empty():
+		_set_accessories(merged_acc)
 	else:
 		_clear_accessories()
 
@@ -1273,12 +1360,12 @@ func _set_accessories(defs: Array) -> void:
 				elif sh_mat != null:
 					sh_mat.set_shader_parameter("frame_uv_rect", Vector4(0.0, 0.0, 1.0, 1.0))
 				sp.texture = display_tex
-				var z_val := maxi(2, int(d.get("z_offset", 2)))
+				var z_val := int(d.get("z_index", d.get("z_offset", 2)))
 				sp.z_index = z_val
 				sp.visible = display_tex != null
 				if is_instance_valid(sh):
 					sh.texture = display_tex
-					sh.z_index = maxi(1, z_val - 1)
+					sh.z_index = z_val - 1
 					sh.visible = (display_tex != null) and _accessory_shadows_enabled
 				if sh_mat != null:
 					var sh_col := Color(str(d.get("shadow_color", "#5A4668")))
@@ -1300,59 +1387,95 @@ func _set_accessories(defs: Array) -> void:
 	_update_accessory_transforms()
 
 
-func _load_calico_anchors() -> Dictionary:
-	if not _calico_anchors.is_empty():
-		return _calico_anchors
+static func _ensure_anchors_root_loaded() -> void:
+	if not _anchors_root_cache.is_empty():
+		return
+	if not FileAccess.file_exists("res://data/frame_anchors.json"):
+		return
 	var root: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/frame_anchors.json"))
-	if not (root is Dictionary) or root.get("version") != 1:
-		push_error("Missing or invalid Calico frame anchors")
+	if root is Dictionary and int(root.get("version", 0)) == 1:
+		_anchors_root_cache = root
+
+
+static func _has_anchors_for(cat_key: String) -> bool:
+	_ensure_anchors_root_loaded()
+	return _anchors_root_cache.get("characters", {}).has(cat_key)
+
+
+func _load_cat_anchors(cat_key: String) -> Dictionary:
+	if _anchors_by_cat.has(cat_key):
+		return _anchors_by_cat[cat_key]
+	_ensure_anchors_root_loaded()
+	if _anchors_root_cache.is_empty():
 		return {}
-	var view: Dictionary = root.get("characters", {}).get(skin_id, {}).get("views", {}).get("gameplay", {})
+	var view: Dictionary = _anchors_root_cache.get("characters", {}).get(cat_key, {}).get("views", {}).get("gameplay", {})
+	if view.is_empty():
+		return {}
 	var bindings: Dictionary = view.get("bindings", {})
-	if bindings.is_empty():
-		push_error("Missing Calico accessory bindings")
-		return {}
 	for key in bindings:
 		var binding: Dictionary = bindings[key]
-		# All three prototype items sit in front. Reject an unsupported matte explicitly.
-		if not binding.has_all(["offset", "rotation", "scale", "z_index"]) or binding.get("anchor") not in ["head", "neck", "body"] or binding.get("occlusion") != "none":
-			push_error("Invalid or unsupported Calico binding: " + str(key))
+		if not binding.has_all(["offset", "rotation", "scale", "z_index"]) or binding.get("anchor") not in ["head", "neck", "body", "back"] or binding.get("occlusion", "none") != "none":
+			push_error("Invalid or unsupported anchor binding for %s: %s" % [cat_key, str(key)])
 			return {}
+	var clips_ref: Dictionary = _base_sheet_clips if not _base_sheet_clips.is_empty() else _sheet_clips
 	for key in ["idle", "to_sleep", "to_react"]:
 		var clip: Dictionary = view.get("clips", {}).get(key, {})
-		var meta: Dictionary = _sheet_clips.get(key, {}).get("meta", {})
+		var meta: Dictionary = clips_ref.get(key, {}).get("meta", {})
 		var frames: Array = clip.get("frames", [])
-		if frames.is_empty() or frames.size() != meta.get("frame_count") or frames.size() != clip.get("frame_count") or clip.get("frame_size") != [meta.get("frame_w"), meta.get("frame_h")]:
-			push_error("Calico anchor metadata mismatch: " + key)
+		var fs: Array = clip.get("frame_size", [])
+		if frames.is_empty() or frames.size() != int(meta.get("frame_count", -1)) or frames.size() != int(clip.get("frame_count", -1)) or fs.size() < 2 or int(fs[0]) != int(meta.get("frame_w", -1)) or int(fs[1]) != int(meta.get("frame_h", -1)):
+			push_error("Anchor metadata mismatch for %s/%s" % [cat_key, key])
 			return {}
 		for i in frames.size():
-			if frames[i].get("index") != i or not frames[i].has_all(["head", "neck", "body"]):
-				push_error("Incomplete Calico anchors: %s/%d" % [key, i])
+			if int(frames[i].get("index", -1)) != i or not frames[i].has_all(["head", "neck", "body"]):
+				push_error("Incomplete anchors: %s/%s/%d" % [cat_key, key, i])
 				return {}
-	_calico_anchors = view
+	_anchors_by_cat[cat_key] = view
 	return view
 
 
 func _anchor_pose(slot: int, accessory: Dictionary) -> Dictionary:
 	if _frame_anchors.is_empty():
 		return {}
-	var key := "%s/%d/%s" % [current_skin_preset, slot, accessory.get("id", "")]
-	var binding: Dictionary = _frame_anchors.bindings.get(key, {})
-	if binding.is_empty():
+	var clips_dict: Dictionary = _frame_anchors.get("clips", {})
+	if not clips_dict.has(_sheet_clip_key):
 		return {}
-	var frame: Dictionary = _frame_anchors.clips[_sheet_clip_key].frames[_sheet_frame]
+	var frames: Array = clips_dict[_sheet_clip_key].get("frames", [])
+	if frames.is_empty():
+		return {}
+	var fidx := clampi(_sheet_frame, 0, frames.size() - 1)
+	var frame: Dictionary = frames[fidx]
+
+	var key := "%s/%d/%s" % [current_skin_preset, slot, accessory.get("id", "")]
+	var binding: Dictionary = _frame_anchors.get("bindings", {}).get(key, {})
+	if binding.is_empty():
+		# Support inline v2 anchor declaration (anchor_accessories / costume_overlay)
+		if accessory.has("anchor") and bool(accessory.get("follow_frame_anchors", true)):
+			binding = {
+				"anchor": str(accessory.get("anchor", "body")),
+				"offset": accessory.get("offset", [0.0, 0.0]),
+				"rotation": float(accessory.get("rotation", accessory.get("rot_deg", 0.0))),
+				"scale": accessory.get("scale", [1.0, 1.0]),
+				"z_index": int(accessory.get("z_index", accessory.get("z_offset", 2))),
+			}
+		else:
+			return {}
+
 	var edit: Dictionary = frame.get("overrides", {}).get(key, {})
-	var anchor: Dictionary = frame[binding.anchor]
-	var off: Array = edit.get("offset", binding.offset)
-	var factor: Array = edit.get("scale", binding.scale)
-	var local_scale := Vector2(anchor.scale[0], anchor.scale[1])
-	var pos := Vector2(anchor.xy[0], anchor.xy[1])
-	pos += (Vector2(off[0], off[1]) * local_scale).rotated(deg_to_rad(anchor.rotation))
+	var anchor_name := str(binding.get("anchor", "body"))
+	if not frame.has(anchor_name):
+		anchor_name = "body"
+	var anchor: Dictionary = frame[anchor_name]
+	var off: Array = edit.get("offset", binding.get("offset", [0.0, 0.0]))
+	var factor: Array = edit.get("scale", binding.get("scale", [1.0, 1.0]))
+	var local_scale := Vector2(float(anchor.scale[0]), float(anchor.scale[1]))
+	var pos := Vector2(float(anchor.xy[0]), float(anchor.xy[1]))
+	pos += (Vector2(float(off[0]), float(off[1])) * local_scale).rotated(deg_to_rad(float(anchor.rotation)))
 	return {
 		"point": pos,
-		"scale": local_scale * Vector2(factor[0], factor[1]),
-		"angle": float(anchor.rotation) + float(edit.get("rotation", binding.rotation)),
-		"z": int(edit.get("z_index", binding.z_index)),
+		"scale": local_scale * Vector2(float(factor[0]), float(factor[1])),
+		"angle": float(anchor.rotation) + float(edit.get("rotation", binding.get("rotation", 0.0))),
+		"z": int(edit.get("z_index", binding.get("z_index", 2))),
 	}
 
 
@@ -1494,7 +1617,8 @@ func _update_accessory_transforms() -> void:
 		var off_x := (0.5 - piv_u) * acc_sz.x * (-1.0 if sp.flip_h else 1.0)
 		var off_y := (0.5 - piv_v) * acc_sz.y * (-1.0 if sp.flip_v else 1.0)
 		sp.offset = Vector2(off_x, off_y)
-		var z_val := int(pose.get("z", maxi(2, int(d.get("z_offset", 2)))))
+		var default_z := int(d.get("z_index", d.get("z_offset", 2)))
+		var z_val := int(pose.get("z", default_z))
 		sp.z_index = z_val
 		sp.visible = true
 

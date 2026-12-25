@@ -73,6 +73,26 @@ var _buddy_links: Array[Array] = []    # Array of [Vector2, Vector2] world cente
 func _ready() -> void:
 	_load_prop_textures()
 	get_viewport().size_changed.connect(_on_viewport_resized)
+	if has_node("/root/SaveManager") and not SaveManager.save_changed.is_connected(_sync_equipped_skins_live):
+		SaveManager.save_changed.connect(_sync_equipped_skins_live)
+
+
+func _sync_equipped_skins_live() -> void:
+	if cats.is_empty():
+		return
+	var all_presets: Array[String] = CatPiece.get_available_preset_ids()
+	for piece in cats:
+		if not is_instance_valid(piece):
+			continue
+		var eq_key := piece.skin_id
+		var equipped := SaveManager.get_equipped_preset(eq_key)
+		if equipped == "":
+			var base_key := str(CatPiece.BASE_SHAPE_SKIN.get(piece.shape_id, eq_key))
+			equipped = SaveManager.get_equipped_preset(base_key)
+		if equipped != "" and equipped in all_presets and piece.current_skin_preset != equipped:
+			piece.apply_skin_preset(equipped)
+			if piece.locked_anchor:
+				piece.force_sleep_immediately()
 
 
 func attach_layers(p_mat_layer: Node2D, p_play_layer: Node2D, p_biome_vfx: BiomeVFX, p_bg_controller: BackgroundController = null) -> void:
@@ -178,12 +198,14 @@ func start_level(level_id: int) -> void:
 			piece.is_placed = false
 			piece.grid_pos = Vector2i(-1, -1)
 
-		# Keep the original distribution for other pieces and saves without a selection.
+		# Keep the original distribution for saves without a selection; apply equipped preset for all 5 cats.
 		var chosen_preset := _pick_distinct_preset_for_cat(piece.shape_id, preset_pool, used_per_shape, used_global_count, start_offset)
-		if piece.skin_id == "calico_1x2":
-			var equipped := SaveManager.get_equipped_preset(piece.skin_id)
-			if equipped in preset_pool:
-				chosen_preset = equipped
+		var equipped := SaveManager.get_equipped_preset(piece.skin_id)
+		if equipped == "":
+			var base_key := str(CatPiece.BASE_SHAPE_SKIN.get(piece.shape_id, piece.skin_id))
+			equipped = SaveManager.get_equipped_preset(base_key)
+		if equipped != "" and (equipped in preset_pool or equipped in CatPiece.get_available_preset_ids()):
+			chosen_preset = equipped
 		piece.apply_skin_preset(chosen_preset)
 		if piece.locked_anchor:
 			piece.force_sleep_immediately()

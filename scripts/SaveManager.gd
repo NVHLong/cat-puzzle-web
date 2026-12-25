@@ -248,13 +248,15 @@ func equip_skin(shape_id: String, skin_id: String, preset_id: String = "default"
 	var eq: Dictionary = data.get("equipped_skins", {})
 	eq[shape_id] = skin_id
 	data["equipped_skins"] = eq
-	if shape_id == "1x2" and skin_id == "calico_1x2":
-		var presets: Dictionary = data.get("equipped_presets", {})
+	var presets: Dictionary = data.get("equipped_presets", {})
+	if preset_id == "":
+		presets.erase(skin_id)
+	else:
 		presets[skin_id] = preset_id
-		data["equipped_presets"] = presets
+	data["equipped_presets"] = presets
 	save_data()
 	if has_node("/root/AnalyticsManager"):
-		AnalyticsManager.track("skin_equip", {"shape_id": shape_id, "skin_id": skin_id})
+		AnalyticsManager.track("skin_equip", {"shape_id": shape_id, "skin_id": skin_id, "preset_id": preset_id})
 
 
 func is_favorite(skin_id: String) -> bool:

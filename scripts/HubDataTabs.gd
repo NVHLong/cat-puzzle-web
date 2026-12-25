@@ -851,11 +851,11 @@ func _refresh_skins_list() -> void:
 	for ch in _skins_list.get_children():
 		ch.queue_free()
 	var defs := [
-		["CREAM (1×1)", HUB_DIR + "avatars/av_cream.webp", "Default • Cozy Pajama • Pastel"],
-		["CALICO (1×2)", HUB_DIR + "avatars/av_calico.webp", null],
-		["MIDNIGHT (1×3)", HUB_DIR + "avatars/av_black.webp", "Default • Cozy Pajama • Starry"],
-		["SILVER (2×2)", HUB_DIR + "avatars/av_grey.webp", "Default • Cozy Pajama • Pastel"],
-		["ORANGE (L-3)", HUB_DIR + "avatars/av_orange.webp", "Default • Cozy Pajama • Starry"],
+		["CREAM (1×1)", HUB_DIR + "avatars/av_cream.webp", "1x1", "cream_1x1"],
+		["CALICO (1×2)", HUB_DIR + "avatars/av_calico.webp", "1x2", "calico_1x2"],
+		["MIDNIGHT (1×3)", HUB_DIR + "avatars/av_black.webp", "1x3", "white_1x3"],
+		["SILVER (2×2)", HUB_DIR + "avatars/av_grey.webp", "2x2", "black_2x2"],
+		["ORANGE (L-3)", HUB_DIR + "avatars/av_orange.webp", "L-3", "orange_l3"],
 	]
 	for d in defs:
 		var row := PanelContainer.new()
@@ -888,6 +888,7 @@ func _refresh_skins_list() -> void:
 		var vb := VBoxContainer.new()
 		vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		vb.alignment = BoxContainer.ALIGNMENT_CENTER
+		vb.add_theme_constant_override("separation", 4)
 		hb.add_child(vb)
 
 		var tl := Label.new()
@@ -896,26 +897,18 @@ func _refresh_skins_list() -> void:
 		tl.add_theme_color_override("font_color", Color("#5C3D32"))
 		vb.add_child(tl)
 
-		if d[2] == null:
-			_add_calico_picker(vb)
-			continue
-
-		var sl := Label.new()
-		sl.text = d[2]
-		sl.add_theme_font_size_override("font_size", 14)
-		sl.add_theme_color_override("font_color", Color("#8C6F5D"))
-		vb.add_child(sl)
+		_add_skin_preset_picker(vb, str(d[2]), str(d[3]))
 
 
-func _add_calico_picker(parent: Control) -> void:
+func _add_skin_preset_picker(parent: Control, shape_id: String, skin_id: String) -> void:
 	var picker := OptionButton.new()
-	picker.name = "CalicoPreset"
-	picker.custom_minimum_size = Vector2(0, 88)
-	picker.add_theme_font_size_override("font_size", 24)
+	picker.name = "CalicoPreset" if skin_id == "calico_1x2" else ("Preset_" + skin_id)
+	picker.custom_minimum_size = Vector2(0, 44)
+	picker.add_theme_font_size_override("font_size", 16)
 	var style := StyleBoxFlat.new()
-	style.set_corner_radius_all(16)
-	style.content_margin_left = 18
-	style.content_margin_right = 18
+	style.set_corner_radius_all(12)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
 	style.set_border_width_all(2)
 	style.border_color = Color("#947061")
 	for state in ["normal", "hover", "pressed", "hover_pressed"]:
@@ -923,10 +916,15 @@ func _add_calico_picker(parent: Control) -> void:
 		panel.bg_color = Color("#C0EADB") if state == "normal" else Color("#A3DAC8")
 		picker.add_theme_stylebox_override(state, panel)
 		picker.add_theme_color_override("font_color" if state == "normal" else "font_" + state + "_color", Color("#5C403B"))
-	var current := SaveManager.get_equipped_preset("calico_1x2")
+	var current := SaveManager.get_equipped_preset(skin_id)
 	var options := [
-		["", "Auto"], ["default", "Default"], ["pastel_cafe", "Moon Headband"],
-		["cozy_pajama", "Sleep Mask"], ["starry_pajama", "Moon Bow"],
+		["", "Auto"],
+		["default", "Default"],
+		["pastel_cafe", "Pastel Cafe"],
+		["cozy_pajama", "Cozy Pajama"],
+		["starry_pajama", "Starry Pajama"],
+		["christmas_cozy", "Christmas Cozy"],
+		["superhero_squad", "Superhero Squad"],
 	]
 	for option in options:
 		picker.add_item(option[1])
@@ -935,7 +933,7 @@ func _add_calico_picker(parent: Control) -> void:
 		if option[0] == current:
 			picker.select(index)
 	picker.item_selected.connect(func(index: int) -> void:
-		SaveManager.equip_skin("1x2", "calico_1x2", str(picker.get_item_metadata(index)))
+		SaveManager.equip_skin(shape_id, skin_id, str(picker.get_item_metadata(index)))
 	)
 	parent.add_child(picker)
 
