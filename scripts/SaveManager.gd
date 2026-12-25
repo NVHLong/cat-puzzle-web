@@ -46,6 +46,8 @@ func _default_data() -> Dictionary:
 		"wishlist": [],
 		"bgm_enabled": true,
 		"sfx_enabled": true,
+		"bgm_volume": 0.85,
+		"sfx_volume": 0.90,
 		"fx_enabled": true,
 		"telemetry_remote_enabled": false,
 		"telemetry_remote_url": "",
@@ -287,6 +289,26 @@ func is_bgm_enabled() -> bool:
 
 func is_sfx_enabled() -> bool:
 	return bool(data.get("sfx_enabled", true))
+
+
+func get_bgm_volume() -> float:
+	return clampf(float(data.get("bgm_volume", 0.85)), 0.0, 1.0)
+
+
+func get_sfx_volume() -> float:
+	return clampf(float(data.get("sfx_volume", 0.90)), 0.0, 1.0)
+
+
+func set_bgm_volume(vol: float) -> void:
+	data["bgm_volume"] = clampf(vol, 0.0, 1.0)
+	save_data()
+	settings_changed.emit()
+
+
+func set_sfx_volume(vol: float) -> void:
+	data["sfx_volume"] = clampf(vol, 0.0, 1.0)
+	save_data()
+	settings_changed.emit()
 
 
 func is_fx_enabled() -> bool:

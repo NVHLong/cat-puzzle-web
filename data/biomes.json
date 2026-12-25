@@ -16,7 +16,7 @@
       "particle_type": "dust_gold",
       "particle_color": "#FFE082",
       "accent_color": "#FF7B9C",
-      "bgm_id": "bgm_living_room"
+      "bgm_id": "bgm_gameplay_sunny"
     },
     {
       "id": 2,
@@ -34,7 +34,7 @@
       "particle_type": "warm_bokeh",
       "particle_color": "#FFD180",
       "accent_color": "#E67E45",
-      "bgm_id": "bgm_bakery"
+      "bgm_id": "bgm_hub_cozy"
     },
     {
       "id": 3,
@@ -52,7 +52,7 @@
       "particle_type": "leaves",
       "particle_color": "#7ED998",
       "accent_color": "#45B87A",
-      "bgm_id": "bgm_garden"
+      "bgm_id": "bgm_gameplay_sunny"
     },
     {
       "id": 4,
@@ -71,7 +71,7 @@
       "particle_type": "pixel_stars",
       "particle_color": "#4CF6FF",
       "accent_color": "#FF4FD8",
-      "bgm_id": "bgm_neon_arcade"
+      "bgm_id": "bgm_gameplay_night"
     },
     {
       "id": 5,
@@ -90,7 +90,7 @@
       "particle_type": "nebula_stars",
       "particle_color": "#E0F7FF",
       "accent_color": "#9B7BFF",
-      "bgm_id": "bgm_space_station"
+      "bgm_id": "bgm_gameplay_night"
     }
   ]
 }
