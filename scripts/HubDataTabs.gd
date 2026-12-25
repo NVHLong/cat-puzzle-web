@@ -21,7 +21,7 @@ const SKIN_CATALOG := [
 	{"id": "pastel_cafe", "name_vi": "Tiệm Bánh", "name_en": "Pastel Cafe", "rarity": "R", "owned": true, "source_vi": "Cơ bản", "source_en": "Unlocked"},
 	{"id": "cozy_pajama", "name_vi": "Đồ Ngủ Ấm", "name_en": "Cozy Pajama", "rarity": "SR", "owned": true, "source_vi": "Gacha", "source_en": "Gacha"},
 	{"id": "starry_pajama", "name_vi": "Đêm Đầy Sao", "name_en": "Starry Night", "rarity": "SR", "owned": true, "source_vi": "Gacha", "source_en": "Gacha"},
-	{"id": "christmas_cozy", "name_vi": "Giáng Sinh", "name_en": "Christmas", "rarity": "SSR", "owned": false, "source_vi": "Sắp ra mắt", "source_en": "Coming Soon"},
+	{"id": "christmas_cozy", "name_vi": "Giáng Sinh", "name_en": "Christmas", "rarity": "SSR", "owned": false, "source_vi": "Sự kiện", "source_en": "Event"},
 	{"id": "superhero_squad", "name_vi": "Siêu Anh Hùng", "name_en": "Superhero", "rarity": "SSR", "owned": false, "source_vi": "Sắp ra mắt", "source_en": "Coming Soon"},
 ]
 
@@ -170,6 +170,17 @@ const ALBUM_SETS := [
 			{"rarity": "R", "cat_id": "cream_1x1", "shape_id": "1x1", "skin_preset_id": "starry_pajama", "album_portrait": "", "unlocked": false, "name": "???"},
 			{"rarity": "R", "cat_id": "calico_1x2", "shape_id": "1x2", "skin_preset_id": "starry_pajama", "album_portrait": "", "unlocked": false, "name": "???"},
 			{"rarity": "SSR", "cat_id": "cream_1x1", "shape_id": "1x1", "skin_preset_id": "starry_pajama", "album_portrait": "", "unlocked": false, "name": "???"},
+		],
+	},
+	{
+		"name": "CHRISTMAS",
+		"preview_only": true,
+		"items": [
+			{"rarity": "SSR", "cat_id": "cream_1x1", "shape_id": "1x1", "skin_preset_id": "christmas_cozy", "album_portrait": "", "unlocked": false, "name": "CREAM"},
+			{"rarity": "SSR", "cat_id": "calico_1x2", "shape_id": "1x2", "skin_preset_id": "christmas_cozy", "album_portrait": "", "unlocked": false, "name": "CALICO"},
+			{"rarity": "SSR", "cat_id": "white_1x3", "shape_id": "1x3", "skin_preset_id": "christmas_cozy", "album_portrait": "", "unlocked": false, "name": "MIDNIGHT"},
+			{"rarity": "SSR", "cat_id": "black_2x2", "shape_id": "2x2", "skin_preset_id": "christmas_cozy", "album_portrait": "", "unlocked": false, "name": "SILVER"},
+			{"rarity": "SSR", "cat_id": "orange_l3", "shape_id": "L-3", "skin_preset_id": "christmas_cozy", "album_portrait": "", "unlocked": false, "name": "ORANGE"},
 		],
 	},
 ]
@@ -973,6 +984,8 @@ func _build_cats_page() -> void:
 
 
 func _refresh_cats() -> void:
+	if _active_tab != "cats":
+		return
 	for k in _cats_tab_btns.keys():
 		_style_sub_tab(_cats_tab_btns[k], str(k) == _cats_sub)
 	if _album_content == null:
@@ -988,7 +1001,10 @@ func _refresh_cats() -> void:
 
 
 func _refresh_album_page() -> void:
+	if _active_tab != "cats" or _cats_sub != "album":
+		return
 	var set_info: Dictionary = ALBUM_SETS[_album_page_idx]
+	var preview_only := bool(set_info.get("preview_only", false))
 	var items: Array = set_info["items"]
 	var unlocked_cnt := 0
 	for it in items:
@@ -996,11 +1012,14 @@ func _refresh_album_page() -> void:
 			unlocked_cnt += 1
 	_album_set_lbl.text = "%s\n%d/%d" % [str(set_info["name"]), unlocked_cnt, items.size()]
 	var ratio := float(unlocked_cnt) / maxf(1.0, float(items.size()))
+	_album_prog_fill.visible = ratio > 0.0
 	_album_prog_fill.anchor_right = clampf(ratio, 0.06, 1.0)
 	var set_name := str(set_info["name"])
 	var claimed := (has_node("/root/SaveManager") and SaveManager.is_album_set_claimed(set_name)) or bool(_album_claimed_sets.get(_album_page_idx, false))
 	var ready := (unlocked_cnt >= items.size()) and not claimed
 	_apply_album_claim_visual("claimed" if claimed else ("ready" if ready else "locked"))
+	if preview_only:
+		_album_claim_btn.get_meta("txt_lbl").text = SaveManager.tr_text("S\u1ef0 KI\u1ec6N", "EVENT")
 	_album_page_lbl.text = "%d/%d" % [_album_page_idx + 1, ALBUM_SETS.size()]
 	if _album_prev_btn != null:
 		_album_prev_btn.disabled = (_album_page_idx <= 0)
@@ -1041,7 +1060,7 @@ func _refresh_album_page() -> void:
 		card.add_theme_stylebox_override("panel", csb)
 		_album_grid.add_child(card)
 
-		if unl:
+		if unl or preview_only:
 			# Clipped inner container so cat paws/tails/hats NEVER overflow outside the card frame
 			var clip_box := Panel.new()
 			var clip_sb := StyleBoxFlat.new()
@@ -1057,37 +1076,11 @@ func _refresh_album_page() -> void:
 			clip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card.add_child(clip_box)
 
-			var portrait_path := str(it.get("album_portrait", ""))
-			if portrait_path != "" and ResourceLoader.exists(portrait_path):
-				var pic := TextureRect.new()
-				pic.texture = _tex(portrait_path)
-				pic.set_anchors_preset(Control.PRESET_FULL_RECT)
-				pic.offset_left = 12
-				pic.offset_top = 10
-				pic.offset_right = -12
-				pic.offset_bottom = -14
-				pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				clip_box.add_child(pic)
-			else:
-				var cat_stage := Control.new()
-				cat_stage.name = "AlbumCatStage"
-				cat_stage.set_anchors_preset(Control.PRESET_FULL_RECT)
-				cat_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
-				clip_box.add_child(cat_stage)
-				var piece := _spawn_static_cat_preview(
-					str(it.get("cat_id", "calico_1x2")),
-					str(it.get("shape_id", "1x2")),
-					str(it.get("skin_preset_id", "default")),
-					false
-				)
-				cat_stage.add_child(piece)
-				cat_stage.set_meta("cat_piece", piece)
-				cat_stage.resized.connect(func() -> void:
-					_fit_cat_in_box(piece, cat_stage.size, 0.72, 0.56)
-				)
-				cat_stage.call_deferred("emit_signal", "resized")
+			var pic := _add_thumbnail(clip_box, it.cat_id, it.skin_preset_id, it.get("album_portrait", ""))
+			pic.offset_left = 9
+			pic.offset_top = 16
+			pic.offset_right = -9
+			pic.offset_bottom = -8
 
 			var rar := str(it["rarity"])
 			var badge := TextureRect.new()
@@ -1148,6 +1141,80 @@ func _refresh_album_page() -> void:
 			lk.offset_bottom = -10
 			lk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card.add_child(lk)
+
+
+# Cache a single still per outfit. Only the large wardrobe preview stays animated.
+const THUMB_SIDE := 192
+const THUMB_LIMIT := 30
+var _thumb_cache: Dictionary = {}
+var _thumb_queue: Dictionary = {}
+var _thumb_busy := false
+
+
+func _add_thumbnail(holder: Control, cat_id: String, preset_id: String, portrait: String = "") -> TextureRect:
+	var pic := TextureRect.new()
+	pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(pic)
+	if portrait != "" and ResourceLoader.exists(portrait):
+		pic.texture = _tex(portrait)
+		return pic
+	var key := cat_id + "/" + preset_id
+	if _thumb_cache.has(key):
+		pic.texture = _thumb_cache[key]
+		return pic
+	if not _thumb_queue.has(key):
+		_thumb_queue[key] = []
+	_thumb_queue[key].append(pic)
+	if not _thumb_busy:
+		_thumb_busy = true
+		_render_thumbnails.call_deferred()
+	return pic
+
+
+func _render_thumbnails() -> void:
+	# One offscreen pass per frame. Drop requests from pages already left.
+	while not _thumb_queue.is_empty():
+		var key := str(_thumb_queue.keys()[0])
+		var targets: Array = _thumb_queue[key]
+		if not targets.any(_needs_thumbnail):
+			_thumb_queue.erase(key)
+			continue
+		var ids := key.split("/", true, 1)
+		var shape := str(_get_cat_roster_entry(ids[0]).shape_id)
+		var piece := _spawn_static_cat_preview(ids[0], shape, ids[1])
+		var vp := SubViewport.new()
+		vp.size = Vector2i(THUMB_SIDE, THUMB_SIDE)
+		vp.disable_3d = true
+		vp.transparent_bg = true
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		add_child(vp)
+		vp.add_child(piece)
+		piece.shadow_anchor.hide()
+		_fit_cat_in_box(piece, Vector2(vp.size), 0.71, 0.55)
+		await RenderingServer.frame_post_draw
+		var image := vp.get_texture().get_image()
+		vp.queue_free()
+		_thumb_queue.erase(key)
+		if image == null or image.is_empty():
+			continue
+		var bounds := image.get_used_rect()
+		if not bounds.has_area():
+			continue
+		var tex := ImageTexture.create_from_image(image.get_region(bounds))
+		if _thumb_cache.size() >= THUMB_LIMIT:
+			_thumb_cache.erase(_thumb_cache.keys()[0])
+		_thumb_cache[key] = tex
+		for pic in targets:
+			if _needs_thumbnail(pic):
+				pic.texture = tex
+	_thumb_busy = false
+
+
+func _needs_thumbnail(pic: Variant) -> bool:
+	return is_instance_valid(pic) and pic.is_visible_in_tree() and not pic.is_queued_for_deletion()
 
 
 func _spawn_static_cat_preview(cat_id: String, shape_id: String, preset_id: String, animated: bool = false) -> CatPiece:
@@ -1346,7 +1413,9 @@ func _relayout_skins_view() -> void:
 	_skins_preview_card.position = Vector2(0, pv_y)
 	_skins_preview_card.size = Vector2(sz.x, pv_h)
 	if _skins_preview_cat != null and is_instance_valid(_skins_preview_cat):
-		_fit_cat_in_box(_skins_preview_cat, _skins_preview_stage.size, 0.72, 0.56)
+		# Wings extend beyond the long cat's single row of cells.
+		var wings := _skins_preview_preset == "christmas_cozy" and _skins_selected_cat == "white_1x3"
+		_fit_cat_in_box(_skins_preview_cat, _skins_preview_stage.size, 0.50 if wings else 0.72, 0.5 if wings else 0.56)
 	if _skins_equip_burst != null:
 		_skins_equip_burst.position = _skins_preview_stage.size * 0.5
 
@@ -1357,6 +1426,11 @@ func _relayout_skins_view() -> void:
 	if _skins_toast_pill != null:
 		_skins_toast_pill.position = Vector2(24, pv_y + pv_h - 34)
 		_skins_toast_pill.size = Vector2(sz.x - 48, 36)
+
+
+func _sync_preview_motion() -> void:
+	if is_instance_valid(_skins_preview_cat):
+		_skins_preview_cat.set_process(_skins_preview_cat.is_visible_in_tree())
 
 
 func _trigger_preview_cat_react() -> void:
@@ -1396,7 +1470,6 @@ func _refresh_skins_view() -> void:
 		ch.queue_free()
 	for r in CAT_ROSTER:
 		var cid := str(r["id"])
-		var shid := str(r["shape_id"])
 		var eq_pr := _get_effective_equipped_preset(cid)
 		var is_sel := (cid == _skins_selected_cat)
 		var btn := Button.new()
@@ -1433,12 +1506,7 @@ func _refresh_skins_view() -> void:
 		clip_c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		btn.add_child(clip_c)
 
-		var mini_cat := _spawn_static_cat_preview(cid, shid, eq_pr, false)
-		clip_c.add_child(mini_cat)
-		clip_c.resized.connect(func() -> void:
-			_fit_cat_in_box(mini_cat, clip_c.size, 0.78, 0.56)
-		)
-		clip_c.call_deferred("emit_signal", "resized")
+		_add_thumbnail(clip_c, cid, eq_pr)
 
 		# Mini colored dot badge at top-right if cat wears a non-default skin
 		if eq_pr != "default":
@@ -1465,6 +1533,7 @@ func _refresh_skins_view() -> void:
 	var skin_info := _get_skin_catalog_entry(_skins_preview_preset)
 	_skins_preview_cat = _spawn_static_cat_preview(_skins_selected_cat, str(cat_info["shape_id"]), _skins_preview_preset, true)
 	_skins_preview_stage.add_child(_skins_preview_cat)
+	_skins_preview_cat.visibility_changed.connect(_sync_preview_motion)
 	_skins_preview_stage.move_child(_skins_preview_cat, 0)
 
 	var cat_name := SaveManager.tr_text(str(cat_info["name_vi"]), str(cat_info["name_en"]))
@@ -1540,11 +1609,9 @@ func _refresh_skins_view() -> void:
 		thumb_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		card.add_child(thumb_box)
 
-		var t_cat := _spawn_static_cat_preview(_skins_selected_cat, str(cat_info["shape_id"]), sid, false)
+		var thumb := _add_thumbnail(thumb_box, _skins_selected_cat, sid)
 		if not owned:
-			t_cat.modulate = Color(0.82, 0.78, 0.92, 0.75)
-		thumb_box.add_child(t_cat)
-		_fit_cat_in_box(t_cat, Vector2(84, 74), 0.78, 0.56)
+			thumb.modulate = Color(0.91, 0.87, 0.96, 0.9)
 
 		# Rarity badge (R / SR / SSR) top-left
 		var rar := str(s["rarity"])
@@ -2357,6 +2424,9 @@ func _show_album_toast(msg: String) -> void:
 
 func _on_album_claim_pressed() -> void:
 	var set_info: Dictionary = ALBUM_SETS[_album_page_idx]
+	if set_info.get("preview_only", false):
+		_show_album_toast(SaveManager.tr_text("Xem th\u1eed b\u1ed9 Gi\u00e1ng Sinh trong SKINS", "Preview Christmas in SKINS"))
+		return
 	var tkt := int(set_info.get("reward_tickets", 2))
 	var fish := int(set_info.get("reward_fish", 150))
 	var total := (set_info["items"] as Array).size()

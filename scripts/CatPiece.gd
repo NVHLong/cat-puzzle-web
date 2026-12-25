@@ -1209,6 +1209,8 @@ func set_accessory_shadows_visible(enabled: bool) -> void:
 
 func _clear_accessories() -> void:
 	_accessory_defs.clear()
+	if is_instance_valid(visual_root):
+		visual_root.z_index = 0
 	for sp in accessory_slots:
 		if is_instance_valid(sp):
 			sp.texture = null
@@ -1331,6 +1333,12 @@ func _step_accessory_anims(delta: float) -> void:
 
 func _set_accessories(defs: Array) -> void:
 	_accessory_defs = defs.duplicate(true)
+	# Keep rear layers below the body but above the board and preview background.
+	if is_instance_valid(visual_root):
+		visual_root.z_index = 0
+		for item in defs:
+			if item is Dictionary:
+				visual_root.z_index = maxi(visual_root.z_index, -int(item.get("z_index", 2)))
 	_ensure_accessory_slot_count(_accessory_defs.size())
 	for i in range(accessory_slots.size()):
 		var sp := accessory_slots[i]

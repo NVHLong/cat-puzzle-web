@@ -1232,51 +1232,22 @@
         "anchor_accessories": [
           {
             "id": "santa_hat",
+            "texture": "res://assets/skins/christmas/santa_hat.webp",
             "anchor": "head",
-            "offset": [
-              0,
-              -10
-            ],
-            "rotation": 0.0,
-            "scale": [
-              1.0,
-              1.0
-            ],
-            "z_index": 3
-          },
-          {
-            "id": "holiday_scarf",
-            "anchor": "neck",
-            "offset": [
-              0,
-              -2
-            ],
-            "rotation": 0.0,
-            "scale": [
-              1.0,
-              1.0
-            ],
-            "z_index": 2
+            "scale_rel": 0.77,
+            "z_index": 3,
+            "shadow_alpha": 0.12,
+            "shadow_offset": [
+              1,
+              1.5
+            ]
           }
         ],
-        "accessories": [
-          {
-            "id": "cream_knit_cap",
-            "texture": "res://assets/accessories/cozy_pajama/cream_knit_cap.webp",
-            "pos_norm": [
-              0.43,
-              0.32
-            ],
-            "scale_rel": 0.85,
-            "rot_deg": 0.0,
-            "z_offset": 3.0,
-            "flip_follow": true
-          }
-        ]
+        "accessories": []
       },
       "calico_1x2": {
         "label": "Tam Thể Tuần Lộc",
-        "skin_type": "full_body",
+        "skin_type": "tint_accessories",
         "rarity": "legendary",
         "theme_tag": "christmas",
         "override_sheets": {
@@ -1291,10 +1262,24 @@
           "follow_frame_anchors": true
         },
         "recolor_enabled": false,
-        "accessories": []
+        "accessories": [],
+        "anchor_accessories": [
+          {
+            "id": "reindeer_antlers",
+            "texture": "res://assets/skins/christmas/reindeer_antlers.webp",
+            "anchor": "head",
+            "scale_rel": 0.94,
+            "z_index": 3,
+            "shadow_alpha": 0.12,
+            "shadow_offset": [
+              1,
+              1.5
+            ]
+          }
+        ]
       },
       "white_1x3": {
-        "label": "Midnight Tuyết Rơi",
+        "label": "Midnight Thiên Thần",
         "skin_type": "tint_accessories",
         "rarity": "epic",
         "theme_tag": "christmas",
@@ -1319,25 +1304,35 @@
         "protect_sat_min": 0.25,
         "anchor_accessories": [
           {
-            "id": "winter_blanket",
-            "anchor": "back",
-            "offset": [
-              0,
-              0
-            ],
-            "rotation": 0.0,
-            "scale": [
-              1.0,
-              1.0
-            ],
-            "z_index": 2
+            "id": "angel_wings",
+            "texture": "res://assets/skins/christmas/angel_wings.webp",
+            "anchor": "body",
+            "scale_rel": 2.1,
+            "z_index": -1,
+            "shadow_alpha": 0.12,
+            "shadow_offset": [
+              1,
+              1.5
+            ]
+          },
+          {
+            "id": "plaid_bow",
+            "texture": "res://assets/skins/christmas/plaid_bow.webp",
+            "anchor": "neck",
+            "scale_rel": 0.54,
+            "z_index": 3,
+            "shadow_alpha": 0.12,
+            "shadow_offset": [
+              1,
+              1.5
+            ]
           }
         ],
         "accessories": []
       },
       "black_2x2": {
-        "label": "Silver Áo Len Đỏ",
-        "skin_type": "full_body",
+        "label": "Silver Cây Thông",
+        "skin_type": "tint_accessories",
         "rarity": "epic",
         "theme_tag": "christmas",
         "override_sheets": {
@@ -1352,7 +1347,33 @@
           "follow_frame_anchors": true
         },
         "recolor_enabled": false,
-        "accessories": []
+        "accessories": [],
+        "anchor_accessories": [
+          {
+            "id": "tree_hat",
+            "texture": "res://assets/skins/christmas/tree_hat.webp",
+            "anchor": "head",
+            "scale_rel": 0.46,
+            "z_index": 3,
+            "shadow_alpha": 0.12,
+            "shadow_offset": [
+              1,
+              1.5
+            ]
+          },
+          {
+            "id": "bell_collar",
+            "texture": "res://assets/skins/christmas/bell_collar.webp",
+            "anchor": "neck",
+            "scale_rel": 0.36,
+            "z_index": 2,
+            "shadow_alpha": 0.12,
+            "shadow_offset": [
+              1,
+              1.5
+            ]
+          }
+        ]
       },
       "orange_l3": {
         "label": "Cam Khăn Giáng Sinh",
@@ -1367,32 +1388,16 @@
         "recolor_enabled": false,
         "anchor_accessories": [
           {
-            "id": "elf_hat",
-            "anchor": "head",
-            "offset": [
-              0,
-              -8
-            ],
-            "rotation": 0.0,
-            "scale": [
-              1.0,
-              1.0
-            ],
-            "z_index": 3
-          },
-          {
-            "id": "pine_scarf",
+            "id": "striped_scarf",
+            "texture": "res://assets/skins/christmas/striped_scarf.webp",
             "anchor": "neck",
-            "offset": [
-              0,
-              2
-            ],
-            "rotation": 0.0,
-            "scale": [
-              1.0,
-              1.0
-            ],
-            "z_index": 2
+            "scale_rel": 0.39,
+            "z_index": 2,
+            "shadow_alpha": 0.12,
+            "shadow_offset": [
+              1,
+              1.5
+            ]
           }
         ],
         "accessories": []
