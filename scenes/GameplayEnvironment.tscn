@@ -1,24 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/ui/props_themes/lavender_pillow.webp" id="lavender_pillow"]
 [ext_resource type="Texture2D" path="res://assets/ui/props_themes/knit_throw.webp" id="knit_throw"]
 [ext_resource type="Texture2D" path="res://assets/ui/props_themes/trailing_plant.webp" id="trailing_plant"]
-[ext_resource type="Texture2D" path="res://assets/ui/props_themes/fallen_leaves.webp" id="fallen_leaves"]
 [ext_resource type="Texture2D" path="res://assets/ui/props_themes/star_lamp.webp" id="star_lamp"]
 [ext_resource type="Texture2D" path="res://assets/ui/props_themes/pink_yarn.webp" id="pink_yarn"]
-[ext_resource type="Texture2D" path="res://assets/ui/props_themes/mouse.svg" id="mouse"]
-[ext_resource type="Texture2D" path="res://assets/ui/props_themes/watering_can.svg" id="watering_can"]
-[ext_resource type="Texture2D" path="res://assets/ui/props_themes/lantern.svg" id="lantern"]
 [ext_resource type="Texture2D" path="res://assets/ui/props_themes/thread.svg" id="thread"]
 [ext_resource type="Texture2D" path="res://assets/ui/props_themes/spark.svg" id="spark"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/corner_props/prop_pink_slippers.webp" id="pink_slippers"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/corner_props/prop_yarn_basket.webp" id="yarn_basket"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/corner_props/prop_moon_pillow.webp" id="moon_pillow"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/corner_props/prop_monstera_leaves.webp" id="monstera_leaves"]
 [ext_resource type="Texture2D" path="res://assets/ui/hub/home/floor_home_wood.webp" id="wood"]
 [ext_resource type="Texture2D" path="res://assets/ui/hub/home/rug_oval_lavender.webp" id="mat"]
 [ext_resource type="Texture2D" path="res://assets/ui/shelf/decor_sprout_pot.webp" id="plant"]
-[ext_resource type="Texture2D" path="res://assets/props/cushion.webp" id="cushion"]
 [ext_resource type="Texture2D" path="res://assets/ui/props_themes/contact.tres" id="soft"]
 [ext_resource type="Script" path="res://scripts/GameplayEnvironment.gd" id="env"]
 [ext_resource type="Shader" path="res://shaders/gameplay_floor.gdshader" id="grain"]
@@ -53,14 +46,6 @@ shader_parameter/dye = Color(0.53, 0.68, 0.35, 1)
 [sub_resource type="ShaderMaterial" id="Velvet"]
 shader = ExtResource("dye")
 shader_parameter/dye = Color(0.37, 0.4, 0.68, 1)
-
-[sub_resource type="ShaderMaterial" id="Cream"]
-shader = ExtResource("dye")
-shader_parameter/dye = Color(0.97, 0.76, 0.46, 1)
-
-[sub_resource type="ShaderMaterial" id="Moon"]
-shader = ExtResource("dye")
-shader_parameter/dye = Color(0.57, 0.52, 0.8, 1)
 
 [node name="GameplayEnvironment" type="CanvasLayer"]
 layer = -1
@@ -160,14 +145,14 @@ rotation = 0.15
 [node name="sunny_cream" type="Node2D" parent="Foreground"]
 
 [node name="SproutShadow" type="Sprite2D" parent="Foreground/sunny_cream"]
-position = Vector2(37, 138)
-scale = Vector2(0.60000, 0.32647)
+position = Vector2(45, 138)
+scale = Vector2(0.69, 0.37544)
 texture = ExtResource("soft")
 modulate = Color(0.32, 0.19, 0.31, 0.34)
 
 [node name="Sprout" type="Sprite2D" parent="Foreground/sunny_cream"]
-position = Vector2(31, 97)
-scale = Vector2(0.79518, 0.79286)
+position = Vector2(38, 88.7)
+scale = Vector2(0.914457, 0.911789)
 texture = ExtResource("plant")
 rotation = -0.1
 
@@ -182,31 +167,6 @@ position = Vector2(82, 152)
 scale = Vector2(0.45283, 0.45148)
 texture = ExtResource("pink_slippers")
 rotation = 0.13
-
-[node name="RoundCushionShadow" type="Sprite2D" parent="Foreground/sunny_cream"]
-position = Vector2(210, 217)
-scale = Vector2(1.18182, 0.38235)
-texture = ExtResource("soft")
-modulate = Color(0.32, 0.19, 0.31, 0.34)
-
-[node name="RoundCushion" type="Sprite2D" parent="Foreground/sunny_cream"]
-position = Vector2(204, 169)
-scale = Vector2(1.01562, 1.01562)
-texture = ExtResource("cushion")
-rotation = 0.15
-material = SubResource("Cream")
-
-[node name="FeltMouseShadow" type="Sprite2D" parent="Foreground/sunny_cream"]
-position = Vector2(440, 172)
-scale = Vector2(0.83636, 0.13824)
-texture = ExtResource("soft")
-modulate = Color(0.32, 0.19, 0.31, 0.34)
-
-[node name="FeltMouse" type="Sprite2D" parent="Foreground/sunny_cream"]
-position = Vector2(434, 155)
-scale = Vector2(0.37097, 0.36719)
-texture = ExtResource("mouse")
-rotation = -0.08
 
 [node name="cozy_lavender" type="Node2D" parent="Foreground"]
 visible = false
@@ -236,30 +196,6 @@ texture = ExtResource("pink_slippers")
 rotation = 0.12
 material = SubResource("Lavender")
 
-[node name="PillowShadow" type="Sprite2D" parent="Foreground/cozy_lavender"]
-position = Vector2(224, 216)
-scale = Vector2(1.28182, 0.37059)
-texture = ExtResource("soft")
-modulate = Color(0.32, 0.19, 0.31, 0.34)
-
-[node name="Pillow" type="Sprite2D" parent="Foreground/cozy_lavender"]
-position = Vector2(218, 169)
-scale = Vector2(0.39167, 0.39252)
-texture = ExtResource("lavender_pillow")
-rotation = 0.19
-
-[node name="FeltMouseShadow" type="Sprite2D" parent="Foreground/cozy_lavender"]
-position = Vector2(457, 175)
-scale = Vector2(0.76364, 0.12647)
-texture = ExtResource("soft")
-modulate = Color(0.32, 0.19, 0.31, 0.34)
-
-[node name="FeltMouse" type="Sprite2D" parent="Foreground/cozy_lavender"]
-position = Vector2(451, 159)
-scale = Vector2(0.33871, 0.33594)
-texture = ExtResource("mouse")
-rotation = 0.1
-
 [node name="matcha_balcony" type="Node2D" parent="Foreground"]
 visible = false
 
@@ -287,24 +223,6 @@ scale = Vector2(0.39623, 0.39662)
 texture = ExtResource("pink_slippers")
 rotation = 0.13
 material = SubResource("Moss")
-
-[node name="Leaves" type="Sprite2D" parent="Foreground/matcha_balcony"]
-position = Vector2(225, 166)
-scale = Vector2(0.27778, 0.27660)
-texture = ExtResource("fallen_leaves")
-rotation = 0.12
-
-[node name="WateringCanShadow" type="Sprite2D" parent="Foreground/matcha_balcony"]
-position = Vector2(504, 191)
-scale = Vector2(0.90000, 0.23235)
-texture = ExtResource("soft")
-modulate = Color(0.32, 0.19, 0.31, 0.34)
-
-[node name="WateringCan" type="Sprite2D" parent="Foreground/matcha_balcony"]
-position = Vector2(498, 162)
-scale = Vector2(0.33000, 0.33193)
-texture = ExtResource("watering_can")
-rotation = 0.07
 
 [node name="starry_room" type="Node2D" parent="Foreground"]
 visible = false
@@ -339,42 +257,6 @@ texture = ExtResource("pink_slippers")
 rotation = 0.1
 material = SubResource("Velvet")
 
-[node name="VelvetPillowShadow" type="Sprite2D" parent="Foreground/starry_room"]
-position = Vector2(221, 219)
-scale = Vector2(1.20909, 0.35000)
-texture = ExtResource("soft")
-modulate = Color(0.32, 0.19, 0.31, 0.34)
-
-[node name="VelvetPillow" type="Sprite2D" parent="Foreground/starry_room"]
-position = Vector2(215, 175)
-scale = Vector2(0.36944, 0.37072)
-texture = ExtResource("lavender_pillow")
-rotation = 0.16
-material = SubResource("Moon")
-
-[node name="Moon" type="Sprite2D" parent="Foreground/starry_room"]
-position = Vector2(219, 166)
-scale = Vector2(0.25685, 0.25850)
-texture = ExtResource("moon_pillow")
-rotation = -0.12
-
-[node name="LanternGlow" type="Sprite2D" parent="Foreground/starry_room"]
-position = Vector2(512, 147)
-scale = Vector2(1.09375, 1.09375)
-texture = ExtResource("soft")
-modulate = Color(1, 0.8, 0.33, 0.6)
-
-[node name="LanternShadow" type="Sprite2D" parent="Foreground/starry_room"]
-position = Vector2(518, 178)
-scale = Vector2(0.56364, 0.25882)
-texture = ExtResource("soft")
-modulate = Color(0.32, 0.19, 0.31, 0.34)
-
-[node name="Lantern" type="Sprite2D" parent="Foreground/starry_room"]
-position = Vector2(512, 145)
-scale = Vector2(0.31000, 0.30986)
-texture = ExtResource("lantern")
-
 [node name="Sparkles" type="Node2D" parent="Foreground/starry_room"]
 
 [node name="Spark0" type="Sprite2D" parent="Foreground/starry_room/Sparkles"]
@@ -385,26 +267,6 @@ texture = ExtResource("spark")
 [node name="Spark1" type="Sprite2D" parent="Foreground/starry_room/Sparkles"]
 position = Vector2(19, 21)
 scale = Vector2(0.25000, 0.25000)
-texture = ExtResource("spark")
-
-[node name="Spark2" type="Sprite2D" parent="Foreground/starry_room/Sparkles"]
-position = Vector2(265, 149)
-scale = Vector2(0.37500, 0.37500)
-texture = ExtResource("spark")
-
-[node name="Spark3" type="Sprite2D" parent="Foreground/starry_room/Sparkles"]
-position = Vector2(179, 115)
-scale = Vector2(0.20833, 0.21429)
-texture = ExtResource("spark")
-
-[node name="Spark4" type="Sprite2D" parent="Foreground/starry_room/Sparkles"]
-position = Vector2(483, 116)
-scale = Vector2(0.27083, 0.26786)
-texture = ExtResource("spark")
-
-[node name="Spark5" type="Sprite2D" parent="Foreground/starry_room/Sparkles"]
-position = Vector2(557, 132)
-scale = Vector2(0.33333, 0.33929)
 texture = ExtResource("spark")
 
 [node name="Sunlight" type="ColorRect" parent="."]

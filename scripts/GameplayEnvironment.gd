@@ -7,8 +7,6 @@ extends CanvasLayer
 @onready var _wood: ShaderMaterial = $Floor.material
 @onready var _shade: TextureRect = $LeafShade
 @onready var _rest_angle: float = _shade.rotation
-@onready var _leaves: Sprite2D = $Foreground/matcha_balcony/Leaves
-@onready var _leaf_angle: float = _leaves.rotation
 @onready var _lamp: Sprite2D = $Foreground/starry_room/StarGlow
 @onready var _stars: Node2D = $Foreground/starry_room/Sparkles
 
@@ -32,7 +30,6 @@ func animate_room(seconds: float) -> void:
 	if _room == "matcha_balcony":
 		_shade.rotation = _rest_angle + sin(phase) * 0.055
 		_shade.modulate.a = 0.12 + 0.035 * sin(phase)
-		_leaves.rotation = _leaf_angle + sin(phase) * 0.05
 	elif _room == "starry_room":
 		_lamp.modulate.a = 0.6 + 0.13 * sin(phase)
 		for star in _stars.get_children():
