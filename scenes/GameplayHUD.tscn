@@ -6,6 +6,7 @@
 [ext_resource type="Theme" path="res://assets/ui/cozy_25d_theme.tres" id="theme"]
 [ext_resource type="FontVariation" path="res://assets/fonts/NunitoExtraBold.tres" id="bold"]
 [ext_resource type="FontVariation" path="res://assets/fonts/NunitoBlack.tres" id="black"]
+[ext_resource type="FontVariation" path="res://assets/fonts/NunitoSemibold.tres" id="semibold"]
 [ext_resource type="Texture2D" path="res://assets/ui/shelf/tag_shelf_blank.webp" id="tag"]
 [ext_resource type="Texture2D" path="res://assets/ui/shelf/btn_pause_round.webp" id="pause"]
 [ext_resource type="Texture2D" path="res://assets/ui/shelf/plaque_lvl_cat_ear.webp" id="plaque"]
@@ -58,6 +59,44 @@ corner_radius_bottom_left = 18
 shadow_color = Color(0.30588, 0.22353, 0.38039, 0.25)
 shadow_size = 3
 shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="BoosterTooltipBox"]
+bg_color = Color(1.0, 0.98431, 0.94902, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.36078, 0.25098, 0.23137, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+content_margin_left = 16.0
+content_margin_top = 7.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+shadow_color = Color(0.30588, 0.22353, 0.38039, 0.24)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="OnboardingBox"]
+bg_color = Color(1.0, 0.96863, 0.88235, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.36078, 0.25098, 0.23137, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_left = 18.0
+content_margin_top = 7.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+shadow_color = Color(0.30588, 0.22353, 0.38039, 0.22)
+shadow_size = 5
+shadow_offset = Vector2(0, 3)
 
 [sub_resource type="Gradient" id="Falloff"]
 offsets = PackedFloat32Array(0, 0.55, 1)
@@ -506,3 +545,49 @@ horizontal_alignment = 1
 vertical_alignment = 1
 visible = false
 theme_override_styles/normal = SubResource("Tip")
+
+[node name="BoosterTooltip" type="PanelContainer" parent="Tools"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260
+offset_top = 162
+offset_right = 260
+offset_bottom = 204
+grow_horizontal = 2
+mouse_filter = 2
+visible = false
+theme_override_styles/panel = SubResource("BoosterTooltipBox")
+
+[node name="Text" type="Label" parent="Tools/BoosterTooltip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("semibold")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
+text = "Shows the right spot & angle for 1 cat"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="OnboardingPill" type="PanelContainer" parent="Tools"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280
+offset_top = 162
+offset_right = 280
+offset_bottom = 204
+grow_horizontal = 2
+mouse_filter = 2
+visible = false
+theme_override_styles/panel = SubResource("OnboardingBox")
+
+[node name="Text" type="Label" parent="Tools/OnboardingPill"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("semibold")
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
+text = "▲ Hold or hover a tool to see what it does"
+horizontal_alignment = 1
+vertical_alignment = 1

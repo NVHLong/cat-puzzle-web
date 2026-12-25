@@ -18,6 +18,7 @@ func _default_data() -> Dictionary:
 		"stars": {},
 		"highest_unlocked": 1,
 		"ftue_completed": false,
+		"booster_onboarding_seen": false,
 		"fish": 120,
 		"tickets": 1,
 		"ticket_ads": {"date": "", "used": 0},
@@ -129,6 +130,17 @@ func get_highest_unlocked_id() -> int:
 
 func is_ftue_completed() -> bool:
 	return bool(data.get("ftue_completed", false))
+
+
+func is_booster_onboarding_seen() -> bool:
+	return bool(data.get("booster_onboarding_seen", false))
+
+
+func mark_booster_onboarding_seen() -> void:
+	if bool(data.get("booster_onboarding_seen", false)):
+		return
+	data["booster_onboarding_seen"] = true
+	save_data()
 
 
 func get_fish() -> int:

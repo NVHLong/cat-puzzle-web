@@ -5,6 +5,7 @@ signal level_loaded(level_data: Dictionary)
 signal level_won(result: Dictionary)
 signal level_failed(reason: String)
 signal hud_updated(state: Dictionary)
+signal hint_nudge_requested
 
 const CAT_PIECE_SCRIPT := preload("res://scripts/CatPiece.gd")
 const FLOOR_PROPS := ["sunbeam", "cushion"]
@@ -59,6 +60,12 @@ var _hint_ghost: CatPiece = null
 var _hint_target: CatPiece = null
 var _hint_stage: int = 0
 var _hint_timer: float = 0.0
+var _hint_fade_alpha: float = 0.0
+var _hint_fading: bool = false
+var _hint_fade_tween: Tween = null
+var _idle_no_action_sec: float = 0.0
+var _consecutive_bad_drops: int = 0
+var _nudge_cooldown: float = 0.0
 var _ui_time: float = 0.0
 var active_skin_preset: String = "default"
 
@@ -235,6 +242,9 @@ func clear_board() -> void:
 	_active_piece = null
 	_is_dragging = false
 	_catnip_targeting = false
+	_idle_no_action_sec = 0.0
+	_consecutive_bad_drops = 0
+	_nudge_cooldown = 0.0
 	_clear_hint_ghost()
 	for c in cats:
 		if is_instance_valid(c):
@@ -404,10 +414,13 @@ func _layout_tray_pieces(animate: bool) -> void:
 
 func _process(delta: float) -> void:
 	_ui_time += delta
-	if _hint_timer > 0.0:
+	if _hint_timer > 0.0 and not _hint_fading:
 		_hint_timer -= delta
 		if _hint_timer <= 0.0:
-			_clear_hint_ghost()
+			_fade_out_hint()
+
+	if _hint_ghost != null and is_instance_valid(_hint_ghost):
+		_hint_ghost.modulate.a = _hint_fade_alpha
 
 	# Decay prop micro-animation impulses
 	for k in _cushion_bounce.keys():
@@ -423,6 +436,14 @@ func _process(delta: float) -> void:
 	if not is_playing:
 		return
 	elapsed_sec += delta
+	if _nudge_cooldown > 0.0:
+		_nudge_cooldown = maxf(0.0, _nudge_cooldown - delta)
+	if not _is_dragging and _active_piece == null and _hint_target == null:
+		_idle_no_action_sec += delta
+		if _idle_no_action_sec >= 12.0 and _nudge_cooldown <= 0.0:
+			_trigger_hint_nudge()
+	else:
+		_idle_no_action_sec = 0.0
 
 	if is_hard and time_limit > 0.0:
 		time_left = maxf(0.0, time_left - delta)
@@ -536,6 +557,7 @@ func _pick_piece_at(screen_pos: Vector2) -> CatPiece:
 
 
 func _handle_pointer_down(screen_pos: Vector2, _is_touch: bool) -> void:
+	_idle_no_action_sec = 0.0
 	var hit := _pick_piece_at(screen_pos)
 	if hit == null:
 		# Check if player tapped a yarn_ball prop for playful micro-hop
@@ -654,6 +676,8 @@ func _handle_tap_rotate(piece: CatPiece) -> void:
 	var satisfied := _evaluate_all_cats()
 	if piece.is_placed and piece.rotation_deg != old_rot:
 		_play_mood(piece, satisfied)
+	if _hint_target == piece and _is_piece_at_solution(piece):
+		_fade_out_hint()
 	_check_victory()
 
 
@@ -690,6 +714,8 @@ func _handle_drop_piece(piece: CatPiece) -> void:
 	var valid := _can_place_at(piece, gpos)
 
 	if valid:
+		_consecutive_bad_drops = 0
+		_idle_no_action_sec = 0.0
 		piece.is_placed = true
 		piece.grid_pos = gpos
 		piece.scale = Vector2.ONE
@@ -699,12 +725,18 @@ func _handle_drop_piece(piece: CatPiece) -> void:
 		_consume_hard_move()
 		if has_node("/root/SoundManager"):
 			SoundManager.play_sfx("sfx_cat_drop_ok")
+		if _hint_target == piece and _is_piece_at_solution(piece):
+			_fade_out_hint()
 	else:
+		_consecutive_bad_drops += 1
+		_idle_no_action_sec = 0.0
 		piece.is_placed = false
 		piece.grid_pos = Vector2i(-1, -1)
 		piece.set_anim_state(CatPiece.AnimState.DROP_INVALID)
 		if has_node("/root/SoundManager"):
 			SoundManager.play_sfx("sfx_cat_drop_bad")
+		if _consecutive_bad_drops >= 3 and _hint_target == null and _nudge_cooldown <= 0.0:
+			_trigger_hint_nudge()
 
 	_layout_tray_pieces(true)
 	var newly_satisfied := _evaluate_all_cats()
@@ -1038,27 +1070,26 @@ func _record_skin_usage_end(won: bool) -> void:
 
 # --- Boosters ---
 
+func _trigger_hint_nudge() -> void:
+	_idle_no_action_sec = 0.0
+	_consecutive_bad_drops = 0
+	_nudge_cooldown = 14.0
+	if has_node("/root/SaveManager") and SaveManager.get_booster_count("hint") <= 0:
+		return
+	hint_nudge_requested.emit()
+
+
 func use_booster_hint() -> bool:
 	if not is_playing:
 		return false
+	_idle_no_action_sec = 0.0
+	_consecutive_bad_drops = 0
 
-	# Level 2 Hint: if Level 1 highlight is currently active on an unsolved target, reveal its ghost solution
-	if _hint_stage == 1 and _hint_target != null and is_instance_valid(_hint_target):
-		if not _is_piece_at_solution(_hint_target):
-			var target2 := _hint_target
-			_clear_hint_ghost()
-			_spawn_hint_ghost(target2)
-			_hint_target = target2
-			_hint_stage = 2
-			_hint_timer = 3.2
-			if has_node("/root/SoundManager"):
-				SoundManager.play_sfx("booster_hint", 1.15)
-			if has_node("/root/AnalyticsManager"):
-				AnalyticsManager.track("booster_use", {"level_id": current_level_id, "booster": "hint_tier2", "cat_id": target2.cat_id})
-			_emit_hud_state()
-			return true
+	# If a cozy hint is already active on an unsolved target, just refresh its timer without double-spending
+	if _hint_target != null and is_instance_valid(_hint_target) and not _hint_fading and not _is_piece_at_solution(_hint_target):
+		_hint_timer = 12.0
+		return true
 
-	# Level 1 Hint: highlight the right cat to place next without spoiling position/rotation yet
 	var target := _find_unsolved_piece()
 	if target == null:
 		return false
@@ -1067,16 +1098,19 @@ func use_booster_hint() -> bool:
 
 	_clear_hint_ghost()
 	_hint_target = target
-	_hint_stage = 1
+	_hint_stage = 2
+	_hint_fade_alpha = 1.0
+	_hint_fading = false
 	target.hint_highlight = true
 	if target.overlay_ui:
 		target.overlay_ui.queue_redraw()
-	_hint_timer = 4.5
+	_spawn_hint_ghost(target)
+	_hint_timer = 12.0
 
 	if has_node("/root/SoundManager"):
 		SoundManager.play_sfx("booster_hint")
 	if has_node("/root/AnalyticsManager"):
-		AnalyticsManager.track("booster_use", {"level_id": current_level_id, "booster": "hint_tier1", "cat_id": target.cat_id})
+		AnalyticsManager.track("booster_use", {"level_id": current_level_id, "booster": "hint", "cat_id": target.cat_id})
 	_emit_hud_state()
 	return true
 
@@ -1084,16 +1118,32 @@ func use_booster_hint() -> bool:
 func _spawn_hint_ghost(target: CatPiece) -> void:
 	_hint_ghost = CAT_PIECE_SCRIPT.new() as CatPiece
 	play_layer.add_child(_hint_ghost)
+	play_layer.move_child(_hint_ghost, 0)
 	_hint_ghost.setup({
 		"id": target.cat_id + "_hint",
 		"skin_id": target.skin_id,
 		"shape_id": target.shape_id,
 		"solution_pos": [target.solution_pos.x, target.solution_pos.y],
 		"solution_rot": target.solution_rot,
-	}, cell_size)
+	}, cell_size, false)
+	if target.current_skin_preset != "":
+		_hint_ghost.apply_skin_preset(target.current_skin_preset)
 	_hint_ghost.set_rotation_deg(target.solution_rot)
 	_hint_ghost.position = grid_to_world(target.solution_pos)
 	_hint_ghost.set_hint_ghost_mode(true)
+	_hint_ghost.modulate.a = _hint_fade_alpha
+
+
+func _fade_out_hint() -> void:
+	if _hint_fading or (_hint_ghost == null and _hint_target == null):
+		return
+	_hint_fading = true
+	_hint_timer = 0.0
+	if _hint_fade_tween != null and _hint_fade_tween.is_valid():
+		_hint_fade_tween.kill()
+	_hint_fade_tween = create_tween()
+	_hint_fade_tween.tween_property(self, "_hint_fade_alpha", 0.0, 0.20).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_hint_fade_tween.tween_callback(_clear_hint_ghost)
 
 
 func _is_piece_at_solution(c: CatPiece) -> bool:
@@ -1191,6 +1241,11 @@ func _find_unsolved_piece() -> CatPiece:
 
 
 func _clear_hint_ghost() -> void:
+	if _hint_fade_tween != null and _hint_fade_tween.is_valid():
+		_hint_fade_tween.kill()
+	_hint_fade_tween = null
+	_hint_fading = false
+	_hint_fade_alpha = 0.0
 	if _hint_ghost != null and is_instance_valid(_hint_ghost):
 		_hint_ghost.queue_free()
 	_hint_ghost = null
@@ -1283,6 +1338,20 @@ class _MatDrawer extends Node2D:
 		])
 		draw_colored_polygon(tri, col)
 
+	func _draw_sparkle_4pt(c: Vector2, r: float, col: Color) -> void:
+		var inner := r * 0.30
+		var pts := PackedVector2Array([
+			c + Vector2(0.0, -r),
+			c + Vector2(inner, -inner),
+			c + Vector2(r, 0.0),
+			c + Vector2(inner, inner),
+			c + Vector2(0.0, r),
+			c + Vector2(-inner, inner),
+			c + Vector2(-r, 0.0),
+			c + Vector2(-inner, -inner),
+		])
+		draw_colored_polygon(pts, col)
+
 	func _draw() -> void:
 		if gm == null or gm.grid_w <= 0 or gm.grid_h <= 0:
 			return
@@ -1368,6 +1437,67 @@ class _MatDrawer extends Node2D:
 					var rad := cs * (0.35 + p * 1.15)
 					var al := (1.0 - p) * 0.55
 					draw_arc(lcenter, rad, 0.0, TAU, 28, Color(1.0, 0.36, 0.24, al), 2.5)
+
+		# Cozy 3-layer HINT visualization (soft warm cell glow + 4-pt stars + waiting cat halo + dotted arc)
+		if gm._hint_fade_alpha > 0.01 and gm._hint_target != null and is_instance_valid(gm._hint_target):
+			var ha := gm._hint_fade_alpha
+			var pulse_h := 0.5 + 0.5 * sin(gm._ui_time * 3.6)
+
+			# Layer 1: Warm glowing border (#FFD166) conforming to target cells + 3 twinkling stars
+			if gm._hint_ghost != null and is_instance_valid(gm._hint_ghost):
+				var ghost_cells := gm._hint_ghost.get_cells()
+				var outer_sb := _make_box(Color(1.0, 0.82, 0.40, (0.14 + 0.10 * pulse_h) * ha), Color(1.0, 0.82, 0.40, (0.72 + 0.24 * pulse_h) * ha), 14, 3, 0)
+				var min_p := Vector2(INF, INF)
+				var max_p := Vector2(-INF, -INF)
+				for rc in ghost_cells:
+					var cell := gm._hint_target.solution_pos + rc
+					if cell.x >= 0 and cell.x < gm.grid_w and cell.y >= 0 and cell.y < gm.grid_h:
+						var rr := Rect2(orig + Vector2(cell.x * cs, cell.y * cs), Vector2(cs, cs)).grow(-2.0)
+						draw_style_box(outer_sb, rr)
+						min_p = Vector2(minf(min_p.x, rr.position.x), minf(min_p.y, rr.position.y))
+						max_p = Vector2(maxf(max_p.x, rr.end.x), maxf(max_p.y, rr.end.y))
+				if min_p.x < max_p.x:
+					var star_pts := [
+						Vector2(min_p.x + 6.0, min_p.y + 6.0),
+						Vector2(max_p.x - 6.0, min_p.y + 10.0),
+						Vector2((min_p.x + max_p.x) * 0.5, max_p.y - 6.0),
+					]
+					for si in range(star_pts.size()):
+						var tw_s := 0.45 + 0.55 * sin(gm._ui_time * 4.4 + float(si) * 2.1)
+						_draw_sparkle_4pt(star_pts[si] + Vector2(0.0, -tw_s * 3.0), 5.5 + tw_s * 3.5, Color(1.0, 0.90, 0.48, tw_s * 0.95 * ha))
+
+			# Layer 2 & 3: Under-paw warm halo + dotted curved arc (hidden while dragging target cat)
+			var dragging_target := gm._is_dragging and gm._active_piece == gm._hint_target
+			if not dragging_target:
+				var cat_ctr := gm._hint_target.position + (gm._hint_target.get_local_center() * gm._hint_target.scale)
+				var cat_sz := gm._hint_target.get_pixel_size() * gm._hint_target.scale
+				var halo_r := maxf(34.0, maxf(cat_sz.x, cat_sz.y) * 0.52)
+				# Warm layered glow under waiting cat's feet
+				draw_set_transform(cat_ctr + Vector2(0.0, cat_sz.y * 0.04), 0.0, Vector2(1.0, 0.62))
+				draw_circle(Vector2.ZERO, halo_r * (1.16 + 0.08 * pulse_h), Color(1.0, 0.78, 0.24, (0.34 + 0.14 * pulse_h) * ha))
+				draw_circle(Vector2.ZERO, halo_r * (0.82 + 0.06 * pulse_h), Color(1.0, 0.92, 0.56, (0.48 + 0.16 * pulse_h) * ha))
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+				# Dotted curved arc from waiting cat up to target ghost center
+				if gm._hint_ghost != null and is_instance_valid(gm._hint_ghost):
+					var dst_ctr := gm._hint_ghost.position + gm._hint_ghost.get_local_center()
+					var span := dst_ctr - cat_ctr
+					if span.length() > 28.0:
+						var mid_pt := (cat_ctr + dst_ctr) * 0.5
+						var arch_side := Vector2(-span.y, span.x).normalized()
+						if arch_side.y > 0.0:
+							arch_side = -arch_side
+						var ctrl_pt := mid_pt + arch_side * clampf(span.length() * 0.22, 26.0, 72.0)
+						var dot_count := 11
+						var phase := fmod(gm._ui_time * 0.65, 1.0)
+						for di in range(dot_count):
+							var t := clampf((float(di) + phase) / float(dot_count), 0.05, 0.95)
+							var inv_t := 1.0 - t
+							var pt := (inv_t * inv_t) * cat_ctr + (2.0 * inv_t * t) * ctrl_pt + (t * t) * dst_ctr
+							var edge_fade := sin(t * PI)
+							var dot_r := 3.6 + 2.4 * edge_fade
+							draw_circle(pt, dot_r + 2.4, Color(0.91, 0.62, 0.14, 0.58 * edge_fade * ha))
+							draw_circle(pt, dot_r, Color(1.0, 0.96, 0.78, 0.96 * edge_fade * ha))
 
 		# Sparkle/heart link between satisfied adjacent BUDDY cats (pure vector heart)
 		for pair in gm._buddy_links:

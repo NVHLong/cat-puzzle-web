@@ -1714,10 +1714,11 @@ func set_hint_ghost_mode(enabled: bool) -> void:
 			calico_rig.visible = false
 		if body_sprite != null:
 			body_sprite.material = _shader_mat
+			body_sprite.modulate = Color(1.0, 0.97, 0.88, 0.40)
 		set_anim_state(AnimState.HINT_GHOST)
 		if _shader_mat:
-			_shader_mat.set_shader_parameter("silhouette_color", Color(0.45, 0.35, 0.85, 0.52))
-			_shader_mat.set_shader_parameter("silhouette_mix", 0.85)
+			_shader_mat.set_shader_parameter("silhouette_mix", 0.0)
+			_shader_mat.set_shader_parameter("warm_tint_mix", 0.18)
 		if shadow_sprite:
 			shadow_sprite.visible = false
 		if shadow_fallback:
@@ -1725,8 +1726,11 @@ func set_hint_ghost_mode(enabled: bool) -> void:
 		if overlay_ui:
 			overlay_ui.visible = false
 	else:
+		if body_sprite != null:
+			body_sprite.modulate = Color.WHITE
 		if _shader_mat:
 			_shader_mat.set_shader_parameter("silhouette_mix", 0.0)
+			_shader_mat.set_shader_parameter("warm_tint_mix", 0.0)
 
 
 func _apply_shading_exports() -> void:
@@ -1855,6 +1859,9 @@ func set_anim_state(new_state: AnimState) -> void:
 				_active_tween.tween_property(motion_rig, "scale", Vector2(1.06, 1.06), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 				_active_tween.parallel().tween_property(motion_rig, "position:y", pivot.y - 16.0, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
+		AnimState.HINT_GHOST:
+			if body_sprite != null:
+				body_sprite.modulate = Color(1.0, 0.97, 0.88, 0.40 + 0.12 * sin(_time * 3.4))
 		AnimState.DRAGGING:
 			_set_shader("jelly_strength", 0.42)
 			_animate_shadow(true)
@@ -2037,7 +2044,7 @@ func _refresh_visuals() -> void:
 	elif calico_rig != null:
 		calico_rig.visible = false
 
-	var using_sheet := has_anim_sheets() and anim_state != AnimState.HINT_GHOST
+	var using_sheet := has_anim_sheets()
 	var active_base_tex: Texture2D = _anim_atlas if using_sheet else base_tex
 
 	if body_sprite and active_base_tex != null:
@@ -2258,6 +2265,9 @@ func _process(delta: float) -> void:
 					_shadow_mat.set_shader_parameter("shadow_alpha", shadow_alpha * _shadow_alpha_mult)
 			if overlay_ui:
 				overlay_ui.queue_redraw()
+		AnimState.HINT_GHOST:
+			if body_sprite != null:
+				body_sprite.modulate = Color(1.0, 0.97, 0.88, 0.40 + 0.12 * sin(_time * 3.4))
 		AnimState.DRAGGING:
 			var world_vel := (global_position - _last_global_pos) / maxf(delta, 0.001)
 			_drag_vel_x = lerpf(_drag_vel_x, world_vel.x, clampf(delta * 14.0, 0.0, 1.0))
@@ -2267,8 +2277,13 @@ func _process(delta: float) -> void:
 			if overlay_ui:
 				overlay_ui.queue_redraw()
 
+	if hint_highlight and motion_rig != null and anim_state != AnimState.DRAGGING and anim_state != AnimState.HOVER_PICKUP and anim_state != AnimState.HINT_GHOST:
+		var hop := absf(sin(_time * 4.2))
+		motion_rig.position.y -= hop * 5.5
+		motion_rig.scale *= Vector2(1.0 + 0.025 * (1.0 - hop), 1.0 + 0.03 * hop)
+
 	_sync_shadow_sprite()
-	if (hint_highlight or buddy_pulse) and overlay_ui:
+	if buddy_pulse and overlay_ui:
 		overlay_ui.queue_redraw()
 	_last_global_x = global_position.x
 	_last_global_pos = global_position
@@ -2528,16 +2543,6 @@ class _CatOverlayDrawer extends Node2D:
 				tip + Vector2(1.5, 4.5),
 			])
 			draw_colored_polygon(arr, Color("#5C403B"))
-
-		# Hint Level 1: pulsing golden highlight border + 2.5D question badge
-		if piece.hint_highlight:
-			var pulse := 0.55 + 0.45 * sin(piece._time * 7.0)
-			var hcol := Color(1.0, 0.84, 0.22, 0.55 + 0.45 * pulse)
-			for c in piece.get_cells():
-				var hr := Rect2(Vector2(c.x * cs + 2, c.y * cs + 2), Vector2(cs - 4, cs - 4))
-				draw_rect(hr, Color(1.0, 0.92, 0.45, 0.22 * pulse), true)
-				draw_rect(hr, hcol, false, 4.5)
-			_draw_tex_centered(fx.get("status_question", null), head + Vector2(0.0, -24.0 - pulse * 5.0), 34.0, 0.98)
 
 		# Buddy pulse heart while dragging another buddy cat (2.5D pink heart sprite)
 		if piece.buddy_pulse:

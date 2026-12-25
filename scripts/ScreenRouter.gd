@@ -24,7 +24,6 @@ var _banner_reserve: PanelContainer = null
 
 # Dynamic labels / buttons
 @onready var _splash_bar: ProgressBar = $Splash/Center/Composition/Loading
-@onready var _splash_play_btn: Button = $Splash/Center/Composition/Start
 
 var _placeholder_title: Label = null
 
@@ -54,9 +53,6 @@ func _make_card_style(bg: Color, border: Color, radius: int = 20, border_w: int 
 
 
 func _build_all_ui() -> void:
-	_splash_play_btn.pressed.connect(_click)
-	_splash_play_btn.pressed.connect(_enter_game_from_splash)
-	_splash_play_btn.text = SaveManager.tr_text("CHƠI NGAY", "PLAY")
 	$Splash/Center/Composition/Tip.text = SaveManager.tr_text(
 		"Chạm để xoay, kéo thả để xếp mèo.", "Tap to rotate, drag to place your cats."
 	)
@@ -130,19 +126,28 @@ func _click() -> void:
 	SoundManager.play_sfx("sfx_ui_click")
 
 
-func _enter_game_from_splash() -> void:
+func _transition_splash_to_hub() -> void:
 	if not _splash_screen.visible:
 		return
-	_splash_screen.visible = false
-	if has_node("/root/SaveManager") and not SaveManager.is_ftue_completed():
-		play_level_requested.emit(1)
-	else:
-		show_home()
+	show_home()
+	# Keep Splash visible above Hub and fade out smoothly over 0.35s
+	_splash_screen.visible = true
+	_splash_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fade_tw := create_tween()
+	fade_tw.tween_property(_splash_screen, "modulate:a", 0.0, 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	fade_tw.tween_callback(func() -> void:
+		_splash_screen.visible = false
+		_splash_screen.modulate.a = 1.0
+		_splash_screen.mouse_filter = Control.MOUSE_FILTER_STOP
+	)
 
 
 func _run_splash_sequence() -> void:
 	_current_screen = "splash"
 	_splash_screen.visible = true
+	_splash_screen.modulate.a = 1.0
+	_splash_bar.value = 0.0
+	_splash_bar.show()
 	if _hub_overlay != null:
 		_hub_overlay.visible = false
 	_gameplay_hud.visible = false
@@ -150,15 +155,8 @@ func _run_splash_sequence() -> void:
 
 	var bar_tw := create_tween()
 	bar_tw.tween_property(_splash_bar, "value", 100.0, 0.85).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	bar_tw.tween_callback(func() -> void:
-		if _splash_play_btn:
-			_splash_bar.hide()
-			_splash_play_btn.show()
-		# Auto-enter smoothly after short beat if player hasn't clicked yet
-		var auto_tw := create_tween()
-		auto_tw.tween_interval(0.35)
-		auto_tw.tween_callback(_enter_game_from_splash)
-	)
+	bar_tw.tween_interval(0.35)
+	bar_tw.tween_callback(_transition_splash_to_hub)
 
 
 func _build_placeholder_tab() -> void:
@@ -329,6 +327,11 @@ func update_gameplay_hud(state: Dictionary) -> void:
 	_gameplay_hud.update_state(state)
 	if bg_controller != null:
 		bg_controller.set_lamp_visible(not _gameplay_hud.has_countdown())
+
+
+func nudge_hint_booster() -> void:
+	if _gameplay_hud != null:
+		_gameplay_hud.nudge_hint()
 
 
 func set_banner_reserve_visible(enabled: bool) -> void:

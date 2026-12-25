@@ -86,6 +86,7 @@ func _wire_signals() -> void:
 	)
 
 	game_manager.hud_updated.connect(screen_router.update_gameplay_hud)
+	game_manager.hint_nudge_requested.connect(screen_router.nudge_hint_booster)
 	game_manager.level_won.connect(screen_router.show_victory)
 	game_manager.level_failed.connect(screen_router.show_fail)
 
