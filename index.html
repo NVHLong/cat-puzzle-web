@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#FFF7EE">
+  <title>Cat Puzzle · CatPuzzleWeb</title>
+  <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+  <style>
+    * { box-sizing: border-box; touch-action: none; overscroll-behavior: none;
+        user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    body { margin: 0; height: 100vh; height: 100dvh; overflow: hidden; display: grid; place-items: center;
+           padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+           background: #F5E8D8; color: #5C403B; font: 700 16px system-ui,sans-serif; }
+    main { position: relative; width: min(100%, 56.25vh);
+           width: min(100%, (100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 9 / 16);
+           aspect-ratio: 9/16; overflow: hidden; background: #FFF7EE; }
+    @media (min-width: 700px) {
+      main { border-radius: 22px; box-shadow: 0 10px 36px #75483336; }
+    }
+    canvas { display: block; width: 100%; height: 100%; outline: none; }
+    #loading { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center;
+               gap: 16px; padding: 10%; text-align: center; background: #FFF7EE; }
+    #loading[hidden] { display: none; }
+    svg { width: 24%; }
+    h1 { font-size: clamp(20px, 4vh, 38px); margin: 0; letter-spacing: .025em; }
+    #track { height: 20px; width: 82%; padding: 2px; border: 3px solid #5C403B; border-radius: 20px;
+             background: #ffe5cb; box-shadow: 0 3px 0 #5c403b22; }
+    #bar { height: 100%; width: 0; border-radius: 12px; background: linear-gradient(#a0f4d5,#51c8a6); }
+    #status { font-size: .95rem; }
+  </style>
+</head>
+<body>
+<main>
+  <canvas id="canvas" width="720" height="1280" tabindex="0" aria-label="Cat Puzzle"></canvas>
+  <div id="loading" role="status">
+    <svg viewBox="0 0 104 92" aria-hidden="true" stroke="#5C403B" stroke-width="4" fill="#ffbc70">
+      <ellipse cx="14" cy="37" rx="10" ry="14" transform="rotate(-23 14 37)"/>
+      <ellipse cx="38" cy="18" rx="11" ry="15"/><ellipse cx="66" cy="18" rx="11" ry="15"/>
+      <ellipse cx="90" cy="37" rx="10" ry="14" transform="rotate(23 90 37)"/>
+      <path d="M52 38C39 38 16 60 19 75C22 94 42 83 52 83S82 94 85 75C88 60 65 38 52 38Z"/>
+      <path d="M32 64q4-9 11-12" fill="none" stroke="#fff2ce" stroke-linecap="round"/>
+    </svg>
+    <h1>CAT PUZZLE</h1>
+    <div id="track"><div id="bar"></div></div>
+    <div id="status">0%</div>
+  </div>
+</main>
+<script src="index.js"></script>
+<script>
+  const config = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":11420572,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const threads = false;
+  const canvas = document.getElementById('canvas');
+  const statusText = document.getElementById('status');
+  const loading = document.getElementById('loading');
+  const bar = document.getElementById('bar');
+  const vi = navigator.language.startsWith('vi');
+  let percent = 0;
+  function showProgress(value) {
+    percent = Math.max(percent, Math.floor(value));
+    bar.style.width = percent + '%';
+    statusText.textContent = percent + '%';
+  }
+
+  // Focus on the original gesture. Godot resumes its own Web Audio context
+  // on canvas input, and SoundManager starts the pending track.
+  const focusGame = () => canvas.focus({preventScroll: true});
+  for (const event of ['pointerdown', 'touchend']) {
+    canvas.addEventListener(event, focusGame, {once: true, passive: true});
+  }
+  canvas.addEventListener('contextmenu', event => event.preventDefault());
+
+  async function start() {
+    const missing = Engine.getMissingFeatures({threads});
+    if (missing.length) throw new Error(missing.join(', '));
+    // Accessing indexedDB itself can throw on restricted origins.
+    try {
+      if (!window.indexedDB) config.persistentPaths = [];
+    } catch {
+      config.persistentPaths = [];
+    }
+    const engine = new Engine(config);
+    await engine.startGame({
+      canvas,
+      onProgress(current, total) {
+        if (total > 0) showProgress(Math.min(99, current * 100 / total));
+      }
+    });
+    showProgress(100);
+    requestAnimationFrame(() => requestAnimationFrame(() => { loading.hidden = true; }));
+  }
+  start().catch(error => {
+    console.error(error);
+    statusText.textContent = vi ? 'Không thể tải game. Kiểm tra WebGL 2 và tải lại trang.' :
+      'Could not start. Check WebGL 2 support and reload.';
+  });
+</script>
+</body>
+</html>
+
