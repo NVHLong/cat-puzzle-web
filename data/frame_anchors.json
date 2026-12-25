@@ -46,6 +46,48 @@
               ],
               "z_index": 2,
               "occlusion": "none"
+            },
+            "christmas_cozy/0/reindeer_antlers": {
+              "anchor": "head",
+              "offset": [
+                0,
+                -21
+              ],
+              "rotation": -1,
+              "scale": [
+                1,
+                1
+              ],
+              "z_index": 3,
+              "occlusion": "none"
+            },
+            "superhero_squad/0/speed_goggles": {
+              "anchor": "head",
+              "offset": [
+                0,
+                -6
+              ],
+              "rotation": 0,
+              "scale": [
+                1,
+                1
+              ],
+              "z_index": 3,
+              "occlusion": "none"
+            },
+            "superhero_squad/1/lightning_scarf": {
+              "anchor": "neck",
+              "offset": [
+                17,
+                16
+              ],
+              "rotation": 4,
+              "scale": [
+                1,
+                1
+              ],
+              "z_index": 2,
+              "occlusion": "none"
             }
           },
           "clips": {
@@ -1432,6 +1474,48 @@
                 1
               ],
               "z_index": 2,
+              "occlusion": "none"
+            },
+            "christmas_cozy/0/santa_hat": {
+              "anchor": "head",
+              "offset": [
+                15,
+                -22
+              ],
+              "rotation": -8,
+              "scale": [
+                1,
+                1
+              ],
+              "z_index": 3,
+              "occlusion": "none"
+            },
+            "superhero_squad/0/winged_headband": {
+              "anchor": "head",
+              "offset": [
+                0,
+                -12
+              ],
+              "rotation": 0,
+              "scale": [
+                1,
+                0.8
+              ],
+              "z_index": 3,
+              "occlusion": "none"
+            },
+            "superhero_squad/1/red_cape": {
+              "anchor": "back",
+              "offset": [
+                83,
+                63
+              ],
+              "rotation": -64,
+              "scale": [
+                1,
+                1
+              ],
+              "z_index": -1,
               "occlusion": "none"
             }
           },
@@ -3046,6 +3130,62 @@
               "scale": [
                 1,
                 1
+              ],
+              "z_index": 2,
+              "occlusion": "none"
+            },
+            "christmas_cozy/0/angel_wings": {
+              "anchor": "body",
+              "offset": [
+                -10,
+                0
+              ],
+              "rotation": -90,
+              "scale": [
+                1,
+                1
+              ],
+              "z_index": -1,
+              "occlusion": "none"
+            },
+            "christmas_cozy/1/plaid_bow": {
+              "anchor": "neck",
+              "offset": [
+                0,
+                14
+              ],
+              "rotation": 0,
+              "scale": [
+                1,
+                1
+              ],
+              "z_index": 3,
+              "occlusion": "none"
+            },
+            "superhero_squad/0/star_mask_band": {
+              "anchor": "head",
+              "offset": [
+                0,
+                2
+              ],
+              "rotation": 180,
+              "scale": [
+                0.86,
+                0.74
+              ],
+              "z_index": 3,
+              "occlusion": "none"
+            },
+            "superhero_squad/1/star_cape": {
+              "anchor": "body",
+              "offset": [
+                9,
+                0
+              ],
+              "rotation": -90,
+              "scale": [
+                0.84,
+                0.94
               ],
               "z_index": 2,
               "occlusion": "none"
@@ -4679,6 +4819,62 @@
               ],
               "z_index": 2,
               "occlusion": "none"
+            },
+            "christmas_cozy/0/tree_hat": {
+              "anchor": "head",
+              "offset": [
+                -4,
+                -44
+              ],
+              "rotation": 2,
+              "scale": [
+                1,
+                1
+              ],
+              "z_index": 3,
+              "occlusion": "none"
+            },
+            "christmas_cozy/1/bell_collar": {
+              "anchor": "neck",
+              "offset": [
+                0,
+                8
+              ],
+              "rotation": 2,
+              "scale": [
+                1,
+                1
+              ],
+              "z_index": 2,
+              "occlusion": "none"
+            },
+            "superhero_squad/0/paw_shield_collar": {
+              "anchor": "neck",
+              "offset": [
+                0,
+                20
+              ],
+              "rotation": 2,
+              "scale": [
+                1,
+                1
+              ],
+              "z_index": 2,
+              "occlusion": "none"
+            },
+            "superhero_squad/1/mini_jetpack": {
+              "anchor": "back",
+              "offset": [
+                -164,
+                -12
+              ],
+              "rotation": -13,
+              "scale": [
+                1,
+                1
+              ],
+              "z_index": -1,
+              "occlusion": "none"
             }
           },
           "clips": {
@@ -6308,6 +6504,34 @@
                 1
               ],
               "z_index": 2,
+              "occlusion": "none"
+            },
+            "christmas_cozy/0/striped_scarf": {
+              "anchor": "neck",
+              "offset": [
+                -21,
+                24
+              ],
+              "rotation": -5,
+              "scale": [
+                1,
+                1
+              ],
+              "z_index": 2,
+              "occlusion": "none"
+            },
+            "superhero_squad/0/bolt_crest_band": {
+              "anchor": "head",
+              "offset": [
+                1,
+                -18
+              ],
+              "rotation": 0,
+              "scale": [
+                1,
+                0.72
+              ],
+              "z_index": 3,
               "occlusion": "none"
             }
           },
