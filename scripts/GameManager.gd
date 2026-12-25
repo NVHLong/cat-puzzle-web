@@ -145,7 +145,7 @@ func start_level(level_id: int) -> void:
 	if bg_controller:
 		bg_controller.set_theme_for_map(map_id, current_level_id)
 
-	is_hard = str(level_data.get("difficulty", "normal")) == "hard"
+	is_hard = bool(level_data.get("is_hard", false)) or str(level_data.get("difficulty", "normal")) in ["hard", "challenge"]
 	is_tutorial = bool(level_data.get("is_tutorial", false))
 	time_limit = float(level_data.get("time_limit", 0))
 	time_left = time_limit
