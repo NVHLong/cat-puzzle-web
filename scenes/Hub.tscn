@@ -31,9 +31,9 @@
 [ext_resource type="Texture2D" path="res://assets/ui/hub/polish/dock.webp" id="dock"]
 [ext_resource type="Texture2D" path="res://assets/ui/hub/polish/shop.webp" id="shop"]
 [ext_resource type="Texture2D" path="res://assets/ui/hub/polish/gacha.webp" id="gacha"]
-[ext_resource type="Texture2D" path="res://assets/ui/hub/polish/play.webp" id="play"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/polish/play_round.webp" id="play"]
 [ext_resource type="Texture2D" path="res://assets/ui/hub/polish/cats.webp" id="cats"]
-[ext_resource type="Texture2D" path="res://assets/ui/hub/polish/rank.webp" id="rank"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/polish/rank_clean.webp" id="rank"]
 [ext_resource type="Texture2D" path="res://assets/ui/hub/polish/fish_bar.webp" id="fish_bar"]
 [ext_resource type="Texture2D" path="res://assets/ui/hub/polish/ticket_bar.webp" id="ticket_bar"]
 [ext_resource type="Texture2D" path="res://assets/ui/hub/polish/dot.webp" id="dot"]
@@ -257,8 +257,8 @@ texture = ExtResource("rug")
 [node name="Cats" type="Node2D" parent="HomePage/RugGroup"]
 
 [node name="Calico" type="Node2D" parent="HomePage/RugGroup/Cats"]
-position = Vector2(219, 148)
-scale = Vector2(0.94, 0.94)
+position = Vector2(169, 207)
+scale = Vector2(0.89, 0.89)
 
 [node name="Shadow" type="Sprite2D" parent="HomePage/RugGroup/Cats/Calico"]
 position = Vector2(10, 3)
@@ -275,9 +275,9 @@ region_filter_clip_enabled = true
 
 [node name="Zzz" type="Label" parent="HomePage/RugGroup/Cats/Calico"]
 modulate = Color(1, 1, 1, 0)
-offset_left = -103
+offset_left = -47
 offset_top = -152
-offset_right = -21
+offset_right = 35
 offset_bottom = -102
 rotation = -0.25
 mouse_filter = 2
@@ -289,7 +289,7 @@ theme_override_constants/outline_size = 6
 text = "Zzz"
 
 [node name="Silver" type="Node2D" parent="HomePage/RugGroup/Cats"]
-position = Vector2(430, 160)
+position = Vector2(527, 230)
 scale = Vector2(0.58, 0.58)
 
 [node name="Shadow" type="Sprite2D" parent="HomePage/RugGroup/Cats/Silver"]
@@ -306,8 +306,8 @@ region_rect = Rect2(404, 1004, 400, 332)
 region_filter_clip_enabled = true
 
 [node name="Cream" type="Node2D" parent="HomePage/RugGroup/Cats"]
-position = Vector2(135, 324)
-scale = Vector2(0.735, 0.735)
+position = Vector2(352, 149)
+scale = Vector2(0.69, 0.69)
 
 [node name="Shadow" type="Sprite2D" parent="HomePage/RugGroup/Cats/Cream"]
 position = Vector2(10, 3)
@@ -323,7 +323,7 @@ region_rect = Rect2(260, 674, 256, 222)
 region_filter_clip_enabled = true
 
 [node name="Orange" type="Node2D" parent="HomePage/RugGroup/Cats"]
-position = Vector2(566, 341)
+position = Vector2(242, 393)
 scale = Vector2(0.66, 0.66)
 
 [node name="Shadow" type="Sprite2D" parent="HomePage/RugGroup/Cats/Orange"]
@@ -341,10 +341,10 @@ region_filter_clip_enabled = true
 
 [node name="Zzz" type="Label" parent="HomePage/RugGroup/Cats/Orange"]
 modulate = Color(1, 1, 1, 0)
-offset_left = -49
-offset_top = -307
-offset_right = 33
-offset_bottom = -257
+offset_left = 24
+offset_top = -240
+offset_right = 106
+offset_bottom = -190
 rotation = -0.25
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("font_Black")
@@ -355,7 +355,7 @@ theme_override_constants/outline_size = 9
 text = "Zzz"
 
 [node name="Midnight" type="Node2D" parent="HomePage/RugGroup/Cats"]
-position = Vector2(344, 351)
+position = Vector2(467, 372)
 scale = Vector2(0.725, 0.725)
 
 [node name="Shadow" type="Sprite2D" parent="HomePage/RugGroup/Cats/Midnight"]
@@ -737,7 +737,7 @@ script = ExtResource("script_HubButton")
 layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
-pivot_offset = Vector2(54, 112)
+pivot_offset = Vector2(54, 56)
 mouse_filter = 2
 expand_mode = 1
 texture = ExtResource("shop")
@@ -785,7 +785,7 @@ script = ExtResource("script_HubButton")
 layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
-pivot_offset = Vector2(54, 112)
+pivot_offset = Vector2(54, 56)
 mouse_filter = 2
 expand_mode = 1
 texture = ExtResource("gacha")
@@ -845,7 +845,7 @@ script = ExtResource("script_HubButton")
 layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
-pivot_offset = Vector2(84, 152)
+pivot_offset = Vector2(84, 76)
 stretch_mode = 5
 mouse_filter = 2
 expand_mode = 1
@@ -896,7 +896,7 @@ script = ExtResource("script_HubButton")
 layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
-pivot_offset = Vector2(54, 112)
+pivot_offset = Vector2(54, 56)
 mouse_filter = 2
 expand_mode = 1
 texture = ExtResource("cats")
@@ -944,7 +944,7 @@ script = ExtResource("script_HubButton")
 layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
-pivot_offset = Vector2(54, 112)
+pivot_offset = Vector2(54, 56)
 mouse_filter = 2
 expand_mode = 1
 texture = ExtResource("rank")
