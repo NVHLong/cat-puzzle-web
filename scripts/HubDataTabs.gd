@@ -1335,8 +1335,10 @@ func _relayout() -> void:
 		lbl.position = Vector2(0, ph * 0.25)
 		lbl.size = Vector2(pw, ph * 0.58)
 
-	# --- SHOP (5% more compact bookcase, lowered slightly; tabs centered between wall line and awning) ---
-	place_plaque.call(_shop_plaque_sh, _shop_plaque, _shop_plaque_lbl, 0.078)
+	# --- SHOP (5% more compact bookcase; plaque & tabs aligned identically with RANK/CATS straddling wall line) ---
+	place_plaque.call(_shop_plaque_sh, _shop_plaque, _shop_plaque_lbl, 0.088)
+	_shop_tabs_row.position = Vector2(0, vp.y * 0.228)
+	_shop_tabs_row.size = Vector2(vp.x, 54)
 
 	var sw := minf(vp.x * 0.89, 642.0)
 	var sh_top := vp.y * 0.308
@@ -1345,13 +1347,6 @@ func _relayout() -> void:
 	var shelf_y := vp.y - bottom_clearance - sh_h
 	_shop_shelf_holder.position = Vector2(cx - sw * 0.5, shelf_y)
 	_shop_shelf_holder.size = Vector2(sw, sh_h)
-
-	# Place BOOST / TICKET / SHARD tabs centered vertically between wall/floor horizon (~0.242) and awning top
-	var wall_line_y := vp.y * 0.242
-	var tabs_h := 50.0
-	var tabs_y := (wall_line_y + shelf_y) * 0.5 - tabs_h * 0.5
-	_shop_tabs_row.position = Vector2(0, tabs_y)
-	_shop_tabs_row.size = Vector2(vp.x, tabs_h)
 
 	if _shop_shelf_art != null:
 		_shop_shelf_art.position = Vector2.ZERO
