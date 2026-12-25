@@ -21,6 +21,8 @@ var _timer_rest: Vector2
 func _ready() -> void:
 	_timer_rest = _timer.scale
 	$Header/Pause.pressed.connect(pause_requested.emit)
+	for tool in [$Tools/Hint, $Tools/Wand, $Tools/Nip]:
+		tool.pressed.connect(func(): SoundManager.play_sfx("sfx_ui_click"))
 	$Tools/Hint.pressed.connect(hint_requested.emit)
 	$Tools/Wand.pressed.connect(wand_requested.emit)
 	$Tools/Nip.pressed.connect(catnip_requested.emit)

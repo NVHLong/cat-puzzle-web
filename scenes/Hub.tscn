@@ -18,7 +18,7 @@
 [ext_resource type="Texture2D" path="res://assets/backgrounds/corner_props/prop_moon_pillow.webp" id="moon_pillow"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/corner_props/prop_pink_slippers.webp" id="pink_slippers"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/corner_props/prop_yarn_basket.webp" id="yarn_basket"]
-[ext_resource type="Script" path="res://scripts/HubGacha.gd" id="script_HubGacha"]
+[ext_resource type="PackedScene" path="res://scenes/Gacha.tscn" id="gacha_scene"]
 [ext_resource type="Script" path="res://scripts/HubDataTabs.gd" id="script_HubDataTabs"]
 [ext_resource type="Shader" path="res://shaders/hub_sunlight.gdshader" id="light"]
 [ext_resource type="Texture2D" path="res://assets/backgrounds/atmosphere/l3_sunbeams_dust.webp" id="rays"]
@@ -520,14 +520,6 @@ mouse_filter = 2
 expand_mode = 1
 texture = ExtResource("yarn_basket")
 
-[node name="Gacha" type="Control" parent="."]
-layout_mode = 1
-anchor_right = 1
-anchor_bottom = 1
-mouse_filter = 2
-visible = false
-script = ExtResource("script_HubGacha")
-
 [node name="DataTabs" type="Control" parent="."]
 layout_mode = 1
 anchor_right = 1
@@ -977,9 +969,5 @@ text = "RANK"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Overlays" type="Control" parent="."]
-layout_mode = 1
-anchor_right = 1
-anchor_bottom = 1
-mouse_filter = 2
+[node name="Gacha" parent="." instance=ExtResource("gacha_scene")]
 visible = false

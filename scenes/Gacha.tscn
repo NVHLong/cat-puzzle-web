@@ -1,0 +1,716 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/candy.tres" id="theme"]
+[ext_resource type="Script" path="res://scripts/HubGacha.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/plaque_big.webp" id="plaque_big"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/home/rug_oval_lavender.webp" id="rug_oval_lavender"]
+[ext_resource type="Texture2D" path="res://assets/ui/props_themes/contact.tres" id="soft"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/cats/gacha_calico_sheet.webp" id="gacha_calico_sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/cats/gacha_cream_sheet.webp" id="gacha_cream_sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/gacha_base.webp" id="gacha_base"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/gacha_door.webp" id="gacha_door"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/gacha_knob.webp" id="gacha_knob"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/cap_purple.webp" id="cap_purple"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/cap_mint.webp" id="cap_mint"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/cap_pink.webp" id="cap_pink"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/cap_blue.webp" id="cap_blue"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/cap_gold.webp" id="cap_gold"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/glass_reflection.webp" id="glass_reflection"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/gacha_lid.webp" id="gacha_lid"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/fx/sparkle_gold.webp" id="sparkle_gold"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/fx/sparkle_white.webp" id="sparkle_white"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/icon_crown.webp" id="icon_crown"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/btn_info.webp" id="btn_info"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/icon_ticket.webp" id="icon_ticket"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/coin_fish.webp" id="coin_fish"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/reward_burst.webp" id="reward_burst"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/cap_open_bot.webp" id="cap_open_bot"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/cap_open_top.webp" id="cap_open_top"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/banner_wood.webp" id="banner_wood"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/gacha/card_sr.webp" id="card_sr"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/avatars/av_cream.webp" id="av_cream"]
+
+[sub_resource type="CanvasItemMaterial" id="Add"]
+blend_mode = 1
+
+[node name="Gacha" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Stage" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -360
+offset_top = -640
+offset_right = 360
+offset_bottom = 640
+mouse_filter = 2
+
+[node name="Sign" type="TextureRect" parent="Stage"]
+layout_mode = 1
+offset_left = 218
+offset_top = 108
+offset_right = 502
+offset_bottom = 237
+mouse_filter = 2
+texture = ExtResource("plaque_big")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Stage"]
+layout_mode = 1
+offset_left = 209
+offset_top = 151
+offset_right = 511
+offset_bottom = 215
+mouse_filter = 2
+theme_override_font_sizes/font_size = 43
+text = "GACHA"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(1, 0.976471, 0.937255, 1)
+
+[node name="Rug" type="TextureRect" parent="Stage"]
+layout_mode = 1
+offset_left = -6
+offset_top = 475
+offset_right = 726
+offset_bottom = 865
+mouse_filter = 2
+texture = ExtResource("rug_oval_lavender")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(1, 0.96, 0.98, 1)
+
+[node name="Shadow0" type="Sprite2D" parent="Stage"]
+texture = ExtResource("soft")
+position = Vector2(360, 765)
+scale = Vector2(2.7734375, 0.546875)
+modulate = Color(0.25, 0.12, 0.25, 0.42)
+
+[node name="Shadow1" type="Sprite2D" parent="Stage"]
+texture = ExtResource("soft")
+position = Vector2(139, 732)
+scale = Vector2(1.40625, 0.34375)
+modulate = Color(0.25, 0.12, 0.25, 0.42)
+
+[node name="Shadow2" type="Sprite2D" parent="Stage"]
+texture = ExtResource("soft")
+position = Vector2(583, 729)
+scale = Vector2(1.4765625, 0.3515625)
+modulate = Color(0.25, 0.12, 0.25, 0.42)
+
+[node name="Calico" type="Node2D" parent="Stage"]
+position = Vector2(143, 741)
+
+[node name="Cat" type="Sprite2D" parent="Stage/Calico"]
+position = Vector2(0, 0)
+scale = Vector2(1.12, 1.12)
+texture = ExtResource("gacha_calico_sheet")
+hframes = 4
+vframes = 3
+offset = Vector2(0, -105.6)
+
+[node name="Cream" type="Node2D" parent="Stage"]
+position = Vector2(576, 739)
+
+[node name="Cat" type="Sprite2D" parent="Stage/Cream"]
+position = Vector2(0, 0)
+scale = Vector2(1.12, 1.12)
+texture = ExtResource("gacha_cream_sheet")
+hframes = 4
+vframes = 3
+offset = Vector2(0, -105.6)
+
+[node name="Machine" type="Node2D" parent="Stage"]
+position = Vector2(360, 559)
+
+[node name="Base" type="Sprite2D" parent="Stage/Machine"]
+position = Vector2(0, 97)
+scale = Vector2(0.79, 0.79)
+texture = ExtResource("gacha_base")
+
+[node name="Door" type="Sprite2D" parent="Stage/Machine"]
+position = Vector2(0, 165)
+scale = Vector2(0.49, 0.49)
+texture = ExtResource("gacha_door")
+
+[node name="Dial" type="Sprite2D" parent="Stage/Machine"]
+position = Vector2(0, 62)
+scale = Vector2(0.64, 0.64)
+texture = ExtResource("gacha_knob")
+
+[node name="Dome" type="Panel" parent="Stage/Machine"]
+layout_mode = 1
+offset_left = -134
+offset_top = -262
+offset_right = 134
+offset_bottom = 6
+mouse_filter = 2
+theme_type_variation = &"Dome"
+theme = ExtResource("theme")
+
+[node name="Capsules" type="Node2D" parent="Stage/Machine"]
+position = Vector2(0, -128)
+
+[node name="Ball0" type="Sprite2D" parent="Stage/Machine/Capsules"]
+position = Vector2(-41, -65)
+scale = Vector2(0.59, 0.59)
+texture = ExtResource("cap_purple")
+rotation = -0.2618
+
+[node name="Ball1" type="Sprite2D" parent="Stage/Machine/Capsules"]
+position = Vector2(36, -57)
+scale = Vector2(0.59, 0.59)
+texture = ExtResource("cap_mint")
+rotation = 0.1745
+
+[node name="Ball2" type="Sprite2D" parent="Stage/Machine/Capsules"]
+position = Vector2(-95, -14)
+scale = Vector2(0.59, 0.59)
+texture = ExtResource("cap_pink")
+rotation = -0.4189
+
+[node name="Ball3" type="Sprite2D" parent="Stage/Machine/Capsules"]
+position = Vector2(88, -8)
+scale = Vector2(0.59, 0.59)
+texture = ExtResource("cap_blue")
+rotation = 0.3840
+
+[node name="Ball4" type="Sprite2D" parent="Stage/Machine/Capsules"]
+position = Vector2(-24, -10)
+scale = Vector2(0.59, 0.59)
+texture = ExtResource("cap_gold")
+rotation = -0.1571
+
+[node name="Ball5" type="Sprite2D" parent="Stage/Machine/Capsules"]
+position = Vector2(42, 10)
+scale = Vector2(0.59, 0.59)
+texture = ExtResource("cap_pink")
+rotation = 0.3316
+
+[node name="Ball6" type="Sprite2D" parent="Stage/Machine/Capsules"]
+position = Vector2(-79, 43)
+scale = Vector2(0.59, 0.59)
+texture = ExtResource("cap_mint")
+rotation = -0.3840
+
+[node name="Ball7" type="Sprite2D" parent="Stage/Machine/Capsules"]
+position = Vector2(-16, 63)
+scale = Vector2(0.59, 0.59)
+texture = ExtResource("cap_purple")
+rotation = 0.1571
+
+[node name="Ball8" type="Sprite2D" parent="Stage/Machine/Capsules"]
+position = Vector2(60, 68)
+scale = Vector2(0.59, 0.59)
+texture = ExtResource("cap_gold")
+rotation = 0.1047
+
+[node name="Ball9" type="Sprite2D" parent="Stage/Machine/Capsules"]
+position = Vector2(-45, 97)
+scale = Vector2(0.59, 0.59)
+texture = ExtResource("cap_blue")
+rotation = -0.1745
+
+[node name="Ball10" type="Sprite2D" parent="Stage/Machine/Capsules"]
+position = Vector2(16, 99)
+scale = Vector2(0.59, 0.59)
+texture = ExtResource("cap_pink")
+rotation = 0.2443
+
+[node name="Glass" type="Sprite2D" parent="Stage/Machine"]
+position = Vector2(0, -128)
+scale = Vector2(0.74, 0.74)
+texture = ExtResource("glass_reflection")
+material = SubResource("Add")
+modulate = Color(1, 1, 1, 0.32)
+
+[node name="Lid" type="Sprite2D" parent="Stage/Machine"]
+position = Vector2(0, -253)
+scale = Vector2(0.78, 0.78)
+texture = ExtResource("gacha_lid")
+
+[node name="Spark0" type="Sprite2D" parent="Stage"]
+position = Vector2(120, 411)
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("sparkle_gold")
+
+[node name="Spark1" type="Sprite2D" parent="Stage"]
+position = Vector2(156, 349)
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("sparkle_white")
+
+[node name="Spark2" type="Sprite2D" parent="Stage"]
+position = Vector2(598, 412)
+scale = Vector2(0.37, 0.37)
+texture = ExtResource("sparkle_gold")
+
+[node name="Spark3" type="Sprite2D" parent="Stage"]
+position = Vector2(559, 341)
+scale = Vector2(0.51, 0.51)
+texture = ExtResource("sparkle_white")
+
+[node name="Spark4" type="Sprite2D" parent="Stage"]
+position = Vector2(495, 270)
+scale = Vector2(0.26, 0.26)
+texture = ExtResource("sparkle_gold")
+
+[node name="Spark5" type="Sprite2D" parent="Stage"]
+position = Vector2(103, 801)
+scale = Vector2(0.31, 0.31)
+texture = ExtResource("sparkle_white")
+
+[node name="Spark6" type="Sprite2D" parent="Stage"]
+position = Vector2(635, 790)
+scale = Vector2(0.29, 0.29)
+texture = ExtResource("sparkle_gold")
+
+[node name="Counter" type="Panel" parent="Stage"]
+layout_mode = 1
+offset_left = 151
+offset_top = 819
+offset_right = 569
+offset_bottom = 887
+mouse_filter = 2
+theme_type_variation = &"Pill"
+
+[node name="Crown" type="TextureRect" parent="Stage"]
+layout_mode = 1
+offset_left = 124
+offset_top = 806
+offset_right = 216
+offset_bottom = 889
+mouse_filter = 2
+texture = ExtResource("icon_crown")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Pity" type="Label" parent="Stage"]
+layout_mode = 1
+offset_left = 220
+offset_top = 822
+offset_right = 533
+offset_bottom = 878
+mouse_filter = 2
+theme_override_font_sizes/font_size = 27
+text = "Lượt quay   12 / 40"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Info" type="TextureButton" parent="Stage"]
+layout_mode = 1
+offset_left = 573
+offset_top = 810
+offset_right = 661
+offset_bottom = 898
+ignore_texture_size = true
+stretch_mode = 5
+texture_normal = ExtResource("btn_info")
+
+[node name="Pull1" type="Button" parent="Stage"]
+layout_mode = 1
+offset_left = 44
+offset_top = 915
+offset_right = 350
+offset_bottom = 1022
+theme_type_variation = &"Mint"
+theme_override_font_sizes/font_size = 30
+mouse_default_cursor_shape = 2
+text = ""
+
+[node name="Gloss" type="Panel" parent="Stage/Pull1"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Caption" type="Label" parent="Stage/Pull1"]
+layout_mode = 1
+offset_left = 9
+offset_top = 17
+offset_right = 152
+offset_bottom = 85
+mouse_filter = 2
+theme_override_font_sizes/font_size = 31
+text = "Quay ×1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Stage/Pull1"]
+layout_mode = 1
+offset_left = 152
+offset_top = 22
+offset_right = 210
+offset_bottom = 80
+mouse_filter = 2
+texture = ExtResource("icon_ticket")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Price" type="Label" parent="Stage/Pull1"]
+layout_mode = 1
+offset_left = 211
+offset_top = 17
+offset_right = 293
+offset_bottom = 85
+mouse_filter = 2
+theme_override_font_sizes/font_size = 31
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pull5" type="Button" parent="Stage"]
+layout_mode = 1
+offset_left = 370
+offset_top = 915
+offset_right = 676
+offset_bottom = 1022
+theme_type_variation = &"Honey"
+theme_override_font_sizes/font_size = 30
+mouse_default_cursor_shape = 2
+text = ""
+
+[node name="Gloss" type="Panel" parent="Stage/Pull5"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Caption" type="Label" parent="Stage/Pull5"]
+layout_mode = 1
+offset_left = 9
+offset_top = 17
+offset_right = 152
+offset_bottom = 85
+mouse_filter = 2
+theme_override_font_sizes/font_size = 31
+text = "Quay ×5"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Stage/Pull5"]
+layout_mode = 1
+offset_left = 152
+offset_top = 22
+offset_right = 210
+offset_bottom = 80
+mouse_filter = 2
+texture = ExtResource("coin_fish")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Price" type="Label" parent="Stage/Pull5"]
+layout_mode = 1
+offset_left = 211
+offset_top = 17
+offset_right = 293
+offset_bottom = 85
+mouse_filter = 2
+theme_override_font_sizes/font_size = 31
+text = "950"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Balance" type="Label" parent="Stage"]
+layout_mode = 1
+offset_left = 44
+offset_top = 1023
+offset_right = 676
+offset_bottom = 1069
+mouse_filter = 2
+theme_override_font_sizes/font_size = 25
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Overlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.172549, 0.12549, 0.231373, 0.68)
+visible = false
+
+[node name="Center" type="Control" parent="Overlay"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -360
+offset_top = -640
+offset_right = 360
+offset_bottom = 640
+mouse_filter = 2
+
+[node name="Burst" type="Sprite2D" parent="Overlay/Center"]
+position = Vector2(360, 585)
+scale = Vector2(1.7, 2.75)
+texture = ExtResource("reward_burst")
+material = SubResource("Add")
+visible = false
+
+[node name="Ball" type="Node2D" parent="Overlay/Center"]
+position = Vector2(360, 584)
+visible = false
+
+[node name="Whole" type="Sprite2D" parent="Overlay/Center/Ball"]
+position = Vector2(0, 0)
+scale = Vector2(1.4, 1.4)
+texture = ExtResource("cap_gold")
+
+[node name="Bottom" type="Sprite2D" parent="Overlay/Center/Ball"]
+position = Vector2(0, 38)
+scale = Vector2(0.92, 0.92)
+texture = ExtResource("cap_open_bot")
+
+[node name="Top" type="Sprite2D" parent="Overlay/Center/Ball"]
+position = Vector2(0, -38)
+scale = Vector2(0.92, 0.92)
+texture = ExtResource("cap_open_top")
+
+[node name="Skip" type="Button" parent="Overlay/Center"]
+layout_mode = 1
+offset_left = 246
+offset_top = 1108
+offset_right = 474
+offset_bottom = 1198
+theme_type_variation = &"Cream"
+theme_override_font_sizes/font_size = 30
+mouse_default_cursor_shape = 2
+text = "Bỏ qua"
+
+[node name="Gloss" type="Panel" parent="Overlay/Center/Skip"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Prize" type="Control" parent="Overlay/Center"]
+layout_mode = 1
+offset_left = 0
+offset_top = 0
+offset_right = 720
+offset_bottom = 1280
+mouse_filter = 2
+pivot_offset = Vector2(360, 600)
+visible = false
+
+[node name="Banner" type="TextureRect" parent="Overlay/Center/Prize"]
+layout_mode = 1
+offset_left = 65
+offset_top = 144
+offset_right = 655
+offset_bottom = 324
+mouse_filter = 2
+texture = ExtResource("banner_wood")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Overlay/Center/Prize"]
+layout_mode = 1
+offset_left = 121
+offset_top = 162
+offset_right = 599
+offset_bottom = 251
+mouse_filter = 2
+theme_override_font_sizes/font_size = 41
+text = "QUÀ GACHA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Frame" type="TextureRect" parent="Overlay/Center/Prize"]
+layout_mode = 1
+offset_left = 137
+offset_top = 326
+offset_right = 583
+offset_bottom = 928
+mouse_filter = 2
+texture = ExtResource("card_sr")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Tag" type="Panel" parent="Overlay/Center/Prize"]
+layout_mode = 1
+offset_left = 292
+offset_top = 399
+offset_right = 428
+offset_bottom = 461
+mouse_filter = 2
+theme_type_variation = &"Berry"
+
+[node name="Rarity" type="Label" parent="Overlay/Center/Prize"]
+layout_mode = 1
+offset_left = 292
+offset_top = 398
+offset_right = 428
+offset_bottom = 458
+mouse_filter = 2
+theme_override_font_sizes/font_size = 33
+text = "SR"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cat" type="TextureRect" parent="Overlay/Center/Prize"]
+layout_mode = 1
+offset_left = 205
+offset_top = 470
+offset_right = 515
+offset_bottom = 718
+mouse_filter = 2
+texture = ExtResource("av_cream")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Overlay/Center/Prize"]
+layout_mode = 1
+offset_left = 164
+offset_top = 718
+offset_right = 556
+offset_bottom = 786
+mouse_filter = 2
+theme_override_font_sizes/font_size = 34
+text = "COZY BERET"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Bonus" type="Label" parent="Overlay/Center/Prize"]
+layout_mode = 1
+offset_left = 179
+offset_top = 787
+offset_right = 541
+offset_bottom = 849
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+text = "MỚI!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Spark0" type="Sprite2D" parent="Overlay/Center/Prize"]
+position = Vector2(108, 462)
+scale = Vector2(0.62, 0.62)
+texture = ExtResource("sparkle_gold")
+
+[node name="Spark1" type="Sprite2D" parent="Overlay/Center/Prize"]
+position = Vector2(607, 399)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("sparkle_white")
+
+[node name="Spark2" type="Sprite2D" parent="Overlay/Center/Prize"]
+position = Vector2(82, 570)
+scale = Vector2(0.62, 0.62)
+texture = ExtResource("sparkle_gold")
+
+[node name="Spark3" type="Sprite2D" parent="Overlay/Center/Prize"]
+position = Vector2(640, 640)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("sparkle_white")
+
+[node name="Spark4" type="Sprite2D" parent="Overlay/Center/Prize"]
+position = Vector2(103, 812)
+scale = Vector2(0.62, 0.62)
+texture = ExtResource("sparkle_gold")
+
+[node name="Spark5" type="Sprite2D" parent="Overlay/Center/Prize"]
+position = Vector2(605, 760)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("sparkle_white")
+
+[node name="Footer" type="Panel" parent="Overlay/Center/Prize"]
+layout_mode = 1
+offset_left = 278
+offset_top = 932
+offset_right = 442
+offset_bottom = 992
+mouse_filter = 2
+theme_type_variation = &"Pill"
+
+[node name="Index" type="Label" parent="Overlay/Center/Prize"]
+layout_mode = 1
+offset_left = 244
+offset_top = 928
+offset_right = 476
+offset_bottom = 992
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+text = "1 / 5"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="OK" type="Button" parent="Overlay/Center/Prize"]
+layout_mode = 1
+offset_left = 70
+offset_top = 1016
+offset_right = 335
+offset_bottom = 1116
+theme_type_variation = &"Cream"
+theme_override_font_sizes/font_size = 32
+mouse_default_cursor_shape = 2
+text = "Nhận"
+
+[node name="Gloss" type="Panel" parent="Overlay/Center/Prize/OK"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Again" type="Button" parent="Overlay/Center/Prize"]
+layout_mode = 1
+offset_left = 352
+offset_top = 1016
+offset_right = 650
+offset_bottom = 1116
+theme_type_variation = &"Mint"
+theme_override_font_sizes/font_size = 30
+mouse_default_cursor_shape = 2
+text = "Quay tiếp"
+
+[node name="Gloss" type="Panel" parent="Overlay/Center/Prize/Again"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Tickets" type="Label" parent="Overlay/Center/Prize"]
+layout_mode = 1
+offset_left = 40
+offset_top = 1126
+offset_right = 680
+offset_bottom = 1196
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(1, 0.98, 0.9, 1)

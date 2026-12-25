@@ -1,0 +1,244 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/candy.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/plaque_big.webp" id="plaque_big"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/icon_star_gold.webp" id="icon_star_gold"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/cats/cat_peek_calico.webp" id="cat_peek_calico"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/icon_fish.webp" id="icon_fish"]
+
+[node name="Victory" type="ColorRect"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+color = Color(0.172549, 0.12549, 0.231373, 0.58)
+
+[node name="Card" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -290
+offset_top = -316
+offset_right = 290
+offset_bottom = 386
+mouse_filter = 2
+theme_type_variation = &"Paper"
+pivot_offset = Vector2(290, 351)
+
+[node name="Sign" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 78
+offset_top = -111
+offset_right = 502
+offset_bottom = 80
+mouse_filter = 2
+texture = ExtResource("plaque_big")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Card"]
+layout_mode = 1
+offset_left = 85
+offset_top = -41
+offset_right = 495
+offset_bottom = 37
+mouse_filter = 2
+theme_override_font_sizes/font_size = 42
+text = "CHIẾN THẮNG"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(1, 0.976471, 0.937255, 1)
+
+[node name="Star0" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 90
+offset_top = 110
+offset_right = 214
+offset_bottom = 234
+mouse_filter = 2
+texture = ExtResource("icon_star_gold")
+expand_mode = 1
+stretch_mode = 5
+pivot_offset = Vector2(62, 62)
+rotation = -0.23
+
+[node name="Star1" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 216
+offset_top = 79
+offset_right = 364
+offset_bottom = 227
+mouse_filter = 2
+texture = ExtResource("icon_star_gold")
+expand_mode = 1
+stretch_mode = 5
+pivot_offset = Vector2(74, 74)
+rotation = 0
+
+[node name="Star2" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 366
+offset_top = 110
+offset_right = 490
+offset_bottom = 234
+mouse_filter = 2
+texture = ExtResource("icon_star_gold")
+expand_mode = 1
+stretch_mode = 5
+pivot_offset = Vector2(62, 62)
+rotation = 0.23
+
+[node name="Cat" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 64
+offset_top = 232
+offset_right = 227
+offset_bottom = 364
+mouse_filter = 2
+texture = ExtResource("cat_peek_calico")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Level" type="Label" parent="Card"]
+layout_mode = 1
+offset_left = 219
+offset_top = 237
+offset_right = 492
+offset_bottom = 300
+mouse_filter = 2
+theme_override_font_sizes/font_size = 40
+text = "LVL 7"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Points" type="Label" parent="Card"]
+layout_mode = 1
+offset_left = 219
+offset_top = 298
+offset_right = 492
+offset_bottom = 346
+mouse_filter = 2
+theme_override_font_sizes/font_size = 29
+text = "+680 PTS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Loot" type="Panel" parent="Card"]
+layout_mode = 1
+offset_left = 38
+offset_top = 354
+offset_right = 542
+offset_bottom = 456
+mouse_filter = 2
+theme_type_variation = &"Inset"
+
+[node name="Fish" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 71
+offset_top = 369
+offset_right = 166
+offset_bottom = 439
+mouse_filter = 2
+texture = ExtResource("icon_fish")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Card"]
+layout_mode = 1
+offset_left = 179
+offset_top = 357
+offset_right = 309
+offset_bottom = 449
+mouse_filter = 2
+theme_override_font_sizes/font_size = 40
+text = "+65"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Double" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 331
+offset_top = 361
+offset_right = 532
+offset_bottom = 449
+theme_type_variation = &"Honey"
+theme_override_font_sizes/font_size = 32
+mouse_default_cursor_shape = 2
+text = "×2"
+
+[node name="Gloss" type="Panel" parent="Card/Double"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Next" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 38
+offset_top = 473
+offset_right = 542
+offset_bottom = 569
+theme_type_variation = &"Mint"
+theme_override_font_sizes/font_size = 34
+mouse_default_cursor_shape = 2
+text = "Màn tiếp theo"
+
+[node name="Gloss" type="Panel" parent="Card/Next"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Retry" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 38
+offset_top = 585
+offset_right = 282
+offset_bottom = 673
+theme_type_variation = &"Cream"
+theme_override_font_sizes/font_size = 30
+mouse_default_cursor_shape = 2
+text = "Chơi lại"
+
+[node name="Gloss" type="Panel" parent="Card/Retry"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Map" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 298
+offset_top = 585
+offset_right = 542
+offset_bottom = 673
+theme_type_variation = &"Lilac"
+theme_override_font_sizes/font_size = 30
+mouse_default_cursor_shape = 2
+text = "Bản đồ"
+
+[node name="Gloss" type="Panel" parent="Card/Map"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"

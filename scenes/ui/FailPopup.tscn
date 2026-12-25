@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/candy.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/plaque_big.webp" id="plaque_big"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/cats/cat_peek_black.webp" id="cat_peek_black"]
+
+[node name="Fail" type="ColorRect"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+color = Color(0.172549, 0.12549, 0.231373, 0.58)
+
+[node name="Card" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -290
+offset_top = -267
+offset_right = 290
+offset_bottom = 337
+mouse_filter = 2
+theme_type_variation = &"Paper"
+pivot_offset = Vector2(290, 302)
+
+[node name="Sign" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 78
+offset_top = -111
+offset_right = 502
+offset_bottom = 80
+mouse_filter = 2
+texture = ExtResource("plaque_big")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Card"]
+layout_mode = 1
+offset_left = 85
+offset_top = -41
+offset_right = 495
+offset_bottom = 37
+mouse_filter = 2
+theme_override_font_sizes/font_size = 42
+text = "THỬ LẠI NHÉ"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(1, 0.976471, 0.937255, 1)
+
+[node name="Cat" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 199
+offset_top = 82
+offset_right = 381
+offset_bottom = 256
+mouse_filter = 2
+texture = ExtResource("cat_peek_black")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Reason" type="Label" parent="Card"]
+layout_mode = 1
+offset_left = 34
+offset_top = 261
+offset_right = 546
+offset_bottom = 325
+mouse_filter = 2
+theme_override_font_sizes/font_size = 34
+text = "Hết giờ rồi!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Revive" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 38
+offset_top = 355
+offset_right = 542
+offset_bottom = 455
+theme_type_variation = &"Mint"
+theme_override_font_sizes/font_size = 33
+mouse_default_cursor_shape = 2
+text = "Thêm 30 giây"
+
+[node name="Gloss" type="Panel" parent="Card/Revive"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Retry" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 38
+offset_top = 475
+offset_right = 282
+offset_bottom = 567
+theme_type_variation = &"Cream"
+theme_override_font_sizes/font_size = 30
+mouse_default_cursor_shape = 2
+text = "Chơi lại"
+
+[node name="Gloss" type="Panel" parent="Card/Retry"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Map" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 298
+offset_top = 475
+offset_right = 542
+offset_bottom = 567
+theme_type_variation = &"Lilac"
+theme_override_font_sizes/font_size = 30
+mouse_default_cursor_shape = 2
+text = "Bản đồ"
+
+[node name="Gloss" type="Panel" parent="Card/Map"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"

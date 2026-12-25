@@ -1,0 +1,213 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/candy.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/plaque_big.webp" id="plaque_big"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/btn_close.webp" id="btn_close"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/cats/cat_sleep_cream_beret.webp" id="cat_sleep_cream_beret"]
+[ext_resource type="Texture2D" path="res://assets/ui/status_fx/fx_zzz_cluster.webp" id="fx_zzz_cluster.webp"]
+
+[node name="Pause" type="ColorRect"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+color = Color(0.172549, 0.12549, 0.231373, 0.58)
+
+[node name="Card" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -290
+offset_top = -325
+offset_right = 290
+offset_bottom = 395
+mouse_filter = 2
+theme_type_variation = &"Paper"
+pivot_offset = Vector2(290, 360)
+
+[node name="Sign" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 78
+offset_top = -111
+offset_right = 502
+offset_bottom = 80
+mouse_filter = 2
+texture = ExtResource("plaque_big")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Card"]
+layout_mode = 1
+offset_left = 85
+offset_top = -41
+offset_right = 495
+offset_bottom = 37
+mouse_filter = 2
+theme_override_font_sizes/font_size = 42
+text = "TẠM DỪNG"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(1, 0.976471, 0.937255, 1)
+
+[node name="Close" type="TextureButton" parent="Card"]
+layout_mode = 1
+offset_left = 510
+offset_top = -26
+offset_right = 598
+offset_bottom = 62
+ignore_texture_size = true
+stretch_mode = 5
+texture_normal = ExtResource("btn_close")
+mouse_default_cursor_shape = 2
+
+[node name="Nap" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 151
+offset_top = 78
+offset_right = 423
+offset_bottom = 262
+mouse_filter = 2
+texture = ExtResource("cat_sleep_cream_beret")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Dream" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 352
+offset_top = 59
+offset_right = 441
+offset_bottom = 148
+mouse_filter = 2
+texture = ExtResource("fx_zzz_cluster.webp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BGM" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 38
+offset_top = 278
+offset_right = 282
+offset_bottom = 366
+theme_type_variation = &"Lilac"
+theme_override_font_sizes/font_size = 26
+mouse_default_cursor_shape = 2
+text = "BGM"
+
+[node name="Gloss" type="Panel" parent="Card/BGM"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="SFX" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 298
+offset_top = 278
+offset_right = 542
+offset_bottom = 366
+theme_type_variation = &"Mint"
+theme_override_font_sizes/font_size = 26
+mouse_default_cursor_shape = 2
+text = "SFX"
+
+[node name="Gloss" type="Panel" parent="Card/SFX"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Resume" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 38
+offset_top = 386
+offset_right = 542
+offset_bottom = 482
+theme_type_variation = &"Mint"
+theme_override_font_sizes/font_size = 35
+mouse_default_cursor_shape = 2
+text = "Tiếp tục"
+
+[node name="Gloss" type="Panel" parent="Card/Resume"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Retry" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 38
+offset_top = 498
+offset_right = 282
+offset_bottom = 586
+theme_type_variation = &"Cream"
+theme_override_font_sizes/font_size = 30
+mouse_default_cursor_shape = 2
+text = "Chơi lại"
+
+[node name="Gloss" type="Panel" parent="Card/Retry"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Map" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 298
+offset_top = 498
+offset_right = 542
+offset_bottom = 586
+theme_type_variation = &"Honey"
+theme_override_font_sizes/font_size = 30
+mouse_default_cursor_shape = 2
+text = "Bản đồ"
+
+[node name="Gloss" type="Panel" parent="Card/Map"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Home" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 38
+offset_top = 598
+offset_right = 542
+offset_bottom = 686
+theme_type_variation = &"Cream"
+theme_override_font_sizes/font_size = 28
+mouse_default_cursor_shape = 2
+text = "Về nhà"
+
+[node name="Gloss" type="Panel" parent="Card/Home"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"

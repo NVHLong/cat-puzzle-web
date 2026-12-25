@@ -1,0 +1,384 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/candy.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/plaque_big.webp" id="plaque_big"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/btn_close.webp" id="btn_close"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/icon_music.webp" id="icon_music"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/icon_sound.webp" id="icon_sound"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/icon_sun.webp" id="icon_sun"]
+[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/icon_globe.webp" id="icon_globe"]
+
+[node name="Settings" type="ColorRect"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+color = Color(0.172549, 0.12549, 0.231373, 0.58)
+
+[node name="Card" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -290
+offset_top = -316
+offset_right = 290
+offset_bottom = 386
+mouse_filter = 2
+theme_type_variation = &"Paper"
+pivot_offset = Vector2(290, 351)
+
+[node name="Sign" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 78
+offset_top = -111
+offset_right = 502
+offset_bottom = 80
+mouse_filter = 2
+texture = ExtResource("plaque_big")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Card"]
+layout_mode = 1
+offset_left = 85
+offset_top = -41
+offset_right = 495
+offset_bottom = 37
+mouse_filter = 2
+theme_override_font_sizes/font_size = 42
+text = "CÀI ĐẶT"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(1, 0.976471, 0.937255, 1)
+
+[node name="Close" type="TextureButton" parent="Card"]
+layout_mode = 1
+offset_left = 510
+offset_top = -26
+offset_right = 598
+offset_bottom = 62
+ignore_texture_size = true
+stretch_mode = 5
+texture_normal = ExtResource("btn_close")
+mouse_default_cursor_shape = 2
+
+[node name="BGMIcon" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 42
+offset_top = 83
+offset_right = 86
+offset_bottom = 127
+mouse_filter = 2
+texture = ExtResource("icon_music")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BGMText" type="Label" parent="Card"]
+layout_mode = 1
+offset_left = 102
+offset_top = 83
+offset_right = 332
+offset_bottom = 129
+mouse_filter = 2
+theme_override_font_sizes/font_size = 29
+text = "Nhạc nền"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BGMValue" type="Label" parent="Card"]
+layout_mode = 1
+offset_left = 323
+offset_top = 83
+offset_right = 411
+offset_bottom = 129
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+text = "85%"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BGM" type="HSlider" parent="Card"]
+layout_mode = 1
+offset_left = 25
+offset_top = 127
+offset_right = 422
+offset_bottom = 215
+theme_type_variation = &"Music"
+max_value = 1.0
+step = 0.01
+value = 0.85
+mouse_default_cursor_shape = 2
+
+[node name="BGMToggle" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 434
+offset_top = 115
+offset_right = 544
+offset_bottom = 203
+theme_type_variation = &"Mint"
+theme_override_font_sizes/font_size = 27
+mouse_default_cursor_shape = 2
+text = "Bật"
+
+[node name="Gloss" type="Panel" parent="Card/BGMToggle"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="SFXIcon" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 42
+offset_top = 222
+offset_right = 86
+offset_bottom = 266
+mouse_filter = 2
+texture = ExtResource("icon_sound")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SFXText" type="Label" parent="Card"]
+layout_mode = 1
+offset_left = 102
+offset_top = 222
+offset_right = 332
+offset_bottom = 268
+mouse_filter = 2
+theme_override_font_sizes/font_size = 29
+text = "Âm thanh"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SFXValue" type="Label" parent="Card"]
+layout_mode = 1
+offset_left = 323
+offset_top = 222
+offset_right = 411
+offset_bottom = 268
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+text = "85%"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SFX" type="HSlider" parent="Card"]
+layout_mode = 1
+offset_left = 25
+offset_top = 266
+offset_right = 422
+offset_bottom = 354
+theme_type_variation = &"Effects"
+max_value = 1.0
+step = 0.01
+value = 0.85
+mouse_default_cursor_shape = 2
+
+[node name="SFXToggle" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 434
+offset_top = 254
+offset_right = 544
+offset_bottom = 342
+theme_type_variation = &"Mint"
+theme_override_font_sizes/font_size = 27
+mouse_default_cursor_shape = 2
+text = "Bật"
+
+[node name="Gloss" type="Panel" parent="Card/SFXToggle"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Options" type="Panel" parent="Card"]
+layout_mode = 1
+offset_left = 28
+offset_top = 370
+offset_right = 552
+offset_bottom = 571
+mouse_filter = 2
+theme_type_variation = &"Inset"
+
+[node name="FXIcon" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 46
+offset_top = 397
+offset_right = 94
+offset_bottom = 445
+mouse_filter = 2
+texture = ExtResource("icon_sun")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FXText" type="Label" parent="Card"]
+layout_mode = 1
+offset_left = 104
+offset_top = 377
+offset_right = 304
+offset_bottom = 465
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+text = "Hiệu ứng"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LocaleIcon" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 46
+offset_top = 496
+offset_right = 94
+offset_bottom = 544
+mouse_filter = 2
+texture = ExtResource("icon_globe")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LocaleText" type="Label" parent="Card"]
+layout_mode = 1
+offset_left = 104
+offset_top = 476
+offset_right = 304
+offset_bottom = 564
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+text = "Ngôn ngữ"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FX" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 434
+offset_top = 377
+offset_right = 544
+offset_bottom = 465
+theme_type_variation = &"Mint"
+theme_override_font_sizes/font_size = 27
+mouse_default_cursor_shape = 2
+text = "Bật"
+
+[node name="Gloss" type="Panel" parent="Card/FX"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="VI" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 325
+offset_top = 476
+offset_right = 425
+offset_bottom = 564
+theme_type_variation = &"Honey"
+theme_override_font_sizes/font_size = 28
+mouse_default_cursor_shape = 2
+text = "VI"
+
+[node name="Gloss" type="Panel" parent="Card/VI"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="EN" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 437
+offset_top = 476
+offset_right = 537
+offset_bottom = 564
+theme_type_variation = &"Cream"
+theme_override_font_sizes/font_size = 28
+mouse_default_cursor_shape = 2
+text = "EN"
+
+[node name="Gloss" type="Panel" parent="Card/EN"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Dev" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 35
+offset_top = 587
+offset_right = 145
+offset_bottom = 675
+theme_type_variation = &"Lilac"
+theme_override_font_sizes/font_size = 24
+mouse_default_cursor_shape = 2
+text = "DEV"
+
+[node name="Gloss" type="Panel" parent="Card/Dev"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Reset" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 157
+offset_top = 587
+offset_right = 337
+offset_bottom = 675
+theme_type_variation = &"Cream"
+theme_override_font_sizes/font_size = 25
+mouse_default_cursor_shape = 2
+text = "Mặc định"
+
+[node name="Gloss" type="Panel" parent="Card/Reset"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"
+
+[node name="Done" type="Button" parent="Card"]
+layout_mode = 1
+offset_left = 350
+offset_top = 587
+offset_right = 545
+offset_bottom = 675
+theme_type_variation = &"Mint"
+theme_override_font_sizes/font_size = 32
+mouse_default_cursor_shape = 2
+text = "Xong"
+
+[node name="Gloss" type="Panel" parent="Card/Done"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18
+offset_top = 6
+offset_right = -18
+offset_bottom = 15
+mouse_filter = 2
+theme_type_variation = &"Gloss"

@@ -84,8 +84,6 @@ func set_biome(map_id: int) -> void:
 	biome_data = LevelData.get_biome(current_map_id) if has_node("/root/LevelData") else {}
 	_configure_particles_and_rays()
 	_apply_fx_toggle()
-	if has_node("/root/SoundManager"):
-		SoundManager.play_bgm(str(biome_data.get("bgm_id", "")))
 	queue_redraw()
 
 

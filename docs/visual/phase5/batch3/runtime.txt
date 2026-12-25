@@ -1,0 +1,35 @@
+Isolated profile, 720 x 1280. Audio driver Dummy. Visual QA waits for fanfare and fades music before shutdown.
+verifyimport  0 ERROR / 0 WARNING
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+verifyhead  0 ERROR / 0 WARNING
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+PASS BGM/SFX levels, save round trip, mute buses and locale
+PASS Gacha x1/skip, x5, catalog, insufficient funds, saved duplicates
+PASS Daily modal
+PASS level 1 sunny_cream waiting 2 countdown false
+PASS level 2 sunny_cream waiting 3 countdown false
+PASS level 3 cozy_lavender waiting 3 countdown false
+PASS level 4 cozy_lavender waiting 4 countdown false
+PASS level 5 matcha_balcony waiting 5 countdown false
+PASS level 6 matcha_balcony waiting 5 countdown false
+PASS level 7 starry_room waiting 5 countdown false
+PASS level 8 starry_room waiting 7 countdown true
+PASS level 9 starry_room waiting 7 countdown false
+PASS level 10 starry_room waiting 6 countdown true
+PASS inventory and touch size
+SFX ["sfx_ui_click", "sfx_gacha_dial_turn", "sfx_coin_collect", "sfx_cat_rotate", "sfx_cat_pickup", "sfx_cat_drop_bad", "sfx_cat_drop_ok", "sfx_cat_purr_happy", "sfx_cat_unhappy", "sfx_victory_fanfare"]
+PASS 10 SFX, fail, revive, victory, x2 guard, next
+PASS FX toggle
+PASS pause to Map with FX off
+
+verifyvisual  0 ERROR / 0 WARNING
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+HUB bgm_hub_cozy
+GACHA bgm_gacha_excited
+GAME bgm_gameplay_night
+PASS 720x1280 UI clicks, music players and draw
+
+launch  0 ERROR / 0 WARNING
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org

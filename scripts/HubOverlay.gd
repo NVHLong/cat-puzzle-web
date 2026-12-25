@@ -100,7 +100,6 @@ func set_active_page(page_key: String) -> void:
 	_active_page = page_key
 	$HomePage.visible = page_key == "home"
 	$Gacha.visible = page_key == "gacha"
-	$Overlays.visible = $Gacha.visible
 	_data_tabs.show_tab(page_key)
 	$TopBar/Yarn.visible = page_key != "home"
 	$BottomNav/Play.set_selected(page_key == "home")

@@ -422,7 +422,8 @@ func _check_hard_urgency() -> void:
 			SoundManager.set_hard_urgency(urgent)
 
 
-func _on_bg_theme_changed(_theme_id: String, sh_col: Color, cat_sh_alpha: float) -> void:
+func _on_bg_theme_changed(theme_id: String, sh_col: Color, cat_sh_alpha: float) -> void:
+	SoundManager.play_bgm(theme_id)
 	for c in cats:
 		if is_instance_valid(c):
 			c.shadow_color = sh_col
@@ -559,7 +560,7 @@ func _handle_pointer_move(screen_pos: Vector2, is_touch: bool) -> void:
 		_active_piece.set_anim_state(CatPiece.AnimState.HOVER_PICKUP)
 		_set_buddy_drag_pulse(_active_piece, true)
 		if has_node("/root/SoundManager"):
-			SoundManager.play_sfx("cat_pickup")
+			SoundManager.play_sfx("sfx_cat_pickup")
 		_evaluate_all_cats()
 		if _mat_drawer:
 			_mat_drawer.queue_redraw()
@@ -594,7 +595,7 @@ func _handle_pointer_up(_screen_pos: Vector2) -> void:
 func _handle_tap_rotate(piece: CatPiece) -> void:
 	piece.pet_taps += 1
 	if not piece.can_rotate():
-		# 1x1 & 2x2 never rotate: playful squish + meow feedback only
+		# 1x1 and 2x2 use a meow and squish on tap.
 		piece.set_anim_state(CatPiece.AnimState.ROTATE_POP)
 		if has_node("/root/SoundManager"):
 			SoundManager.play_meow(piece.shape_id)
@@ -604,8 +605,7 @@ func _handle_tap_rotate(piece: CatPiece) -> void:
 	var old_rot := piece.rotation_deg
 	piece.rotate_cw_90()
 	if has_node("/root/SoundManager"):
-		SoundManager.play_sfx("cat_rotate")
-		SoundManager.play_meow(piece.shape_id)
+		SoundManager.play_sfx("sfx_cat_rotate")
 
 	if piece.is_placed:
 		if _can_place_at(piece, piece.grid_pos):
@@ -616,7 +616,7 @@ func _handle_tap_rotate(piece: CatPiece) -> void:
 			piece.set_rotation_deg(old_rot)
 			piece.set_anim_state(CatPiece.AnimState.DROP_INVALID)
 			if has_node("/root/SoundManager"):
-				SoundManager.play_sfx("cat_drop_bad")
+				SoundManager.play_sfx("sfx_cat_drop_bad")
 	else:
 		_layout_tray_pieces(true)
 
@@ -629,8 +629,17 @@ func _handle_tap_rotate(piece: CatPiece) -> void:
 			"cat_id": piece.cat_id,
 			"rot": piece.rotation_deg,
 		})
-	_evaluate_all_cats()
+	var satisfied := _evaluate_all_cats()
+	if piece.is_placed and piece.rotation_deg != old_rot:
+		_play_mood(piece, satisfied)
 	_check_victory()
+
+
+func _play_mood(piece: CatPiece, newly_satisfied: bool) -> void:
+	if not piece.is_satisfied:
+		SoundManager.play_sfx("sfx_cat_unhappy")
+	elif newly_satisfied:
+		SoundManager.play_sfx("sfx_cat_purr_happy")
 
 
 func _update_drag_preview() -> void:
@@ -667,18 +676,18 @@ func _handle_drop_piece(piece: CatPiece) -> void:
 		_trigger_prop_land_reactions(piece)
 		_consume_hard_move()
 		if has_node("/root/SoundManager"):
-			SoundManager.play_sfx("cat_drop_ok")
+			SoundManager.play_sfx("sfx_cat_drop_ok")
 	else:
 		piece.is_placed = false
 		piece.grid_pos = Vector2i(-1, -1)
 		piece.set_anim_state(CatPiece.AnimState.DROP_INVALID)
 		if has_node("/root/SoundManager"):
-			SoundManager.play_sfx("cat_drop_bad")
+			SoundManager.play_sfx("sfx_cat_drop_bad")
 
 	_layout_tray_pieces(true)
 	var newly_satisfied := _evaluate_all_cats()
-	if valid and newly_satisfied and has_node("/root/SoundManager"):
-		SoundManager.play_sfx("cat_satisfy")
+	if valid:
+		_play_mood(piece, newly_satisfied)
 
 	if has_node("/root/AnalyticsManager"):
 		AnalyticsManager.track("piece_drop", {
@@ -922,7 +931,7 @@ func _check_victory() -> void:
 			biome_vfx.set_urgency_active(false)
 		if has_node("/root/SoundManager"):
 			SoundManager.set_hard_urgency(false)
-			SoundManager.play_sfx("victory_jingle")
+			SoundManager.play_sfx("sfx_victory_fanfare")
 
 		# Diagonal wave jump celebration (cell.x + cell.y)!
 		for c in cats:
@@ -968,7 +977,7 @@ func _trigger_fail(reason: String) -> void:
 		biome_vfx.set_urgency_active(false)
 	if has_node("/root/SoundManager"):
 		SoundManager.set_hard_urgency(false)
-		SoundManager.play_sfx("fail_soft")
+		SoundManager.play_sfx("sfx_cat_unhappy")
 
 	_record_skin_usage_end(false)
 	if has_node("/root/AnalyticsManager"):
@@ -1146,7 +1155,8 @@ func _apply_catnip_to_piece(piece: CatPiece) -> void:
 		SoundManager.play_sfx("booster_catnip")
 	if has_node("/root/AnalyticsManager"):
 		AnalyticsManager.track("booster_use", {"level_id": current_level_id, "booster": "catnip", "cat_id": piece.cat_id})
-	_evaluate_all_cats()
+	if _evaluate_all_cats():
+		SoundManager.play_sfx("sfx_cat_purr_happy")
 	_emit_hud_state()
 	_check_victory()
 
