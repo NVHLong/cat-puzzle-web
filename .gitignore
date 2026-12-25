@@ -1,4 +1,49 @@
-# Godot 4+ specific ignores
+# Godot caches and generated builds
 .godot/
+.import/
 /android/
-/sheet_plus/
+export.cfg
+export_credentials.cfg
+build/
+dist/
+*.pck
+*.wasm
+
+# Local sources, marketing and QA
+sheet_plus/
+raw_assets/
+store_kit/
+_qa_*
+qa_*.png
+qa_*.jpg
+qa_*.jpeg
+qa_*.webp
+*_qa.png
+*_qa.jpg
+*_qa.jpeg
+*_qa.webp
+docs/visual/**/qa_*.png
+docs/visual/**/qa_*.webp
+docs/visual/**/*_qa.png
+
+# Tools, credentials and OS files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+*.bak
+*.tmp
+*.orig
+*.rej
+*.swp
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini

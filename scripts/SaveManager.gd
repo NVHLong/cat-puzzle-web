@@ -7,6 +7,7 @@ signal currency_changed
 const SAVE_PATH := "user://save.json"
 
 var data: Dictionary = {}
+var _session_only := false
 
 
 func _ready() -> void:
@@ -61,18 +62,25 @@ func _default_data() -> Dictionary:
 
 
 func load_save() -> void:
+	# Keep the in-memory game playable when the browser blocks persistent storage.
+	if _session_only:
+		return
 	data = _default_data()
+	_session_only = OS.has_feature("web") and not OS.is_userfs_persistent()
+	if _session_only:
+		return
 	if not FileAccess.file_exists(SAVE_PATH):
 		save_data()
 		return
 	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if file == null:
+		_session_only = true
 		return
 	var text := file.get_as_text()
 	file.close()
-	var parsed: Variant = JSON.parse_string(text)
-	if parsed is Dictionary:
-		_merge_dict(data, parsed)
+	var parser := JSON.new()
+	if parser.parse(text) == OK and parser.data is Dictionary:
+		_merge_dict(data, parser.data)
 
 
 func _merge_dict(target: Dictionary, src: Dictionary) -> void:
@@ -84,11 +92,15 @@ func _merge_dict(target: Dictionary, src: Dictionary) -> void:
 
 
 func save_data() -> void:
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if file == null:
-		return
-	file.store_string(JSON.stringify(data, "\t"))
-	file.close()
+	if not _session_only:
+		var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+		if file == null:
+			_session_only = true
+		else:
+			file.store_string(JSON.stringify(data, "\t"))
+			file.flush()
+			_session_only = file.get_error() != OK
+			file.close()
 	save_changed.emit()
 
 
