@@ -9,7 +9,7 @@ const TABS := ["shop", "gacha", "cats", "rank"]
 
 @onready var _data_tabs: HubDataTabs = $DataTabs
 @onready var _nav: Control = $BottomNav
-@onready var _light: ColorRect = $Room/SunlightOverlay
+@onready var _light: ColorRect = $SunlightOverlay
 @onready var _cats: Node2D = $HomePage/RugGroup/Cats
 @onready var _curtain: TextureRect = $Room/Curtain
 @onready var _curtain_rest: float = _curtain.rotation
@@ -120,6 +120,17 @@ func set_active_page(page_key: String) -> void:
 	$BottomNav/Play.set_selected(page_key == "home")
 	for key in TABS:
 		_nav.get_node(key.capitalize()).set_selected(key == page_key)
+	# Only dim & push SunlightOverlay behind content on CATS tab; keep original brightness on SHOP/GACHA/PLAY/RANK
+	var is_cats := (page_key == "cats")
+	var sun_mat := _light.material as ShaderMaterial
+	if sun_mat != null:
+		sun_mat.set_shader_parameter("strength", 0.045 if is_cats else 0.14)
+	if is_cats:
+		move_child(_light, $Room.get_index() + 1)
+	else:
+		move_child(_light, _data_tabs.get_index() + 1)
+	if _dust_motes != null:
+		_dust_motes.modulate.a = 0.45 if is_cats else 1.0
 	refresh_currencies()
 
 

@@ -1731,7 +1731,19 @@ func _build_rank_page() -> void:
 	_rank_podium_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rank_podium_holder.add_child(_rank_podium_img)
 
-	# Trophy resting atop #1 podium center
+	# Warm golden radial halo behind trophy body (keeps trophy base cleanly seated on #1 wood)
+	var trophy_halo := _TrophyHalo.new()
+	trophy_halo.name = "TrophyHalo"
+	trophy_halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rank_podium_holder.add_child(trophy_halo)
+
+	# Flat warm brown contact shadow right under trophy base on #1 wood surface
+	var trophy_shadow := _TrophyContactShadow.new()
+	trophy_shadow.name = "TrophyShadow"
+	trophy_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rank_podium_holder.add_child(trophy_shadow)
+
+	# Trophy seated firmly atop #1 podium center
 	var trophy := TextureRect.new()
 	trophy.name = "Trophy"
 	trophy.texture = _tex(HUB_DIR + "icons/icon_trophy.webp")
@@ -1740,20 +1752,19 @@ func _build_rank_page() -> void:
 	trophy.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rank_podium_holder.add_child(trophy)
 
-	# Decorative sparkles floating around podium (using explicit size after expand_mode)
+	# 6 crisp pastel 4-pt sparkles twinkling gently around trophy & Top 3 (never blocking faces)
 	_rank_fx_items.clear()
 	var fx_defs := [
-		["fx/sparkle_gold.webp", Vector2(-92, -148), 28.0, 0.0],
-		["fx/sparkle_gold.webp", Vector2(72, -138), 24.0, 1.4],
-		["fx/confetti_pink.webp", Vector2(-118, -110), 20.0, 2.3],
-		["fx/star_purple.webp", Vector2(218, -32), 24.0, 0.8],
-		["fx/star_purple.webp", Vector2(-246, -18), 22.0, 3.0],
+		[Color("#FFD166"), Vector2(-88, -144), 22.0, 0.0],
+		[Color("#FF9EC4"), Vector2(82, -138), 18.0, 1.3],
+		[Color("#C5A3FF"), Vector2(-128, -96), 16.0, 2.4],
+		[Color("#FFD166"), Vector2(126, -90), 17.0, 0.7],
+		[Color("#FF9EC4"), Vector2(-238, -28), 16.0, 2.9],
+		[Color("#C5A3FF"), Vector2(236, -22), 18.0, 1.8],
 	]
 	for fd in fx_defs:
-		var sp := TextureRect.new()
-		sp.texture = _tex(HUB_DIR + str(fd[0]))
-		sp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		sp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var sp := _PastelSparkle.new()
+		sp.sparkle_color = fd[0]
 		var sz_f := float(fd[2])
 		sp.custom_minimum_size = Vector2(sz_f, sz_f)
 		sp.size = Vector2(sz_f, sz_f)
@@ -1761,7 +1772,7 @@ func _build_rank_page() -> void:
 		_rank_podium_holder.add_child(sp)
 		_rank_fx_items.append({"node": sp, "offset": fd[1], "phase": float(fd[3]), "sz": sz_f})
 
-	# 3 Podium avatar + medal + score pill slots (index 0=#1, 1=#2, 2=#3)
+	# 3 Podium circular clipped close-up avatar + opaque 2.5D medal + thick 2.5D score pill slots
 	_rank_podium_slots.clear()
 	for i in range(3):
 		var slot := Control.new()
@@ -1770,87 +1781,95 @@ func _build_rank_page() -> void:
 
 		var ring := Panel.new()
 		var rsb := StyleBoxFlat.new()
-		rsb.bg_color = Color("#E7F3FA") if i == 1 else Color("#FFF8EE")
-		rsb.border_color = Color("#D9A85B") if i == 0 else (Color("#9AAEC4") if i == 1 else Color("#B88055"))
+		rsb.bg_color = Color("#E6F2FA") if i == 1 else Color("#FFF8EE")
+		rsb.border_color = Color("#D99B38") if i == 0 else (Color("#8EA4BD") if i == 1 else Color("#B87648"))
 		rsb.set_border_width_all(4)
 		rsb.set_corner_radius_all(999)
-		rsb.shadow_color = Color("#4E3961", 0.22)
-		rsb.shadow_size = 4
+		rsb.shadow_color = Color("#5C403B", 0.20)
+		rsb.shadow_size = 5
 		rsb.shadow_offset = Vector2(0, 3)
 		ring.add_theme_stylebox_override("panel", rsb)
 		ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.add_child(ring)
 
+		# Strict circular clip mask so NO tail/ears/paws ever protrude outside the ring
+		var clip_c := Panel.new()
+		var cl_sb := StyleBoxFlat.new()
+		cl_sb.bg_color = Color.WHITE
+		cl_sb.set_corner_radius_all(999)
+		clip_c.add_theme_stylebox_override("panel", cl_sb)
+		clip_c.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+		clip_c.set_anchors_preset(Control.PRESET_FULL_RECT)
+		clip_c.offset_left = 4
+		clip_c.offset_top = 4
+		clip_c.offset_right = -4
+		clip_c.offset_bottom = -4
+		clip_c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ring.add_child(clip_c)
+
 		var av := TextureRect.new()
 		av.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		av.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ring.add_child(av)
+		clip_c.add_child(av)
 
-		var medal := TextureRect.new()
-		medal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		medal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		# Opaque crisp 2.5D medal (alpha = 1.0, bold #5C403B outline, ribbon tails on #1)
+		var medal := _RankMedalBadge.new()
+		medal.rank_idx = i
 		medal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.add_child(medal)
-
-		var m_lbl := Label.new()
-		m_lbl.text = str(i + 1)
-		m_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
-		m_lbl.offset_top = 10 if i == 0 else 2
-		m_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		m_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		m_lbl.add_theme_font_size_override("font_size", 22)
-		m_lbl.add_theme_color_override("font_color", Color("#7C4E16") if i == 0 else (Color("#4D5B6D") if i == 1 else Color("#6E3E1E")))
-		m_lbl.add_theme_color_override("font_outline_color", Color("#FFF8EE"))
-		m_lbl.add_theme_constant_override("outline_size", 2)
-		medal.add_child(m_lbl)
 
 		var pill := PanelContainer.new()
 		var psb := StyleBoxFlat.new()
 		psb.bg_color = Color("#FFF9EF")
-		psb.border_color = Color("#8D644C")
+		psb.border_color = Color("#5C403B")
 		psb.border_width_left = 2
 		psb.border_width_top = 2
 		psb.border_width_right = 2
-		psb.border_width_bottom = 4
+		psb.border_width_bottom = 5
 		psb.set_corner_radius_all(16)
 		psb.content_margin_left = 10
 		psb.content_margin_right = 10
-		psb.content_margin_top = 2
-		psb.content_margin_bottom = 3
+		psb.content_margin_top = 3
+		psb.content_margin_bottom = 4
+		psb.shadow_color = Color("#5C403B", 0.18)
+		psb.shadow_size = 4
+		psb.shadow_offset = Vector2(0, 2)
 		pill.add_theme_stylebox_override("panel", psb)
 		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.add_child(pill)
 
 		var sc_lbl := Label.new()
 		sc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		sc_lbl.add_theme_font_size_override("font_size", 21)
-		sc_lbl.add_theme_color_override("font_color", Color("#5C3D2E"))
+		if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres"):
+			sc_lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoBlack.tres"))
+		sc_lbl.add_theme_font_size_override("font_size", 22)
+		sc_lbl.add_theme_color_override("font_color", Color("#5C403B"))
 		pill.add_child(sc_lbl)
 
-		_rank_podium_slots.append({"slot": slot, "ring": ring, "av": av, "medal": medal, "pill": pill, "score": sc_lbl})
+		_rank_podium_slots.append({"slot": slot, "ring": ring, "clip": clip_c, "av": av, "medal": medal, "pill": pill, "score": sc_lbl})
 
-	# Leaderboard warm oak wood frame (matching Mockup 4!)
+	# Leaderboard warm oak wood frame (full-height docked cleanly above bottom nav)
 	_rank_list_frame = PanelContainer.new()
 	var lsb := StyleBoxFlat.new()
 	lsb.bg_color = Color("#DFB086")
-	lsb.border_color = Color("#8C5C3E")
+	lsb.border_color = Color("#5C403B")
 	lsb.border_width_left = 4
 	lsb.border_width_top = 4
 	lsb.border_width_right = 4
 	lsb.border_width_bottom = 8
 	lsb.set_corner_radius_all(26)
 	lsb.set_content_margin_all(14)
-	lsb.shadow_color = Color("#4E3961", 0.22)
+	lsb.shadow_color = Color("#5C403B", 0.20)
 	lsb.shadow_size = 6
-	lsb.shadow_offset = Vector2(0, 5)
+	lsb.shadow_offset = Vector2(0, 4)
 	_rank_list_frame.add_theme_stylebox_override("panel", lsb)
 	_rank_page.add_child(_rank_list_frame)
 
 	var inner_tray := PanelContainer.new()
 	var itsb := StyleBoxFlat.new()
 	itsb.bg_color = Color("#C29169")
-	itsb.border_color = Color("#8C5C3E")
+	itsb.border_color = Color("#7A4F36")
 	itsb.set_border_width_all(3)
 	itsb.set_corner_radius_all(18)
 	itsb.set_content_margin_all(10)
@@ -1858,6 +1877,7 @@ func _build_rank_page() -> void:
 	_rank_list_frame.add_child(inner_tray)
 
 	_rank_list_vbox = VBoxContainer.new()
+	_rank_list_vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_rank_list_vbox.add_theme_constant_override("separation", 10)
 	inner_tray.add_child(_rank_list_vbox)
 
@@ -1873,7 +1893,6 @@ func _refresh_rank() -> void:
 		var d: Dictionary = top_arr[i]
 		var s: Dictionary = _rank_podium_slots[i]
 		(s["av"] as TextureRect).texture = _tex(str(d["av"]))
-		(s["medal"] as TextureRect).texture = _tex(str(d["medal"]))
 		(s["score"] as Label).text = str(d["score"])
 
 	for ch in _rank_list_vbox.get_children():
@@ -1887,84 +1906,131 @@ func _refresh_rank() -> void:
 	if has_node("/root/SaveManager"):
 		you_score += SaveManager.get_total_stars() * 60
 	_add_rank_row(int(rd["you_rank"]), "YOU", you_score, HUB_DIR + "avatars/av_calico.webp", true)
-	if _rank_list_frame != null:
-		_rank_list_frame.size.y = 0.0
-		_rank_list_frame.call_deferred("reset_size")
 
 
 func _add_rank_row(rank_num: int, pname: String, score: int, av_path: String, is_you: bool) -> void:
 	var row := PanelContainer.new()
+	row.custom_minimum_size = Vector2(0, 68)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var rsb := StyleBoxFlat.new()
-	rsb.bg_color = Color("#C2ECD0") if is_you else Color("#FFF7EC")
-	rsb.border_color = Color("#5FA87A") if is_you else Color("#9B7254")
+	rsb.bg_color = Color("#C2ECD0") if is_you else Color("#FFFBF4")
+	rsb.border_color = Color("#4E9A6B") if is_you else Color("#8C644B")
 	rsb.border_width_left = 3
 	rsb.border_width_top = 3
 	rsb.border_width_right = 3
-	rsb.border_width_bottom = 5
+	rsb.border_width_bottom = 6
 	rsb.set_corner_radius_all(20)
 	rsb.content_margin_left = 14
 	rsb.content_margin_right = 14
-	rsb.content_margin_top = 5
-	rsb.content_margin_bottom = 6
+	rsb.content_margin_top = 6
+	rsb.content_margin_bottom = 8
+	rsb.shadow_color = Color("#5C403B", 0.14)
+	rsb.shadow_size = 4
+	rsb.shadow_offset = Vector2(0, 2)
 	row.add_theme_stylebox_override("panel", rsb)
 	_rank_list_vbox.add_child(row)
 
+	var row_wrap := Control.new()
+	row_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(row_wrap)
+
+	if is_you:
+		var r_gloss := Panel.new()
+		var rg_sb := StyleBoxFlat.new()
+		rg_sb.bg_color = Color(1.0, 1.0, 1.0, 0.36)
+		rg_sb.set_corner_radius_all(5)
+		r_gloss.add_theme_stylebox_override("panel", rg_sb)
+		r_gloss.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		r_gloss.offset_left = 4
+		r_gloss.offset_top = -1
+		r_gloss.offset_right = -4
+		r_gloss.offset_bottom = 5
+		r_gloss.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row_wrap.add_child(r_gloss)
+
 	var hb := HBoxContainer.new()
+	hb.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hb.alignment = BoxContainer.ALIGNMENT_CENTER
 	hb.add_theme_constant_override("separation", 12)
-	row.add_child(hb)
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row_wrap.add_child(hb)
 
 	var num_lbl := Label.new()
 	num_lbl.text = "#%d" % rank_num
-	num_lbl.custom_minimum_size = Vector2(54, 0)
-	num_lbl.add_theme_font_size_override("font_size", 22)
-	num_lbl.add_theme_color_override("font_color", Color("#4D352B"))
+	num_lbl.custom_minimum_size = Vector2(58, 0)
+	if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres"):
+		num_lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoBlack.tres"))
+	num_lbl.add_theme_font_size_override("font_size", 24)
+	num_lbl.add_theme_color_override("font_color", Color("#5C403B"))
 	hb.add_child(num_lbl)
 
+	# Circular clipped close-up avatar (zoomed on face)
 	var av_bg := Panel.new()
-	av_bg.custom_minimum_size = Vector2(46, 46)
+	av_bg.custom_minimum_size = Vector2(52, 52)
+	av_bg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var asb := StyleBoxFlat.new()
-	asb.bg_color = Color("#E8F2E8") if is_you else Color("#F5ECE2")
-	asb.border_color = Color("#709A7E") if is_you else Color("#9E7A60")
-	asb.set_border_width_all(2)
-	asb.set_corner_radius_all(27)
+	asb.bg_color = Color("#E8F7EC") if is_you else Color("#F6ECE2")
+	asb.border_color = Color("#5FA87A") if is_you else Color("#9E7A60")
+	asb.set_border_width_all(3)
+	asb.set_corner_radius_all(999)
 	av_bg.add_theme_stylebox_override("panel", asb)
 	hb.add_child(av_bg)
 
+	var av_clip := Panel.new()
+	var ac_sb := StyleBoxFlat.new()
+	ac_sb.bg_color = Color.WHITE
+	ac_sb.set_corner_radius_all(999)
+	av_clip.add_theme_stylebox_override("panel", ac_sb)
+	av_clip.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	av_clip.set_anchors_preset(Control.PRESET_FULL_RECT)
+	av_clip.offset_left = 3
+	av_clip.offset_top = 3
+	av_clip.offset_right = -3
+	av_clip.offset_bottom = -3
+	av_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	av_bg.add_child(av_clip)
+
 	var av := TextureRect.new()
 	av.texture = _tex(av_path)
-	av.set_anchors_preset(Control.PRESET_FULL_RECT)
-	av.offset_left = 4
-	av.offset_top = 4
-	av.offset_right = -4
-	av.offset_bottom = -4
 	av.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	av_bg.add_child(av)
+	av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	av.position = Vector2(-10, -8)
+	av.size = Vector2(66, 66)
+	av.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	av_clip.add_child(av)
 
 	var nm_lbl := Label.new()
 	nm_lbl.text = pname
 	nm_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nm_lbl.add_theme_font_size_override("font_size", 24)
-	nm_lbl.add_theme_color_override("font_color", Color("#4D352B"))
+	if ResourceLoader.exists("res://assets/fonts/NunitoExtraBold.tres"):
+		nm_lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoExtraBold.tres"))
+	nm_lbl.add_theme_font_size_override("font_size", 25)
+	nm_lbl.add_theme_color_override("font_color", Color("#5C403B"))
 	hb.add_child(nm_lbl)
 
 	var star_ic := TextureRect.new()
 	star_ic.texture = _tex(HUB_DIR + "icons/icon_star_gold.webp")
-	star_ic.custom_minimum_size = Vector2(30, 30)
+	star_ic.custom_minimum_size = Vector2(34, 34)
+	star_ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	star_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	star_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	hb.add_child(star_ic)
 
 	var sc_lbl := Label.new()
 	sc_lbl.text = str(score)
-	sc_lbl.add_theme_font_size_override("font_size", 24)
-	sc_lbl.add_theme_color_override("font_color", Color("#5C3D2E"))
+	if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres"):
+		sc_lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoBlack.tres"))
+	sc_lbl.add_theme_font_size_override("font_size", 25)
+	sc_lbl.add_theme_color_override("font_color", Color("#5C403B"))
 	hb.add_child(sc_lbl)
 
 	if is_you:
 		var chest := TextureRect.new()
 		chest.texture = _tex(HUB_DIR + "map/chest_closed.webp")
-		chest.custom_minimum_size = Vector2(44, 40)
+		chest.custom_minimum_size = Vector2(48, 44)
+		chest.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		chest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		chest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		hb.add_child(chest)
@@ -2107,26 +2173,37 @@ func _relayout() -> void:
 		_skins_root.size = Vector2(bw - c_left - c_right, bh - c_top - c_bot)
 		_relayout_skins_view()
 
-	# --- RANK (tight podium avatars/medals + snug oak frame with ZERO empty bottom gap) ---
+	# --- RANK (trophy seated firmly on #1 wood + contact shadow + close-up circular avatars + full oak list) ---
 	place_plaque.call(_rank_plaque_sh, _rank_plaque, _rank_plaque_lbl, 0.088)
 	_rank_tabs_row.position = Vector2(0, vp.y * 0.228)
 	_rank_tabs_row.size = Vector2(vp.x, 54)
 
-	var pod_w := minf(vp.x * 0.88, 620.0)
+	var pod_w := minf(vp.x * 0.85, 594.0)
 	var pod_h := pod_w * (180.0 / 380.0)
-	var pod_y := vp.y * 0.375
+	var pod_y := vp.y * 0.354
 	_rank_podium_holder.position = Vector2(cx, pod_y + pod_h * 0.5)
 	_rank_podium_img.size = Vector2(pod_w, pod_h)
 	_rank_podium_img.position = Vector2(-pod_w * 0.5, -pod_h * 0.5)
 
+	# Seat trophy base flush on top wooden surface of #1 column (y_norm ~0.08 of podium_wood)
+	var trophy_sz := 122.0
+	var surface_y := -pod_h * 0.5 + pod_h * 0.082
+	var trophy_halo: Control = _rank_podium_holder.get_node("TrophyHalo")
+	trophy_halo.size = Vector2(180, 160)
+	trophy_halo.position = Vector2(-90, surface_y - 140.0)
+
+	var trophy_sh: Control = _rank_podium_holder.get_node("TrophyShadow")
+	trophy_sh.size = Vector2(92, 22)
+	trophy_sh.position = Vector2(-46, surface_y - 11.0)
+
 	var trophy: TextureRect = _rank_podium_holder.get_node("Trophy")
-	trophy.size = Vector2(132, 132)
-	trophy.position = Vector2(-66, -pod_h * 0.5 - 110.0)
+	trophy.size = Vector2(trophy_sz, trophy_sz)
+	trophy.position = Vector2(-trophy_sz * 0.5, surface_y - trophy_sz * 0.968)
 
 	var slot_defs := [
-		{"pos": Vector2(0, -pod_h * 0.02), "ring_sz": 116.0, "medal_off": Vector2(-24, -84), "medal_sz": Vector2(48, 56), "pill_y": 56.0},
-		{"pos": Vector2(-pod_w * 0.335, -pod_h * 0.32), "ring_sz": 106.0, "medal_off": Vector2(-24, 34), "medal_sz": Vector2(48, 52), "pill_y": 82.0},
-		{"pos": Vector2(pod_w * 0.335, -pod_h * 0.25), "ring_sz": 106.0, "medal_off": Vector2(-24, 34), "medal_sz": Vector2(48, 52), "pill_y": 82.0},
+		{"pos": Vector2(0, pod_h * 0.05), "ring_sz": 114.0, "medal_off": Vector2(-24, -84), "medal_sz": Vector2(48, 52), "pill_y": 54.0},
+		{"pos": Vector2(-pod_w * 0.33, -pod_h * 0.28), "ring_sz": 102.0, "medal_off": Vector2(-22, 34), "medal_sz": Vector2(44, 44), "pill_y": 78.0},
+		{"pos": Vector2(pod_w * 0.33, -pod_h * 0.22), "ring_sz": 102.0, "medal_off": Vector2(-22, 34), "medal_sz": Vector2(44, 44), "pill_y": 78.0},
 	]
 	for i in range(3):
 		var sd: Dictionary = slot_defs[i]
@@ -2137,24 +2214,27 @@ func _relayout() -> void:
 		var ring: Panel = s["ring"]
 		ring.size = Vector2(rsz, rsz)
 		ring.position = Vector2(-rsz * 0.5, -rsz * 0.5)
+		# Zoom close-up on face inside circular clip mask
+		var inner_sz := rsz - 8.0
+		var zoom_sz := inner_sz * 1.38
 		var av: TextureRect = s["av"]
-		av.position = Vector2(6, 6)
-		av.size = Vector2(rsz - 12, rsz - 12)
-		var medal: TextureRect = s["medal"]
+		av.size = Vector2(zoom_sz, zoom_sz)
+		av.position = Vector2((inner_sz - zoom_sz) * 0.5, (inner_sz - zoom_sz) * 0.42)
+		var medal: Control = s["medal"]
 		var msz: Vector2 = sd["medal_sz"]
 		medal.custom_minimum_size = msz
 		medal.size = msz
 		medal.position = sd["medal_off"]
 		var pill: PanelContainer = s["pill"]
-		pill.size = Vector2(104, 38)
-		pill.position = Vector2(-52, float(sd["pill_y"]))
+		pill.size = Vector2(108, 40)
+		pill.position = Vector2(-54, float(sd["pill_y"]))
 
-	var lf_w := minf(vp.x * 0.92, 660.0)
-	var lf_y := pod_y + pod_h + 26.0
-	_rank_list_frame.custom_minimum_size = Vector2(lf_w, 0.0)
+	var lf_w := minf(vp.x * 0.92, 662.0)
+	var lf_y := pod_y + pod_h + 18.0
+	var lf_h := maxf(300.0, vp.y - nav_h - 10.0 - lf_y)
+	_rank_list_frame.custom_minimum_size = Vector2(lf_w, lf_h)
 	_rank_list_frame.position = Vector2(cx - lf_w * 0.5, lf_y)
-	_rank_list_frame.size = Vector2(lf_w, 0.0)
-	_rank_list_frame.reset_size()
+	_rank_list_frame.size = Vector2(lf_w, lf_h)
 
 
 func _process(delta: float) -> void:
@@ -2182,11 +2262,11 @@ func _process(delta: float) -> void:
 	if _active_tab != "rank":
 		return
 	for fx in _rank_fx_items:
-		var sp: TextureRect = fx["node"]
+		var sp: Control = fx["node"]
 		var off: Vector2 = fx["offset"]
 		var ph: float = float(fx["phase"])
-		sp.position = off + Vector2(sin(_time * 1.9 + ph) * 3.0, cos(_time * 2.2 + ph) * 4.0)
-		sp.modulate.a = 0.65 + 0.35 * sin(_time * 3.4 + ph)
+		sp.position = off + Vector2(sin(_time * 1.9 + ph) * 2.5, cos(_time * 2.2 + ph) * 3.0)
+		sp.modulate.a = 0.55 + 0.45 * sin(_time * 3.2 + ph)
 
 
 func _apply_album_claim_visual(state: String) -> void:
@@ -2524,3 +2604,91 @@ class _DashedPreviewBorder extends Control:
 			draw_line(Vector2(r.position.x, y), Vector2(r.position.x, y2), col, 2.5)
 			draw_line(Vector2(r.end.x, y), Vector2(r.end.x, y2), col, 2.5)
 			y += step
+
+
+class _TrophyHalo extends Control:
+	func _draw() -> void:
+		var c := Vector2(size.x * 0.5, size.y * 0.52)
+		var r := minf(size.x, size.y) * 0.48
+		draw_circle(c, r, Color(1.0, 0.90, 0.50, 0.14))
+		draw_circle(c, r * 0.74, Color(1.0, 0.93, 0.62, 0.20))
+		draw_circle(c, r * 0.48, Color(1.0, 0.97, 0.78, 0.24))
+
+
+class _TrophyContactShadow extends Control:
+	func _draw() -> void:
+		var c := size * 0.5
+		draw_set_transform(c, 0.0, Vector2(1.0, 0.30))
+		draw_circle(Vector2.ZERO, size.x * 0.48, Color("#5C403B", 0.22))
+		draw_circle(Vector2.ZERO, size.x * 0.34, Color("#5C403B", 0.32))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+class _PastelSparkle extends Control:
+	var sparkle_color := Color("#FFD166")
+	func _draw() -> void:
+		var c := size * 0.5
+		var r := minf(size.x, size.y) * 0.46
+		var ir := r * 0.28
+		var pts := PackedVector2Array([
+			c + Vector2(0, -r), c + Vector2(ir, -ir),
+			c + Vector2(r, 0), c + Vector2(ir, ir),
+			c + Vector2(0, r), c + Vector2(-ir, ir),
+			c + Vector2(-r, 0), c + Vector2(-ir, -ir),
+		])
+		draw_colored_polygon(pts, sparkle_color)
+		draw_circle(c, ir * 0.85, Color(1.0, 1.0, 1.0, 0.75))
+
+
+class _RankMedalBadge extends Control:
+	var rank_idx := 0
+	var _lbl: Label = null
+
+	func _ready() -> void:
+		_lbl = Label.new()
+		_lbl.text = str(rank_idx + 1)
+		_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_lbl.offset_bottom = -8 if rank_idx == 0 else -1
+		_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres"):
+			_lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoBlack.tres"))
+		_lbl.add_theme_font_size_override("font_size", 21 if rank_idx == 0 else 19)
+		_lbl.add_theme_color_override("font_color", Color.WHITE)
+		_lbl.add_theme_color_override("font_outline_color", Color("#5C403B"))
+		_lbl.add_theme_constant_override("outline_size", 5)
+		_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_lbl)
+
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		var cx := w * 0.5
+		var cy := (h - 8.0) * 0.5 if rank_idx == 0 else h * 0.5
+		var r := minf(w * 0.44, cy - 2.0)
+		# Two crisp little ribbon tails underneath gold medal #1
+		if rank_idx == 0:
+			var left_rib := PackedVector2Array([
+				Vector2(cx - r * 0.55, cy + r * 0.45),
+				Vector2(cx - r * 0.95, h - 1.0),
+				Vector2(cx - r * 0.35, h - 5.0),
+				Vector2(cx - r * 0.05, cy + r * 0.65),
+			])
+			var right_rib := PackedVector2Array([
+				Vector2(cx + r * 0.55, cy + r * 0.45),
+				Vector2(cx + r * 0.95, h - 1.0),
+				Vector2(cx + r * 0.35, h - 5.0),
+				Vector2(cx + r * 0.05, cy + r * 0.65),
+			])
+			draw_colored_polygon(left_rib, Color("#E86A7A"))
+			draw_colored_polygon(right_rib, Color("#E86A7A"))
+			draw_polyline(left_rib, Color("#5C403B"), 2.0, true)
+			draw_polyline(right_rib, Color("#5C403B"), 2.0, true)
+
+		var fill := Color("#FFD154") if rank_idx == 0 else (Color("#D6E4F0") if rank_idx == 1 else Color("#E59B6B"))
+		var rim := Color("#FFF3C2") if rank_idx == 0 else (Color("#F4F9FF") if rank_idx == 1 else Color("#F8C8A2"))
+		# Solid 100% opaque medal disc with crisp #5C403B border
+		draw_circle(Vector2(cx, cy + 2.0), r + 2.5, Color("#5C403B", 0.22))
+		draw_circle(Vector2(cx, cy), r + 2.5, Color("#5C403B"))
+		draw_circle(Vector2(cx, cy), r, fill)
+		draw_arc(Vector2(cx, cy), r * 0.78, 0.0, TAU, 24, rim, 2.0, true)
