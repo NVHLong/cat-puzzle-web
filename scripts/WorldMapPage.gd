@@ -5,51 +5,78 @@ signal back_pressed
 signal level_selected(level_id: int)
 
 const HUB_DIR := "res://assets/ui/hub/"
+const SHELF_DIR := "res://assets/ui/shelf/"
 const BG_FLOOR_DIR := "res://assets/backgrounds/floors/"
 const BG_PROP_DIR := "res://assets/backgrounds/corner_props/"
+const MAP_THEMES_DIR := "res://assets/ui/map_themes/"
 const SILHOUETTE_SHADOW_SHADER := preload("res://shaders/cat_silhouette_shadow.gdshader")
 
 const ROW_STEP := 152.0
-const TOP_PAD := 220.0
-const BOTTOM_PAD := 180.0
+const TOP_PAD := 250.0
+const BOTTOM_PAD := 190.0
 const THEME_CYCLE := ["sunny_cream", "cozy_lavender", "matcha_balcony", "starry_room"]
 
+# Distinct non-repeating prop sets per zone (no duplicated slippers/blankets across adjacent views)
 const THEME_VISUALS := {
 	"sunny_cream": {
 		"name_vi": "Phòng Nắng Sớm",
 		"name_en": "Sunny Cream",
+		"hand_bg": MAP_THEMES_DIR + "map_sunny_cream.webp",
 		"floor": BG_FLOOR_DIR + "floor_sunny_cream.webp",
 		"tint": Color("#FFEAD0"),
 		"blend": Color("#F5D8B6"),
-		"banner_bg": Color("#FFF4DB"),
-		"props": [BG_PROP_DIR + "prop_fern_pot.webp", BG_PROP_DIR + "prop_yarn_basket.webp", BG_PROP_DIR + "prop_pink_slippers.webp"],
+		"ribbon_bg": Color("#FDE4B0"),
+		"ribbon_fold": Color("#D9B273"),
+		"divider_style": "wood_wave",
+		"props": [
+			{"tex": BG_PROP_DIR + "prop_yarn_basket.webp", "rel_idx": 1, "side": -1, "size": 96.0},
+			{"tex": BG_PROP_DIR + "prop_pink_slippers.webp", "rel_idx": 3, "side": 1, "size": 88.0},
+		],
 	},
 	"cozy_lavender": {
 		"name_vi": "Phòng Oải Hương",
 		"name_en": "Cozy Lavender",
+		"hand_bg": MAP_THEMES_DIR + "map_cozy_lavender.webp",
 		"floor": BG_FLOOR_DIR + "floor_cozy_lavender.webp",
 		"tint": Color("#EFE3FA"),
 		"blend": Color("#DECBE8"),
-		"banner_bg": Color("#F5EAFF"),
-		"props": [BG_PROP_DIR + "prop_folded_blanket.webp", BG_PROP_DIR + "prop_moon_pillow.webp", BG_PROP_DIR + "prop_pink_slippers.webp"],
+		"ribbon_bg": Color("#E6D5FA"),
+		"ribbon_fold": Color("#BEA4DE"),
+		"divider_style": "rug_scallop",
+		"props": [
+			{"tex": BG_PROP_DIR + "prop_folded_blanket.webp", "rel_idx": 2, "side": -1, "size": 98.0},
+			{"tex": BG_PROP_DIR + "prop_cream_curtain.webp", "rel_idx": 4, "side": 1, "size": 108.0, "no_oval": true},
+		],
 	},
 	"matcha_balcony": {
 		"name_vi": "Ban Công Matcha",
 		"name_en": "Matcha Balcony",
+		"hand_bg": MAP_THEMES_DIR + "map_matcha_balcony.webp",
 		"floor": BG_FLOOR_DIR + "floor_matcha_balcony.webp",
-		"tint": Color("#E2F3E4"),
-		"blend": Color("#CBE6CF"),
-		"banner_bg": Color("#E8FAEB"),
-		"props": [BG_PROP_DIR + "prop_monstera_leaves.webp", BG_PROP_DIR + "prop_fern_pot.webp", BG_PROP_DIR + "prop_yarn_basket.webp"],
+		"tint": Color("#E1F2E3"),
+		"blend": Color("#C7E3CB"),
+		"ribbon_bg": Color("#C9EDD3"),
+		"ribbon_fold": Color("#94C7A3"),
+		"divider_style": "leaf_sill",
+		"props": [
+			{"tex": BG_PROP_DIR + "prop_monstera_leaves.webp", "rel_idx": 1, "side": -1, "size": 104.0},
+			{"tex": BG_PROP_DIR + "prop_fern_pot.webp", "rel_idx": 3, "side": 1, "size": 96.0},
+		],
 	},
 	"starry_room": {
 		"name_vi": "Phòng Đêm Sao",
 		"name_en": "Starry Room",
+		"hand_bg": MAP_THEMES_DIR + "map_starry_room.webp",
 		"floor": BG_FLOOR_DIR + "floor_starry_room.webp",
-		"tint": Color("#CBD3F5"),
-		"blend": Color("#B6C0E8"),
-		"banner_bg": Color("#E7ECFF"),
-		"props": [BG_PROP_DIR + "prop_star_lamp.webp", BG_PROP_DIR + "prop_moon_pillow.webp", BG_PROP_DIR + "prop_folded_blanket.webp"],
+		"tint": Color("#C7D0F2"),
+		"blend": Color("#B0BCE6"),
+		"ribbon_bg": Color("#D0D9FF"),
+		"ribbon_fold": Color("#9DA9E0"),
+		"divider_style": "cloud_puff",
+		"props": [
+			{"tex": BG_PROP_DIR + "prop_moon_pillow.webp", "rel_idx": 1, "side": -1, "size": 96.0},
+			{"tex": BG_PROP_DIR + "prop_star_lamp.webp", "rel_idx": 3, "side": 1, "size": 86.0, "bedside_table": true},
+		],
 	},
 }
 
@@ -172,6 +199,13 @@ func _build_shell() -> void:
 	_tooltip_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.add_child(_tooltip_layer)
 
+	# Soft warm side vignette overlay for cozy room depth
+	var vig := _SideVignetteLayer.new()
+	vig.name = "SideVignette"
+	vig.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(vig)
+
 	_build_top_bar()
 
 
@@ -256,7 +290,7 @@ func _build_top_bar() -> void:
 	_plaque_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plaque.add_child(_plaque_lbl)
 
-	# Unified Fish pill + Dynamic Star counter pill (NO chest icon below!)
+	# Unified Fish pill + Dynamic Star counter pill (clean top-right, NO static chest)
 	var f_pill := _make_hud_pill(HUB_DIR + "polish/fish.webp", "0", true)
 	f_pill.name = "MapFishPill"
 	f_pill.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -335,7 +369,7 @@ func _resolve_theme_key(lv_data: Dictionary, idx: int) -> String:
 
 func _node_center_for_index(idx: int, total_h: float, vp_w: float) -> Vector2:
 	var y := total_h - BOTTOM_PAD - float(idx) * ROW_STEP
-	var x_norm := 0.50 + 0.24 * sin(float(idx) * 0.88 + 0.35)
+	var x_norm := 0.50 + 0.23 * sin(float(idx) * 0.88 + 0.35)
 	return Vector2(x_norm * vp_w, y)
 
 
@@ -363,7 +397,6 @@ func _rebuild_map_content(auto_scroll: bool = true) -> void:
 	for layer in [_bg_layer, _props_layer, _nodes_layer, _chests_layer, _tooltip_layer]:
 		layer.size = Vector2(vp.x, total_h)
 
-	# 1. Group contiguous theme zones (auto-cycles 4 themes when scaling to 50/100+ levels)
 	var zones: Array[Dictionary] = []
 	for i in range(ids.size()):
 		var lv_id := ids[i]
@@ -378,7 +411,9 @@ func _rebuild_map_content(auto_scroll: bool = true) -> void:
 	for i in range(ids.size()):
 		pts.append(_node_center_for_index(i, total_h, vp.x))
 
-	# 2. Build tiled floor bands + soft vertical gradient transitions + reusable props
+	var font_black: Font = load("res://assets/fonts/NunitoBlack.tres") if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres") else ThemeDB.fallback_font
+
+	# 1. Zone floor bands (use hand-painted map_themes if present, else upgraded seamless floor)
 	for zi in range(zones.size()):
 		var z := zones[zi]
 		var tkey: String = z["theme"]
@@ -388,67 +423,98 @@ func _rebuild_map_content(auto_scroll: bool = true) -> void:
 
 		var y_bot: float = total_h if zi == 0 else (pts[si].y + ROW_STEP * 0.50)
 		var y_top: float = 0.0 if zi == zones.size() - 1 else (pts[ei].y - ROW_STEP * 0.50)
+		var band_h := maxf(20.0, y_bot - y_top + 4.0)
 
+		var hand_tex := _tex(str(vis.get("hand_bg", "")))
 		var floor_tr := TextureRect.new()
-		floor_tr.texture = _tex(str(vis["floor"]))
+		if hand_tex != null:
+			floor_tr.texture = hand_tex
+			floor_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		else:
+			floor_tr.texture = _tex(str(vis["floor"]))
+			floor_tr.stretch_mode = TextureRect.STRETCH_TILE
+			floor_tr.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+			floor_tr.modulate = vis["tint"]
 		floor_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		floor_tr.stretch_mode = TextureRect.STRETCH_TILE
-		floor_tr.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		floor_tr.modulate = vis["tint"]
 		floor_tr.position = Vector2(0.0, y_top)
-		floor_tr.size = Vector2(vp.x, maxf(10.0, y_bot - y_top + 2.0))
+		floor_tr.size = Vector2(vp.x, band_h)
 		floor_tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_bg_layer.add_child(floor_tr)
 
-		# Reusable lightweight props along edges opposite the winding path
-		var prop_list: Array = vis["props"]
-		for pi in range(si, ei + 1):
-			if (pi - si) % 2 != 0:
-				continue
-			var ptex := _tex(str(prop_list[(pi / 2) % prop_list.size()]))
+		# Starry Room hanging fairy-light garland at top of zone
+		if tkey == "starry_room":
+			var garland := _StarryGarland.new()
+			garland.position = Vector2(0.0, y_top + 104.0)
+			garland.size = Vector2(vp.x, 90.0)
+			garland.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_props_layer.add_child(garland)
+
+		# Distinct non-repeating props per zone with soft oval contact shadows
+		var prop_defs: Array = vis["props"]
+		for pd in prop_defs:
+			var ptex := _tex(str(pd["tex"]))
 			if ptex == null:
 				continue
-			var node_p := pts[pi]
-			var place_left := node_p.x > vp.x * 0.5
-			var px := (vp.x * 0.13) if place_left else (vp.x * 0.87)
-			var py := node_p.y + (18.0 if (pi % 4 == 0) else -14.0)
-			var psz := Vector2(96.0, 96.0)
+			var target_i := clampi(si + int(pd["rel_idx"]), si, ei)
+			var node_p := pts[target_i]
+			var side := int(pd["side"])
+			var psz := float(pd.get("size", 94.0))
+			var px := (vp.x * 0.14) if side < 0 else (vp.x * 0.86)
+			# Push slightly away if node happens to be on same side
+			if (side < 0 and node_p.x < vp.x * 0.42) or (side > 0 and node_p.x > vp.x * 0.58):
+				px = (vp.x * 0.86) if side < 0 else (vp.x * 0.14)
+			var py := node_p.y + 8.0
 
-			var sh := TextureRect.new()
-			sh.texture = ptex
-			sh.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			sh.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			sh.material = _make_shadow_mat(0.20)
-			sh.size = psz
-			sh.position = Vector2(px - psz.x * 0.5 + 6.0, py - psz.y * 0.5 + 8.0)
-			sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_props_layer.add_child(sh)
+			if bool(pd.get("bedside_table", false)):
+				# Ground the bedside lamp on a cute 2.5D wooden bedside table (never floating!)
+				var tbl := _BedsideTable25D.new()
+				tbl.size = Vector2(104.0, 96.0)
+				tbl.position = Vector2(px - 52.0, py - 8.0)
+				tbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				_props_layer.add_child(tbl)
+				py -= 42.0
+			elif not bool(pd.get("no_oval", false)):
+				var oval := _ContactOvalShadow.new()
+				oval.size = Vector2(psz * 0.92, psz * 0.30)
+				oval.position = Vector2(px - oval.size.x * 0.5 + 2.0, py + psz * 0.28)
+				oval.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				_props_layer.add_child(oval)
 
 			var pr := TextureRect.new()
 			pr.texture = ptex
 			pr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			pr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			pr.size = psz
-			pr.position = Vector2(px - psz.x * 0.5, py - psz.y * 0.5)
+			pr.size = Vector2(psz, psz)
+			pr.position = Vector2(px - psz * 0.5, py - psz * 0.5)
 			pr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_props_layer.add_child(pr)
 
-		# Soft vertical blend + cozy zone ribbon banner at boundary with lower zone
+	# 2. Tall soft 200px gradient transitions + curved decorative dividers + 2.5D swallowtail zone ribbons
+	for zi in range(zones.size()):
+		var z := zones[zi]
+		var tkey: String = z["theme"]
+		var vis: Dictionary = THEME_VISUALS[tkey]
+		var si: int = z["start_i"]
+		var y_bot: float = total_h if zi == 0 else (pts[si].y + ROW_STEP * 0.50)
+
 		if zi > 0:
 			var lower_vis: Dictionary = THEME_VISUALS[zones[zi - 1]["theme"]]
 			var grad := Gradient.new()
-			grad.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
-			var c_top: Color = vis["blend"]
-			var c_bot: Color = lower_vis["blend"]
+			grad.offsets = PackedFloat32Array([0.0, 0.32, 0.50, 0.68, 1.0])
+			var ct: Color = vis["blend"]
+			var cb: Color = lower_vis["blend"]
+			var cm := Color((ct.r + cb.r) * 0.5, (ct.g + cb.g) * 0.5, (ct.b + cb.b) * 0.5, 0.92)
 			grad.colors = PackedColorArray([
-				Color(c_top.r, c_top.g, c_top.b, 0.0),
-				Color((c_top.r + c_bot.r) * 0.5, (c_top.g + c_bot.g) * 0.5, (c_top.b + c_bot.b) * 0.5, 0.82),
-				Color(c_bot.r, c_bot.g, c_bot.b, 0.0),
+				Color(ct.r, ct.g, ct.b, 0.0),
+				Color(ct.r, ct.g, ct.b, 0.68),
+				cm,
+				Color(cb.r, cb.g, cb.b, 0.68),
+				Color(cb.r, cb.g, cb.b, 0.0),
 			])
 			var gtex := GradientTexture2D.new()
 			gtex.gradient = grad
 			gtex.width = 16
-			gtex.height = 128
+			gtex.height = 200
 			gtex.fill = GradientTexture2D.FILL_LINEAR
 			gtex.fill_from = Vector2(0.5, 0.0)
 			gtex.fill_to = Vector2(0.5, 1.0)
@@ -456,46 +522,46 @@ func _rebuild_map_content(auto_scroll: bool = true) -> void:
 			blend_rect.texture = gtex
 			blend_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			blend_rect.stretch_mode = TextureRect.STRETCH_SCALE
-			blend_rect.position = Vector2(0.0, y_bot - 64.0)
-			blend_rect.size = Vector2(vp.x, 128.0)
+			blend_rect.position = Vector2(0.0, y_bot - 100.0)
+			blend_rect.size = Vector2(vp.x, 200.0)
 			blend_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_bg_layer.add_child(blend_rect)
 
-		# Zone pill badge near bottom of each zone
-		var banner := PanelContainer.new()
-		var bsb := StyleBoxFlat.new()
-		bsb.bg_color = vis["banner_bg"]
-		bsb.border_color = Color("#7A5848")
-		bsb.set_border_width_all(2)
-		bsb.border_width_bottom = 4
-		bsb.set_corner_radius_all(16)
-		bsb.content_margin_left = 14
-		bsb.content_margin_right = 14
-		bsb.content_margin_top = 4
-		bsb.content_margin_bottom = 4
-		bsb.shadow_color = Color("#5A426E", 0.18)
-		bsb.shadow_size = 4
-		bsb.shadow_offset = Vector2(0, 2)
-		banner.add_theme_stylebox_override("panel", bsb)
-		banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var divider := _ZoneTransitionDecor.new()
+			divider.style = str(vis["divider_style"])
+			divider.top_color = ct
+			divider.bot_color = cb
+			divider.position = Vector2(0.0, y_bot - 28.0)
+			divider.size = Vector2(vp.x, 56.0)
+			divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_bg_layer.add_child(divider)
+
+		# 2.5D Swallowtail Ribbon Zone Banner (never overlaps nodes; sits cleanly at boundary)
+		var rib := _ZoneRibbonBanner.new()
+		rib.fill_color = vis["ribbon_bg"]
+		rib.fold_color = vis["ribbon_fold"]
+		rib.size = Vector2(246.0, 42.0)
+		var rib_y := (y_bot - 24.0) if zi > 0 else (total_h - 68.0)
+		rib.position = Vector2(vp.x * 0.5 - rib.size.x * 0.5, rib_y)
+		rib.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_props_layer.add_child(rib)
+
 		var blbl := Label.new()
+		blbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		blbl.offset_bottom = -4.0
 		blbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		if ResourceLoader.exists("res://assets/fonts/NunitoExtraBold.tres"):
-			blbl.add_theme_font_override("font", load("res://assets/fonts/NunitoExtraBold.tres"))
-		blbl.add_theme_font_size_override("font_size", 16)
+		blbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		blbl.add_theme_font_override("font", font_black)
+		blbl.add_theme_font_size_override("font_size", 18)
 		blbl.add_theme_color_override("font_color", Color("#5C403B"))
-		banner.add_child(blbl)
-		var b_y := y_bot - 36.0 if zi > 0 else total_h - 68.0
-		banner.position = Vector2(vp.x * 0.5 - 105.0, b_y)
-		banner.custom_minimum_size = Vector2(210.0, 32.0)
-		_props_layer.add_child(banner)
-		_zone_banners.append({"lbl": blbl, "theme": tkey, "zone_num": zi + 1})
+		blbl.add_theme_color_override("font_outline_color", Color("#FFFDF7"))
+		blbl.add_theme_constant_override("outline_size", 3)
+		blbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rib.add_child(blbl)
+		_zone_banners.append({"lbl": blbl, "theme": tkey})
 
-	# 3. Winding path + chest spurs
+	# 3. Winding path + chest spurs + level nodes + 3★ milestone chests
 	var chest_spurs: Array[Array] = []
-
-	# 4. Build level nodes & milestone chests
-	var font_black: Font = load("res://assets/fonts/NunitoBlack.tres") if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres") else ThemeDB.fallback_font
 	var crown_tex := _tex(HUB_DIR + "icons/icon_crown.webp")
 	var lock_tex := _tex(HUB_DIR + "map/icon_lock.webp")
 	var star_off := _tex(HUB_DIR + "icons/icon_star_empty.webp")
@@ -506,22 +572,30 @@ func _rebuild_map_content(auto_scroll: bool = true) -> void:
 		var is_special := bool(ldata.get("is_special", false))
 		var center := pts[i]
 
-		# Special golden halo ring behind special nodes (5, 10, 15, 20)
-		var special_ring: Panel = null
-		if is_special:
-			special_ring = Panel.new()
-			var rsb := StyleBoxFlat.new()
-			rsb.bg_color = Color("#FFD15C", 0.28)
-			rsb.border_color = Color("#F5A623")
-			rsb.set_border_width_all(4)
-			rsb.set_corner_radius_all(999)
-			rsb.shadow_color = Color("#FFAE2B", 0.45)
-			rsb.shadow_size = 10
-			special_ring.add_theme_stylebox_override("panel", rsb)
-			special_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			special_ring.size = Vector2(124.0, 104.0)
-			special_ring.position = center - special_ring.size * 0.5
-			_nodes_layer.add_child(special_ring)
+		# Soft oval contact shadow under every level node
+		var n_oval := _ContactOvalShadow.new()
+		n_oval.size = Vector2(98.0, 32.0)
+		n_oval.alpha = 0.24
+		n_oval.position = Vector2(center.x - 49.0, center.y + 22.0)
+		n_oval.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_nodes_layer.add_child(n_oval)
+
+		# Subtle pulse halo ONLY shown when this node is the current unlocked node!
+		var cur_halo := Panel.new()
+		var hsb := StyleBoxFlat.new()
+		hsb.bg_color = Color("#FFE082", 0.26)
+		hsb.border_color = Color("#F5B041", 0.78)
+		hsb.set_border_width_all(3)
+		hsb.set_corner_radius_all(999)
+		hsb.shadow_color = Color("#FFD15C", 0.36)
+		hsb.shadow_size = 10
+		cur_halo.add_theme_stylebox_override("panel", hsb)
+		cur_halo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cur_halo.size = Vector2(126.0, 106.0)
+		cur_halo.position = center - cur_halo.size * 0.5
+		cur_halo.pivot_offset = cur_halo.size * 0.5
+		cur_halo.visible = false
+		_nodes_layer.add_child(cur_halo)
 
 		var btn := TextureButton.new()
 		btn.name = "LevelNode_%d" % lv
@@ -545,7 +619,7 @@ func _rebuild_map_content(auto_scroll: bool = true) -> void:
 		num_lbl.add_theme_font_override("font", font_black)
 		num_lbl.add_theme_font_size_override("font_size", 32)
 		num_lbl.add_theme_color_override("font_color", Color.WHITE)
-		num_lbl.add_theme_constant_override("outline_size", 6)
+		num_lbl.add_theme_constant_override("outline_size", 7)
 		btn.add_child(num_lbl)
 
 		var crown_ic: TextureRect = null
@@ -555,8 +629,7 @@ func _rebuild_map_content(auto_scroll: bool = true) -> void:
 			crown_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			crown_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			crown_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			crown_ic.size = Vector2(38.0, 32.0)
-			crown_ic.position = Vector2(30.0, -24.0)
+			crown_ic.size = Vector2(30.0, 24.0)
 			btn.add_child(crown_ic)
 
 		var lock_ic := TextureRect.new()
@@ -586,7 +659,7 @@ func _rebuild_map_content(auto_scroll: bool = true) -> void:
 			"lv": lv,
 			"center": center,
 			"is_special": is_special,
-			"ring": special_ring,
+			"halo": cur_halo,
 			"crown": crown_ic,
 			"btn": btn,
 			"num": num_lbl,
@@ -599,9 +672,9 @@ func _rebuild_map_content(auto_scroll: bool = true) -> void:
 		var chest_cfg: Variant = ldata.get("milestone_chest", null)
 		if chest_cfg is Dictionary and not (chest_cfg as Dictionary).is_empty():
 			var side_dir := -1.0 if center.x > vp.x * 0.5 else 1.0
-			var chest_pos := Vector2(clampf(center.x + side_dir * 124.0, 74.0, vp.x - 74.0), center.y - 6.0)
+			var chest_pos := Vector2(clampf(center.x + side_dir * 124.0, 82.0, vp.x - 82.0), center.y - 4.0)
 			chest_spurs.append([center, chest_pos])
-			_spawn_milestone_chest(lv, chest_cfg as Dictionary, chest_pos)
+			_spawn_milestone_chest(lv, chest_cfg as Dictionary, chest_pos, side_dir)
 
 	_path_drawer.set_points(pts, chest_spurs)
 
@@ -619,7 +692,7 @@ func _rebuild_map_content(auto_scroll: bool = true) -> void:
 	_pin_node.add_child(pin_bg)
 
 	var pin_cat := TextureRect.new()
-	pin_cat.texture = _tex("res://assets/ui/hub/avatars/av_calico.webp")
+	pin_cat.texture = _tex(HUB_DIR + "avatars/av_calico.webp")
 	pin_cat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pin_cat.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pin_cat.position = Vector2(15, 11)
@@ -632,7 +705,7 @@ func _rebuild_map_content(auto_scroll: bool = true) -> void:
 	refresh_map()
 
 
-func _spawn_milestone_chest(lv: int, chest_cfg: Dictionary, center: Vector2) -> void:
+func _spawn_milestone_chest(lv: int, chest_cfg: Dictionary, center: Vector2, side_dir: float) -> void:
 	var holder := Control.new()
 	holder.name = "MilestoneChest_%d" % lv
 	holder.size = Vector2(88.0, 88.0)
@@ -641,22 +714,20 @@ func _spawn_milestone_chest(lv: int, chest_cfg: Dictionary, center: Vector2) -> 
 	_chests_layer.add_child(holder)
 
 	var sunburst := _ChestSunburst.new()
-	sunburst.size = Vector2(126.0, 126.0)
-	sunburst.position = Vector2(-19.0, -19.0)
+	sunburst.size = Vector2(128.0, 128.0)
+	sunburst.position = Vector2(-20.0, -20.0)
 	sunburst.pivot_offset = sunburst.size * 0.5
 	sunburst.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sunburst.visible = false
 	holder.add_child(sunburst)
 
-	var sh := TextureRect.new()
-	sh.texture = _tex(HUB_DIR + "map/chest_closed.webp")
-	sh.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sh.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	sh.material = _make_shadow_mat(0.24)
-	sh.size = Vector2(78.0, 72.0)
-	sh.position = Vector2(9.0, 14.0)
-	sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.add_child(sh)
+	# Soft oval contact shadow under the chest
+	var oval := _ContactOvalShadow.new()
+	oval.size = Vector2(74.0, 24.0)
+	oval.alpha = 0.25
+	oval.position = Vector2(7.0, 62.0)
+	oval.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(oval)
 
 	var btn := TextureButton.new()
 	btn.name = "ChestBtn_%d" % lv
@@ -721,9 +792,9 @@ func _spawn_milestone_chest(lv: int, chest_cfg: Dictionary, center: Vector2) -> 
 		"chest_id": str(chest_cfg.get("id", "chest_lv%d" % lv)),
 		"cfg": chest_cfg,
 		"center": center,
+		"side_dir": side_dir,
 		"holder": holder,
 		"sunburst": sunburst,
-		"shadow": sh,
 		"btn": btn,
 		"sparkles": sparkles,
 		"check": check_badge,
@@ -734,23 +805,54 @@ func _spawn_milestone_chest(lv: int, chest_cfg: Dictionary, center: Vector2) -> 
 	_chest_meta.append(meta)
 
 
-func _format_chest_reward(cfg: Dictionary) -> String:
-	var parts: PackedStringArray = []
+func _build_reward_icons_row(cfg: Dictionary, icon_sz: float = 22.0, font_sz: int = 16) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var font_black: Font = load("res://assets/fonts/NunitoBlack.tres") if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres") else ThemeDB.fallback_font
+
+	var entries: Array[Array] = []
 	var fish := int(cfg.get("fish", 0))
 	if fish > 0:
-		parts.append(SaveManager.tr_text("+%d Cá", "+%d Fish") % fish)
+		entries.append([HUB_DIR + "icons/icon_fish.webp", "+%d" % fish])
 	var tickets := int(cfg.get("tickets", 0))
 	if tickets > 0:
-		parts.append(SaveManager.tr_text("+%d Vé", "+%d Ticket%s") % ([tickets] if SaveManager.get_locale() != "en" else [tickets, "s" if tickets > 1 else ""]))
+		entries.append([HUB_DIR + "icons/icon_ticket.webp", "+%d" % tickets])
 	var boosters: Dictionary = cfg.get("boosters", {})
 	for bk in boosters.keys():
 		var amt := int(boosters[bk])
-		if amt > 0:
-			var label := str(bk).to_upper()
-			if label == "CATNIP":
-				label = "NIP"
-			parts.append("+%d %s" % [amt, label])
-	return " · ".join(parts)
+		if amt <= 0:
+			continue
+		var k := str(bk).to_lower()
+		var btex := SHELF_DIR + "tool_hint_bulb.webp"
+		if k == "wand":
+			btex = SHELF_DIR + "tool_wand_cup.webp"
+		elif k == "nip" or k == "catnip":
+			btex = SHELF_DIR + "tool_nip_jar.webp"
+		entries.append([btex, "+%d" % amt])
+
+	for e in entries:
+		var item := HBoxContainer.new()
+		item.alignment = BoxContainer.ALIGNMENT_CENTER
+		item.add_theme_constant_override("separation", 4)
+		item.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ic := TextureRect.new()
+		ic.texture = _tex(str(e[0]))
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.custom_minimum_size = Vector2(icon_sz, icon_sz)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		item.add_child(ic)
+		var lbl := Label.new()
+		lbl.text = str(e[1])
+		lbl.add_theme_font_override("font", font_black)
+		lbl.add_theme_font_size_override("font_size", font_sz)
+		lbl.add_theme_color_override("font_color", Color("#7A4A2B"))
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		item.add_child(lbl)
+		row.add_child(item)
+	return row
 
 
 func _on_chest_pressed(meta: Dictionary) -> void:
@@ -759,7 +861,7 @@ func _on_chest_pressed(meta: Dictionary) -> void:
 	var cfg: Dictionary = meta["cfg"]
 	var state: String = str(meta["state"])
 	var center: Vector2 = meta["center"]
-	var reward_str := _format_chest_reward(cfg)
+	var side_dir: float = float(meta["side_dir"])
 
 	if state == "ready":
 		if SaveManager.claim_map_chest(chest_id, cfg):
@@ -770,74 +872,101 @@ func _on_chest_pressed(meta: Dictionary) -> void:
 				burst.restart()
 				burst.emitting = true
 			_hide_tooltip()
-			_show_toast(SaveManager.tr_text("Nhận rương Màn %d: %s", "Lv.%d Chest: %s") % [lv, reward_str])
+			_show_reward_toast(lv, cfg)
 			refresh_map()
 		return
 
 	if has_node("/root/SoundManager"):
 		SoundManager.play_ui("ui_click")
 
-	var msg := ""
+	var header := ""
+	var show_rewards := true
 	if state == "claimed":
-		msg = SaveManager.tr_text("Đã nhận thưởng", "Reward claimed")
+		header = SaveManager.tr_text("Đã nhận thưởng!", "Reward claimed!")
+		show_rewards = false
 	elif state == "locked":
-		var line1 := SaveManager.tr_text("Đạt 3★ Màn %d để mở rương", "Get 3★ on Lv.%d to unlock") % lv
-		msg = "%s\n%s" % [line1, reward_str]
+		header = SaveManager.tr_text("Đạt 3★ Màn %d để mở rương", "Get 3★ on Lv.%d to unlock") % lv
 	else:
 		var cur_stars := SaveManager.get_stars(lv)
-		var line1 := SaveManager.tr_text("Đạt 3★ Màn %d (hiện %d/3★) để mở", "Get 3★ on Lv.%d (%d/3★) to open") % [lv, cur_stars]
-		msg = "%s\n%s" % [line1, reward_str]
-	_show_tooltip(center, msg)
+		header = SaveManager.tr_text("Đạt 3★ Màn %d (%d/3★) để mở", "Get 3★ on Lv.%d (%d/3★)") % [lv, cur_stars]
+	_show_tooltip(center, side_dir, header, cfg if show_rewards else {})
 
 
-func _show_tooltip(anchor_pos: Vector2, text: String) -> void:
+func _show_tooltip(anchor_pos: Vector2, side_dir: float, header_text: String, reward_cfg: Dictionary) -> void:
 	_hide_tooltip()
 	if _tooltip_layer == null:
 		return
+
+	var wrap := Control.new()
+	wrap.name = "ChestTooltipWrap"
+	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrap.z_index = 25
+
 	var panel := PanelContainer.new()
 	panel.name = "ChestTooltip"
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#FFF9EE")
+	sb.bg_color = Color("#FFF8EC")
 	sb.border_color = Color("#5C403B")
 	sb.set_border_width_all(3)
-	sb.border_width_bottom = 5
-	sb.set_corner_radius_all(16)
-	sb.content_margin_left = 14
-	sb.content_margin_right = 14
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 8
+	sb.border_width_bottom = 6
+	sb.set_corner_radius_all(18)
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 10
 	sb.shadow_color = Color("#5A426E", 0.28)
-	sb.shadow_size = 6
+	sb.shadow_size = 7
 	sb.shadow_offset = Vector2(0, 4)
 	panel.add_theme_stylebox_override("panel", sb)
 
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 6)
+	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(vbox)
+
 	var lbl := Label.new()
-	lbl.text = text
+	lbl.text = header_text
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lbl.custom_minimum_size = Vector2(210.0, 0.0)
 	if ResourceLoader.exists("res://assets/fonts/NunitoExtraBold.tres"):
 		lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoExtraBold.tres"))
 	lbl.add_theme_font_size_override("font_size", 16)
 	lbl.add_theme_color_override("font_color", Color("#5C403B"))
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(lbl)
+	vbox.add_child(lbl)
 
-	_tooltip_layer.add_child(panel)
-	panel.z_index = 20
+	if not reward_cfg.is_empty():
+		vbox.add_child(_build_reward_icons_row(reward_cfg, 22.0, 16))
+
+	wrap.add_child(panel)
+	_tooltip_layer.add_child(wrap)
+
+	# Smart placement away from road & neighboring nodes (shifts left when chest is left of node, right when right)
 	var vp_w := maxf(360.0, _canvas.size.x)
-	var est_w := 248.0
-	var tx := clampf(anchor_pos.x - est_w * 0.5, 16.0, vp_w - est_w - 16.0)
-	var ty := anchor_pos.y + 48.0
-	panel.position = Vector2(tx, ty)
-	panel.pivot_offset = Vector2(est_w * 0.5, 0.0)
-	_active_tooltip = panel
+	var card_w := 268.0 if not reward_cfg.is_empty() else 196.0
+	var card_h := 76.0 if not reward_cfg.is_empty() else 48.0
+	panel.custom_minimum_size = Vector2(card_w, card_h)
 
+	var tx := anchor_pos.x - card_w * 0.5 + (side_dir * 52.0)
+	tx = clampf(tx, 16.0, vp_w - card_w - 16.0)
+	var ty := anchor_pos.y + 46.0
+	wrap.position = Vector2(tx, ty)
+	wrap.pivot_offset = Vector2(clampf(anchor_pos.x - tx, 24.0, card_w - 24.0), 0.0)
+
+	# Directional pointer arrow on top edge pointing directly to the chest
+	var arrow := _TooltipPointer.new()
+	arrow.tip_x = clampf(anchor_pos.x - tx, 26.0, card_w - 26.0)
+	arrow.position = Vector2(0.0, -11.0)
+	arrow.size = Vector2(card_w, 14.0)
+	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrap.add_child(arrow)
+
+	_active_tooltip = wrap
 	_tooltip_tween = create_tween()
-	_tooltip_tween.tween_property(panel, "scale", Vector2.ONE, 0.14).from(Vector2.ONE * 0.88).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_tooltip_tween.tween_interval(2.5)
-	_tooltip_tween.tween_property(panel, "modulate:a", 0.0, 0.22)
+	_tooltip_tween.tween_property(wrap, "scale", Vector2.ONE, 0.14).from(Vector2.ONE * 0.88).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tooltip_tween.tween_interval(2.6)
+	_tooltip_tween.tween_property(wrap, "modulate:a", 0.0, 0.22)
 	_tooltip_tween.tween_callback(_hide_tooltip)
 
 
@@ -849,7 +978,7 @@ func _hide_tooltip() -> void:
 	_active_tooltip = null
 
 
-func _show_toast(msg: String) -> void:
+func _show_reward_toast(lv: int, cfg: Dictionary) -> void:
 	if _toast_tween != null and _toast_tween.is_valid():
 		_toast_tween.kill()
 	if _toast_node != null and is_instance_valid(_toast_node):
@@ -858,41 +987,48 @@ func _show_toast(msg: String) -> void:
 	panel.name = "MapToast"
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#FFF7E4")
+	sb.bg_color = Color("#FFF8EC")
 	sb.border_color = Color("#5C403B")
 	sb.set_border_width_all(3)
-	sb.border_width_bottom = 5
-	sb.set_corner_radius_all(18)
+	sb.border_width_bottom = 6
+	sb.set_corner_radius_all(20)
 	sb.content_margin_left = 18
 	sb.content_margin_right = 18
 	sb.content_margin_top = 8
 	sb.content_margin_bottom = 8
-	sb.shadow_color = Color("#5A426E", 0.26)
-	sb.shadow_size = 6
-	sb.shadow_offset = Vector2(0, 3)
+	sb.shadow_color = Color("#5A426E", 0.28)
+	sb.shadow_size = 7
+	sb.shadow_offset = Vector2(0, 4)
 	panel.add_theme_stylebox_override("panel", sb)
 
+	var hbox := HBoxContainer.new()
+	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	hbox.add_theme_constant_override("separation", 12)
+	hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(hbox)
+
 	var lbl := Label.new()
-	lbl.text = msg
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.text = SaveManager.tr_text("Rương Màn %d:", "Lv.%d Chest:") % lv
 	if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres"):
 		lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoBlack.tres"))
-	lbl.add_theme_font_size_override("font_size", 18)
+	lbl.add_theme_font_size_override("font_size", 17)
 	lbl.add_theme_color_override("font_color", Color("#5C403B"))
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(lbl)
+	hbox.add_child(lbl)
+
+	hbox.add_child(_build_reward_icons_row(cfg, 24.0, 17))
 
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	panel.offset_left = -240.0
-	panel.offset_top = 112.0
-	panel.offset_right = 240.0
+	panel.offset_left = -210.0
+	panel.offset_top = 108.0
+	panel.offset_right = 210.0
 	panel.offset_bottom = 158.0
 	add_child(panel)
 	_toast_node = panel
 
 	_toast_tween = create_tween()
 	_toast_tween.tween_property(panel, "modulate:a", 1.0, 0.14).from(0.0)
-	_toast_tween.tween_interval(2.0)
+	_toast_tween.tween_interval(2.2)
 	_toast_tween.tween_property(panel, "modulate:a", 0.0, 0.25)
 	_toast_tween.tween_callback(func() -> void:
 		if is_instance_valid(panel):
@@ -916,8 +1052,7 @@ func _refresh_localized_texts() -> void:
 		if not is_instance_valid(lbl):
 			continue
 		var vis: Dictionary = THEME_VISUALS[zb["theme"]]
-		var zname := SaveManager.tr_text(str(vis["name_vi"]), str(vis["name_en"]))
-		lbl.text = zname
+		lbl.text = SaveManager.tr_text(str(vis["name_vi"]), str(vis["name_en"]))
 
 
 func refresh_map() -> void:
@@ -946,6 +1081,7 @@ func refresh_map() -> void:
 		var lv: int = int(meta["lv"])
 		var center: Vector2 = meta["center"]
 		var is_special: bool = bool(meta["is_special"])
+		var halo: Panel = meta["halo"]
 		var btn: TextureButton = meta["btn"]
 		var num_lbl: Label = meta["num"]
 		var lock_ic: TextureRect = meta["lock"]
@@ -957,32 +1093,36 @@ func refresh_map() -> void:
 		var is_current := (lv == _current_id)
 		var unlocked := SaveManager.is_level_unlocked(lv)
 
-		var sz := Vector2(114.0, 98.0) if is_current else Vector2(96.0, 78.0)
+		var sz := Vector2(114.0, 96.0) if is_current else Vector2(96.0, 78.0)
 		btn.size = sz
 		btn.position = center - sz * 0.5
 		btn.pivot_offset = sz * 0.5
 		btn.disabled = not unlocked
 		btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if unlocked else Control.CURSOR_ARROW
 
+		# Pulse halo ONLY on the current unlocked node (NEVER on locked nodes!)
+		halo.visible = is_current
+
 		num_lbl.position = Vector2(0.0, 10.0 if is_current else 4.0)
 		num_lbl.size = Vector2(sz.x, sz.y * 0.62)
-		lock_ic.size = Vector2(28.0, 36.0)
-		lock_ic.position = Vector2(sz.x - 24.0, sz.y - 40.0)
+		lock_ic.size = Vector2(26.0, 34.0)
+		lock_ic.position = Vector2(sz.x - 22.0, sz.y - 38.0)
 		stars_row.size = Vector2(sz.x, 26.0)
 		stars_row.position = Vector2(0.0, sz.y - 18.0)
 		if crown_ic != null:
-			crown_ic.position = Vector2(sz.x * 0.5 - 19.0, -24.0 if not is_current else -20.0)
+			crown_ic.position = Vector2(sz.x * 0.5 - 15.0, -18.0 if not is_current else -14.0)
+			crown_ic.modulate = Color.WHITE if unlocked else Color(0.74, 0.70, 0.80, 0.78)
 
 		if is_current:
 			btn.texture_normal = tex_gold
-			num_lbl.add_theme_color_override("font_outline_color", Color("#A8651C"))
+			num_lbl.add_theme_color_override("font_outline_color", Color("#5C403B"))
 			lock_ic.visible = false
 			stars_row.visible = earned > 0
-			pin_target = center + Vector2(-37.0, -sz.y * 0.5 - (82.0 if is_special else 68.0))
+			pin_target = center + Vector2(-37.0, -sz.y * 0.5 - (76.0 if is_special else 66.0))
 			scroll_target_y = center.y
 		elif unlocked:
 			btn.texture_normal = tex_gold if is_special else tex_green
-			num_lbl.add_theme_color_override("font_outline_color", Color("#A8651C") if is_special else Color("#3A664C"))
+			num_lbl.add_theme_color_override("font_outline_color", Color("#5C403B"))
 			lock_ic.visible = false
 			stars_row.visible = true
 		else:
@@ -999,7 +1139,7 @@ func refresh_map() -> void:
 		_pin_node.position = pin_target
 		_pin_node.set_meta("base_y", pin_target.y)
 
-	# Update 4-state 3★ Milestone Chests
+	# 4-state 3★ Milestone Chests
 	var tex_closed := _tex(HUB_DIR + "map/chest_closed.webp")
 	var tex_open := _tex(HUB_DIR + "map/chest_open.webp")
 	for cmeta in _chest_meta:
@@ -1043,7 +1183,7 @@ func refresh_map() -> void:
 		else:
 			cmeta["state"] = "locked"
 			btn.texture_normal = tex_closed
-			btn.modulate = Color(0.64, 0.60, 0.66, 0.85)
+			btn.modulate = Color(0.66, 0.62, 0.68, 0.86)
 			btn.rotation_degrees = 0.0
 			btn.scale = Vector2.ONE
 			sunburst.visible = false
@@ -1060,7 +1200,9 @@ func _scroll_to_y(target_y: float) -> void:
 		return
 	var vp_h := get_viewport().get_visible_rect().size.y
 	var max_scroll := maxf(0.0, _canvas.size.y - vp_h)
-	_scroll.scroll_vertical = int(clampf(target_y - vp_h * 0.52, 0.0, max_scroll))
+	# Keep generous >= 250px headroom above target node so CurrentPin stays well clear of top bar
+	var desired := clampf(target_y - maxf(vp_h * 0.56, 265.0), 0.0, max_scroll)
+	_scroll.scroll_vertical = int(desired)
 
 
 func _process(delta: float) -> void:
@@ -1075,12 +1217,17 @@ func _process(delta: float) -> void:
 	if not fx_on:
 		return
 
-	# Gentle pulse on current unlocked level node
+	# Gentle pulse ONLY on current unlocked node + its soft halo
 	for meta in _node_meta:
 		if int(meta["lv"]) == _current_id:
 			var btn: TextureButton = meta["btn"]
+			var halo: Panel = meta["halo"]
+			var p := sin(_time * 3.0)
 			if is_instance_valid(btn):
-				btn.scale = Vector2.ONE * (1.0 + 0.032 * sin(_time * 3.2))
+				btn.scale = Vector2.ONE * (1.0 + 0.028 * p)
+			if is_instance_valid(halo):
+				halo.scale = Vector2.ONE * (1.0 + 0.055 * p)
+				halo.modulate.a = 0.72 + 0.28 * p
 
 	# Radiant glow + sparkles + periodic wiggle ONLY on ready (3★) chests
 	for cmeta in _chest_meta:
@@ -1098,8 +1245,8 @@ func _process(delta: float) -> void:
 			var cyc := fmod(_time, 2.2)
 			if cyc < 0.44:
 				var p := cyc / 0.44
-				btn.rotation_degrees = sin(p * TAU * 2.0) * 7.0 * (1.0 - p)
-				btn.scale = Vector2.ONE * (1.0 + 0.07 * sin(p * PI))
+				btn.rotation_degrees = sin(p * TAU * 2.0) * 6.5 * (1.0 - p)
+				btn.scale = Vector2.ONE * (1.0 + 0.06 * sin(p * PI))
 			else:
 				btn.rotation_degrees = 0.0
 				btn.scale = Vector2.ONE
@@ -1121,9 +1268,8 @@ class _DashedPathDrawer extends Node2D:
 			var p1 := nodes[i]
 			var p2 := nodes[i + 1]
 			var p3 := nodes[mini(nodes.size() - 1, i + 2)]
-			for s in range(14):
-				var t := float(s) / 14.0
-				pts.append(_catmull_rom(p0, p1, p2, p3, t))
+			for s in range(16):
+				pts.append(_catmull_rom(p0, p1, p2, p3, float(s) / 16.0))
 		pts.append(nodes[-1])
 		_curve_pts = pts
 		queue_redraw()
@@ -1139,33 +1285,194 @@ class _DashedPathDrawer extends Node2D:
 		)
 
 	func _draw() -> void:
-		# Subtle dotted gold spur connecting special levels to their 3★ Milestone Chest
+		# Soft dotted gold spur to milestone chests
 		for spur in _spurs:
 			var a: Vector2 = spur[0]
 			var b: Vector2 = spur[1]
-			var steps := 7
-			for k in range(1, steps):
-				var pt := a.lerp(b, float(k) / float(steps))
-				draw_circle(pt, 4.5, Color("#8A6552", 0.55))
-				draw_circle(pt, 2.8, Color("#FFE28A", 0.90))
+			for k in range(1, 7):
+				var pt := a.lerp(b, float(k) / 7.0)
+				draw_circle(pt + Vector2(0, 2), 4.8, Color("#5A426E", 0.22))
+				draw_circle(pt, 4.4, Color("#96705B", 0.72))
+				draw_circle(pt, 2.7, Color("#FFE89E", 0.95))
 
 		if _curve_pts.size() < 2:
 			return
-		draw_polyline(_curve_pts, Color("#5A426E", 0.22), 26.0, true)
-		draw_polyline(_curve_pts, Color("#8A6552", 0.85), 22.0, true)
-		draw_polyline(_curve_pts, Color("#FFF9ED", 0.96), 16.0, true)
+		# Soft cozy ribbon road: warm drop shadow -> soft brown rim -> thick warm cream body -> gentle stepping dots
+		var sh_pts := PackedVector2Array()
+		for p in _curve_pts:
+			sh_pts.append(p + Vector2(0.0, 5.0))
+		draw_polyline(sh_pts, Color("#5A426E", 0.16), 36.0, true)
+		draw_polyline(_curve_pts, Color("#9E7A65", 0.72), 30.0, true)
+		draw_polyline(_curve_pts, Color("#FFF9ED", 0.96), 22.0, true)
+
 		var accum := 0.0
-		var dash_on := true
 		for i in range(_curve_pts.size() - 1):
 			var a := _curve_pts[i]
 			var b := _curve_pts[i + 1]
-			var seg_len := a.distance_to(b)
-			if dash_on:
-				draw_line(a, b, Color("#BFA48E", 0.65), 3.0, true)
-			accum += seg_len
-			if accum >= 14.0:
+			accum += a.distance_to(b)
+			if accum >= 24.0:
 				accum = 0.0
-				dash_on = not dash_on
+				draw_circle(b, 3.0, Color("#D8C2AB", 0.78))
+
+
+class _ContactOvalShadow extends Control:
+	var alpha: float = 0.22
+
+	func _draw() -> void:
+		var rx := size.x * 0.5
+		var ry := size.y * 0.5
+		var c := Vector2(rx, ry)
+		var pts := PackedVector2Array()
+		for i in range(24):
+			var ang := (float(i) / 24.0) * TAU
+			pts.append(c + Vector2(cos(ang) * rx, sin(ang) * ry))
+		draw_colored_polygon(pts, Color("#5C403B", alpha))
+
+
+class _SideVignetteLayer extends Control:
+	func _draw() -> void:
+		var edge_w := minf(84.0, size.x * 0.12)
+		var steps := 10
+		for i in range(steps):
+			var t := float(i) / float(steps)
+			var a := pow(1.0 - t, 2.0) * 0.12
+			var col := Color("#5A426E", a)
+			var sw := edge_w / float(steps)
+			draw_rect(Rect2(float(i) * sw, 0.0, sw + 1.0, size.y), col)
+			draw_rect(Rect2(size.x - float(i + 1) * sw, 0.0, sw + 1.0, size.y), col)
+
+
+class _ZoneTransitionDecor extends Control:
+	var style: String = "wood_wave"
+	var top_color: Color = Color("#DECBE8")
+	var bot_color: Color = Color("#F5D8B6")
+
+	func _draw() -> void:
+		var mid_y := size.y * 0.5
+		if style == "cloud_puff":
+			var count := 12
+			for i in range(count + 1):
+				var cx := (float(i) / float(count)) * size.x
+				var r := 24.0 + 7.0 * sin(float(i) * 1.9)
+				draw_circle(Vector2(cx, mid_y + 2.0), r + 3.0, Color("#8A92C8", 0.22))
+				draw_circle(Vector2(cx, mid_y), r, Color("#E5EBFF", 0.55))
+		elif style == "leaf_sill":
+			var pts := PackedVector2Array()
+			for i in range(32):
+				var x := (float(i) / 31.0) * size.x
+				var y := mid_y + sin(float(i) * 0.42) * 7.0
+				pts.append(Vector2(x, y))
+			draw_polyline(pts, Color("#7CB48B", 0.34), 10.0, true)
+			draw_polyline(pts, Color("#EBF9EE", 0.58), 4.0, true)
+		else:
+			var pts := PackedVector2Array()
+			for i in range(32):
+				var x := (float(i) / 31.0) * size.x
+				var y := mid_y + sin(float(i) * 0.38) * 6.0
+				pts.append(Vector2(x, y))
+			draw_polyline(pts, Color("#9E7A65", 0.26), 10.0, true)
+			draw_polyline(pts, Color("#FFF7E8", 0.54), 4.0, true)
+
+
+class _ZoneRibbonBanner extends Control:
+	var fill_color: Color = Color("#FDE4B0")
+	var fold_color: Color = Color("#D9B273")
+
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		var notch := 14.0
+		var b := Color("#5C403B")
+		# Soft drop shadow
+		var sh := PackedVector2Array([
+			Vector2(0, 4), Vector2(w, 4), Vector2(w - notch, h * 0.5 + 3),
+			Vector2(w, h + 2), Vector2(0, h + 2), Vector2(notch, h * 0.5 + 3),
+		])
+		draw_colored_polygon(sh, Color("#5A426E", 0.22))
+		# Thick 2.5D bottom lip
+		var lip := PackedVector2Array([
+			Vector2(0, 3), Vector2(w, 3), Vector2(w - notch, h * 0.5 + 2),
+			Vector2(w, h), Vector2(0, h), Vector2(notch, h * 0.5 + 2),
+		])
+		draw_colored_polygon(lip, b)
+		# Main swallowtail body
+		var body := PackedVector2Array([
+			Vector2(3, 2), Vector2(w - 3, 2), Vector2(w - notch - 2, h * 0.5 - 1),
+			Vector2(w - 3, h - 5), Vector2(3, h - 5), Vector2(notch + 2, h * 0.5 - 1),
+		])
+		draw_colored_polygon(body, fill_color)
+		# Subtle top gloss strip
+		draw_rect(Rect2(24.0, 5.0, w - 48.0, 5.0), Color(1.0, 1.0, 1.0, 0.42))
+		# Crisp outline around main face
+		var ol := body
+		ol.append(body[0])
+		draw_polyline(ol, b, 2.6, true)
+
+
+class _BedsideTable25D extends Control:
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		var b := Color("#5C403B")
+		# Soft floor contact shadow
+		var pts := PackedVector2Array()
+		for i in range(20):
+			var ang := (float(i) / 20.0) * TAU
+			pts.append(Vector2(w * 0.5 + cos(ang) * 44.0, h - 10.0 + sin(ang) * 11.0))
+		draw_colored_polygon(pts, Color("#3B3358", 0.26))
+		# Legs
+		draw_rect(Rect2(16, h - 26, 10, 18), b)
+		draw_rect(Rect2(18, h - 24, 6, 14), Color("#B88968"))
+		draw_rect(Rect2(w - 26, h - 26, 10, 18), b)
+		draw_rect(Rect2(w - 24, h - 24, 6, 14), Color("#B88968"))
+		# Cabinet body
+		draw_rect(Rect2(12, 22, w - 24, h - 44), b)
+		draw_rect(Rect2(15, 25, w - 30, h - 50), Color("#D4A582"))
+		# Drawer front + gold knob
+		draw_rect(Rect2(21, 33, w - 42, h - 66), Color("#E3BA99"))
+		draw_rect(Rect2(21, 33, w - 42, h - 66), b, false, 2.0)
+		draw_circle(Vector2(w * 0.5, 49.0), 4.5, b)
+		draw_circle(Vector2(w * 0.5, 48.0), 3.0, Color("#FFD670"))
+		# Table top surface (2.5D lip)
+		draw_rect(Rect2(6, 12, w - 12, 16), b)
+		draw_rect(Rect2(9, 15, w - 18, 9), Color("#F2CFA8"))
+		# Warm lamp pool glow on table top
+		draw_circle(Vector2(w * 0.5, 18.0), 22.0, Color("#FFE89E", 0.26))
+
+
+class _StarryGarland extends Control:
+	func _draw() -> void:
+		var pts := PackedVector2Array()
+		for i in range(28):
+			var t := float(i) / 27.0
+			var x := t * size.x
+			var y := 12.0 + sin(t * PI) * 42.0
+			pts.append(Vector2(x, y))
+		draw_polyline(pts, Color("#7A84BD", 0.45), 2.2, true)
+		for k in range(1, 7):
+			var t := float(k) / 7.0
+			var pt := Vector2(t * size.x, 12.0 + sin(t * PI) * 42.0)
+			draw_circle(pt, 9.0, Color("#FFE89E", 0.22))
+			draw_circle(pt, 4.2, Color("#FFF4BD", 0.92))
+
+
+class _TooltipPointer extends Control:
+	var tip_x: float = 120.0
+
+	func _draw() -> void:
+		var b := Color("#5C403B")
+		var outer := PackedVector2Array([
+			Vector2(tip_x - 11.0, 14.0),
+			Vector2(tip_x, 0.0),
+			Vector2(tip_x + 11.0, 14.0),
+		])
+		draw_colored_polygon(outer, b)
+		var inner := PackedVector2Array([
+			Vector2(tip_x - 8.0, 14.0),
+			Vector2(tip_x, 4.0),
+			Vector2(tip_x + 8.0, 14.0),
+		])
+		draw_colored_polygon(inner, Color("#FFF8EC"))
 
 
 class _ChestSunburst extends Control:
