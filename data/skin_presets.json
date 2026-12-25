@@ -1406,7 +1406,7 @@
     "superhero_squad": {
       "cream_1x1": {
         "label": "Siêu Mèo Kem",
-        "skin_type": "full_body",
+        "skin_type": "tint_accessories",
         "rarity": "legendary",
         "theme_tag": "superhero",
         "override_sheets": {
@@ -1421,11 +1421,37 @@
           "follow_frame_anchors": true
         },
         "recolor_enabled": false,
-        "accessories": []
+        "accessories": [],
+        "anchor_accessories": [
+          {
+            "id": "winged_headband",
+            "texture": "res://assets/skins/superhero/winged_headband.webp",
+            "anchor": "head",
+            "scale_rel": 0.96,
+            "z_index": 3,
+            "shadow_alpha": 0.1,
+            "shadow_offset": [
+              1,
+              1.5
+            ]
+          },
+          {
+            "id": "red_cape",
+            "texture": "res://assets/skins/superhero/red_cape.webp",
+            "anchor": "back",
+            "scale_rel": 0.97,
+            "z_index": -1,
+            "shadow_alpha": 0.0,
+            "shadow_offset": [
+              1,
+              1.5
+            ]
+          }
+        ]
       },
       "calico_1x2": {
         "label": "Đội Trưởng Tam Thể",
-        "skin_type": "full_body",
+        "skin_type": "tint_accessories",
         "rarity": "legendary",
         "theme_tag": "superhero",
         "override_sheets": {
@@ -1440,11 +1466,37 @@
           "follow_frame_anchors": true
         },
         "recolor_enabled": false,
-        "accessories": []
+        "accessories": [],
+        "anchor_accessories": [
+          {
+            "id": "speed_goggles",
+            "texture": "res://assets/skins/superhero/speed_goggles.webp",
+            "anchor": "head",
+            "scale_rel": 0.74,
+            "z_index": 3,
+            "shadow_alpha": 0.1,
+            "shadow_offset": [
+              1,
+              1.5
+            ]
+          },
+          {
+            "id": "lightning_scarf",
+            "texture": "res://assets/skins/superhero/lightning_scarf.webp",
+            "anchor": "neck",
+            "scale_rel": 0.78,
+            "z_index": 2,
+            "shadow_alpha": 0.1,
+            "shadow_offset": [
+              1,
+              1.5
+            ]
+          }
+        ]
       },
       "white_1x3": {
         "label": "Hiệp Sĩ Bóng Đêm",
-        "skin_type": "full_body",
+        "skin_type": "tint_accessories",
         "rarity": "legendary",
         "theme_tag": "superhero",
         "override_sheets": {
@@ -1459,7 +1511,33 @@
           "follow_frame_anchors": true
         },
         "recolor_enabled": false,
-        "accessories": []
+        "accessories": [],
+        "anchor_accessories": [
+          {
+            "id": "star_mask_band",
+            "texture": "res://assets/skins/superhero/star_mask_band.webp",
+            "anchor": "head",
+            "scale_rel": 0.95,
+            "z_index": 3,
+            "shadow_alpha": 0.1,
+            "shadow_offset": [
+              1,
+              1.5
+            ]
+          },
+          {
+            "id": "star_cape",
+            "texture": "res://assets/skins/superhero/star_cape.webp",
+            "anchor": "back",
+            "scale_rel": 1.95,
+            "z_index": -1,
+            "shadow_alpha": 0.0,
+            "shadow_offset": [
+              1,
+              1.5
+            ]
+          }
+        ]
       },
       "black_2x2": {
         "label": "Silver Khiên Bạc",
@@ -1487,39 +1565,35 @@
         "protect_sat_min": 0.15,
         "anchor_accessories": [
           {
-            "id": "hero_mask",
-            "anchor": "head",
-            "offset": [
-              0,
-              26
-            ],
-            "rotation": 0.0,
-            "scale": [
-              1.0,
-              1.0
-            ],
-            "z_index": 4
+            "id": "paw_shield_collar",
+            "texture": "res://assets/skins/superhero/paw_shield_collar.webp",
+            "anchor": "neck",
+            "scale_rel": 0.36,
+            "z_index": 2,
+            "shadow_alpha": 0.1,
+            "shadow_offset": [
+              1,
+              1.5
+            ]
           },
           {
-            "id": "hero_cape",
-            "anchor": "neck",
-            "offset": [
-              0,
-              8
-            ],
-            "rotation": 0.0,
-            "scale": [
-              1.0,
-              1.0
-            ],
-            "z_index": -2
+            "id": "mini_jetpack",
+            "texture": "res://assets/skins/superhero/mini_jetpack.webp",
+            "anchor": "back",
+            "scale_rel": 0.84,
+            "z_index": -1,
+            "shadow_alpha": 0.0,
+            "shadow_offset": [
+              1,
+              1.5
+            ]
           }
         ],
         "accessories": []
       },
       "orange_l3": {
         "label": "Tia Chớp Cam",
-        "skin_type": "full_body",
+        "skin_type": "tint_accessories",
         "rarity": "epic",
         "theme_tag": "superhero",
         "override_sheets": {
@@ -1534,7 +1608,21 @@
           "follow_frame_anchors": true
         },
         "recolor_enabled": false,
-        "accessories": []
+        "accessories": [],
+        "anchor_accessories": [
+          {
+            "id": "bolt_crest_band",
+            "texture": "res://assets/skins/superhero/bolt_crest_band.webp",
+            "anchor": "head",
+            "scale_rel": 0.445,
+            "z_index": 3,
+            "shadow_alpha": 0.1,
+            "shadow_offset": [
+              1,
+              1.5
+            ]
+          }
+        ]
       }
     }
   },

@@ -22,7 +22,7 @@ const SKIN_CATALOG := [
 	{"id": "cozy_pajama", "name_vi": "Đồ Ngủ Ấm", "name_en": "Cozy Pajama", "rarity": "SR", "owned": true, "source_vi": "Gacha", "source_en": "Gacha"},
 	{"id": "starry_pajama", "name_vi": "Đêm Đầy Sao", "name_en": "Starry Night", "rarity": "SR", "owned": true, "source_vi": "Gacha", "source_en": "Gacha"},
 	{"id": "christmas_cozy", "name_vi": "Giáng Sinh", "name_en": "Christmas", "rarity": "SSR", "owned": false, "source_vi": "Sự kiện", "source_en": "Event"},
-	{"id": "superhero_squad", "name_vi": "Siêu Anh Hùng", "name_en": "Superhero", "rarity": "SSR", "owned": false, "source_vi": "Sắp ra mắt", "source_en": "Coming Soon"},
+	{"id": "superhero_squad", "name_vi": "Siêu Anh Hùng", "name_en": "Superhero", "rarity": "SSR", "owned": false, "source_vi": "Sự kiện", "source_en": "Event"},
 ]
 
 var _active_tab: String = ""
@@ -181,6 +181,17 @@ const ALBUM_SETS := [
 			{"rarity": "SSR", "cat_id": "white_1x3", "shape_id": "1x3", "skin_preset_id": "christmas_cozy", "album_portrait": "", "unlocked": false, "name": "MIDNIGHT"},
 			{"rarity": "SSR", "cat_id": "black_2x2", "shape_id": "2x2", "skin_preset_id": "christmas_cozy", "album_portrait": "", "unlocked": false, "name": "SILVER"},
 			{"rarity": "SSR", "cat_id": "orange_l3", "shape_id": "L-3", "skin_preset_id": "christmas_cozy", "album_portrait": "", "unlocked": false, "name": "ORANGE"},
+		],
+	},
+	{
+		"name": "SUPERHERO",
+		"preview_only": true,
+		"items": [
+			{"rarity": "SSR", "cat_id": "cream_1x1", "shape_id": "1x1", "skin_preset_id": "superhero_squad", "album_portrait": "", "unlocked": false, "name": "CREAM"},
+			{"rarity": "SSR", "cat_id": "calico_1x2", "shape_id": "1x2", "skin_preset_id": "superhero_squad", "album_portrait": "", "unlocked": false, "name": "CALICO"},
+			{"rarity": "SSR", "cat_id": "white_1x3", "shape_id": "1x3", "skin_preset_id": "superhero_squad", "album_portrait": "", "unlocked": false, "name": "MIDNIGHT"},
+			{"rarity": "SSR", "cat_id": "black_2x2", "shape_id": "2x2", "skin_preset_id": "superhero_squad", "album_portrait": "", "unlocked": false, "name": "SILVER"},
+			{"rarity": "SSR", "cat_id": "orange_l3", "shape_id": "L-3", "skin_preset_id": "superhero_squad", "album_portrait": "", "unlocked": false, "name": "ORANGE"},
 		],
 	},
 ]
@@ -1193,7 +1204,9 @@ func _render_thumbnails() -> void:
 		add_child(vp)
 		vp.add_child(piece)
 		piece.shadow_anchor.hide()
-		_fit_cat_in_box(piece, Vector2(vp.size), 0.71, 0.55)
+		# Leave room for the cape outside Cream's single cell before cropping.
+		var cape := ids[0] == "cream_1x1" and ids[1] == "superhero_squad"
+		_fit_cat_in_box(piece, Vector2(vp.size), 0.54 if cape else 0.71, 0.55)
 		await RenderingServer.frame_post_draw
 		var image := vp.get_texture().get_image()
 		vp.queue_free()
@@ -1413,9 +1426,10 @@ func _relayout_skins_view() -> void:
 	_skins_preview_card.position = Vector2(0, pv_y)
 	_skins_preview_card.size = Vector2(sz.x, pv_h)
 	if _skins_preview_cat != null and is_instance_valid(_skins_preview_cat):
-		# Wings extend beyond the long cat's single row of cells.
-		var wings := _skins_preview_preset == "christmas_cozy" and _skins_selected_cat == "white_1x3"
-		_fit_cat_in_box(_skins_preview_cat, _skins_preview_stage.size, 0.50 if wings else 0.72, 0.5 if wings else 0.56)
+		# Wings and capes extend beyond the long cat's single row of cells.
+		var wide := _skins_preview_preset in ["christmas_cozy", "superhero_squad"] and _skins_selected_cat == "white_1x3"
+		var scarf := _skins_preview_preset == "superhero_squad" and _skins_selected_cat == "calico_1x2"
+		_fit_cat_in_box(_skins_preview_cat, _skins_preview_stage.size, 0.50 if wide else 0.72, 0.50 if wide or scarf else 0.56)
 	if _skins_equip_burst != null:
 		_skins_equip_burst.position = _skins_preview_stage.size * 0.5
 
@@ -2425,7 +2439,9 @@ func _show_album_toast(msg: String) -> void:
 func _on_album_claim_pressed() -> void:
 	var set_info: Dictionary = ALBUM_SETS[_album_page_idx]
 	if set_info.get("preview_only", false):
-		_show_album_toast(SaveManager.tr_text("Xem th\u1eed b\u1ed9 Gi\u00e1ng Sinh trong SKINS", "Preview Christmas in SKINS"))
+		var skin := _get_skin_catalog_entry(str(set_info["items"][0]["skin_preset_id"]))
+		var title := SaveManager.tr_text(str(skin["name_vi"]), str(skin["name_en"]))
+		_show_album_toast(SaveManager.tr_text("Xem thử bộ %s trong SKINS", "Preview %s in SKINS") % title)
 		return
 	var tkt := int(set_info.get("reward_tickets", 2))
 	var fish := int(set_info.get("reward_fish", 150))
