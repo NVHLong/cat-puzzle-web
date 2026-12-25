@@ -617,22 +617,23 @@ text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Yarn" type="Panel" parent="TopBar"]
+[node name="Yarn" type="TextureRect" parent="TopBar"]
 layout_mode = 1
-offset_left = 397
+offset_left = 418
 offset_top = 12
-offset_right = 525
-offset_bottom = 76
+offset_right = 562
+offset_bottom = 74
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Pill")
+expand_mode = 1
+texture = ExtResource("ticket_bar")
 visible = false
 
 [node name="Icon" type="TextureRect" parent="TopBar/Yarn"]
 layout_mode = 1
-offset_left = 8
-offset_top = 4
-offset_right = 64
-offset_bottom = 58
+offset_left = -22
+offset_top = 2
+offset_right = 44
+offset_bottom = 60
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -642,14 +643,14 @@ texture = ExtResource("icon_yarn")
 layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
-offset_left = 62
-offset_top = -2
-offset_right = -14
-offset_bottom = -2
+offset_left = 44
+offset_top = -3
+offset_right = -10
+offset_bottom = -3
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("font_ExtraBold")
-theme_override_font_sizes/font_size = 30
-theme_override_colors/font_color = Color(0.207843, 0.137255, 0.152941, 1)
+theme_override_font_sizes/font_size = 33
+theme_override_colors/font_color = Color(0.46, 0.26, 0.18, 1)
 text = "45"
 horizontal_alignment = 1
 vertical_alignment = 1

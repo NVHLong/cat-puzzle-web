@@ -244,13 +244,13 @@ func _build_ui() -> void:
 	_plaque_lbl.add_theme_constant_override("outline_size", 4)
 	_plaque.add_child(_plaque_lbl)
 
-	# Fish pill + Star progress pill
-	var f_pill := _make_hud_pill(HUB_DIR + "icons/icon_fish.webp", "1250")
+	# Fish pill + Star progress pill (unified with Hub/Shop top bar style)
+	var f_pill := _make_hud_pill(HUB_DIR + "polish/fish.webp", "1250", true)
 	f_pill.name = "MapFishPill"
 	_fish_lbl = f_pill.get_meta("lbl")
 	_top_bar.add_child(f_pill)
 
-	var s_pill := _make_hud_pill(HUB_DIR + "icons/icon_star_gold.webp", "")
+	var s_pill := _make_hud_pill(HUB_DIR + "icons/icon_star_gold.webp", "", false)
 	s_pill.name = "MapStarPill"
 	_star_lbl = s_pill.get_meta("lbl")
 	_top_bar.add_child(s_pill)
@@ -265,29 +265,50 @@ func _build_ui() -> void:
 	_top_bar.add_child(_daily_btn)
 
 
-func _make_hud_pill(icon_path: String, text_val: String) -> PanelContainer:
-	var pc := PanelContainer.new()
-	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pc.add_theme_stylebox_override("panel", _make_pill_style())
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 5)
-	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pc.add_child(hb)
+func _make_hud_pill(icon_path: String, text_val: String, tilt_icon: bool = false) -> TextureRect:
+	var bar := TextureRect.new()
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bar.texture = _tex(HUB_DIR + ("polish/fish_bar.webp" if tilt_icon else "polish/ticket_bar.webp"))
+	bar.size = Vector2(142.0, 54.0)
+
 	var ic := TextureRect.new()
-	ic.texture = _tex(icon_path)
-	ic.custom_minimum_size = Vector2(26, 26)
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ic.texture = _tex(icon_path)
+	ic.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	if tilt_icon:
+		ic.offset_left = -24.0
+		ic.offset_top = 2.0
+		ic.offset_right = 46.0
+		ic.offset_bottom = 50.0
+		ic.pivot_offset = Vector2(35.0, 24.0)
+		ic.rotation = -0.575959
+	else:
+		ic.offset_left = -20.0
+		ic.offset_top = 2.0
+		ic.offset_right = 32.0
+		ic.offset_bottom = 50.0
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hb.add_child(ic)
+	bar.add_child(ic)
+
 	var lbl := Label.new()
 	lbl.text = text_val
-	lbl.add_theme_font_size_override("font_size", 19)
-	lbl.add_theme_color_override("font_color", Color("#5C403B"))
+	lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lbl.offset_left = 40.0
+	lbl.offset_top = -3.0
+	lbl.offset_right = -8.0
+	lbl.offset_bottom = -3.0
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if ResourceLoader.exists("res://assets/fonts/NunitoExtraBold.tres"):
+		lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoExtraBold.tres"))
+	lbl.add_theme_font_size_override("font_size", 26)
+	lbl.add_theme_color_override("font_color", Color(0.46, 0.26, 0.18, 1.0))
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hb.add_child(lbl)
-	pc.set_meta("lbl", lbl)
-	return pc
+	bar.add_child(lbl)
+	bar.set_meta("lbl", lbl)
+	return bar
 
 
 func refresh_map() -> void:
@@ -366,10 +387,12 @@ func _relayout() -> void:
 	_plaque_lbl.position = Vector2(0, ph * 0.28)
 	_plaque_lbl.size = Vector2(pw, ph * 0.54)
 
-	var f_pill: PanelContainer = _top_bar.get_node("MapFishPill")
-	var s_pill: PanelContainer = _top_bar.get_node("MapStarPill")
-	f_pill.position = Vector2(vp.x - 270.0, 26.0)
-	s_pill.position = Vector2(vp.x - 134.0, 26.0)
+	var f_pill: Control = _top_bar.get_node("MapFishPill")
+	var s_pill: Control = _top_bar.get_node("MapStarPill")
+	f_pill.size = Vector2(144.0, 54.0)
+	s_pill.size = Vector2(138.0, 54.0)
+	f_pill.position = Vector2(vp.x - 322.0, 22.0)
+	s_pill.position = Vector2(vp.x - 154.0, 22.0)
 
 	_daily_btn.size = Vector2(58, 54)
 	_daily_btn.position = Vector2(vp.x - 74.0, 82.0)

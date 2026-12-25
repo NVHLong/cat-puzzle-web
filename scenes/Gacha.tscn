@@ -461,6 +461,7 @@ offset_right = 564
 offset_bottom = 1065
 
 [node name="Yarn" type="TextureRect" parent="."]
+visible = false
 layout_mode = 1
 anchor_left = 0.5
 anchor_right = 0.5
