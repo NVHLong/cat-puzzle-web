@@ -73,7 +73,7 @@ shader_parameter/feather_px = 7
 resource_local_to_scene = true
 shader = ExtResource("light")
 shader_parameter/dust = ExtResource("rays")
-shader_parameter/strength = 0.14
+shader_parameter/strength = 0.048
 
 [sub_resource type="StyleBoxFlat" id="Pill"]
 bg_color = Color(1, 0.976471, 0.937255, 1)
@@ -161,6 +161,15 @@ offset_top = -3
 offset_bottom = 2
 mouse_filter = 2
 color = Color(0.976471, 0.807843, 0.607843, 1)
+
+[node name="SunlightOverlay" type="ColorRect" parent="Room"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("sun")
 
 [node name="Curtain" type="TextureRect" parent="Room"]
 layout_mode = 1
@@ -520,15 +529,6 @@ anchor_bottom = 1
 mouse_filter = 2
 visible = false
 script = ExtResource("script_HubDataTabs")
-
-[node name="SunlightOverlay" type="ColorRect" parent="."]
-layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-material = SubResource("sun")
 
 [node name="TopBar" type="Control" parent="."]
 layout_mode = 1

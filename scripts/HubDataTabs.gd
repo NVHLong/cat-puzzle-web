@@ -6,6 +6,24 @@ signal toast_requested(msg: String)
 
 const HUB_DIR := "res://assets/ui/hub/"
 const SHELF_DIR := "res://assets/ui/shelf/"
+const CAT_PIECE_SCRIPT := preload("res://scripts/CatPiece.gd")
+
+const CAT_ROSTER := [
+	{"id": "cream_1x1", "shape_id": "1x1", "name_vi": "Kem", "name_en": "Cream"},
+	{"id": "calico_1x2", "shape_id": "1x2", "name_vi": "Tam Thể", "name_en": "Calico"},
+	{"id": "white_1x3", "shape_id": "1x3", "name_vi": "Midnight", "name_en": "Midnight"},
+	{"id": "black_2x2", "shape_id": "2x2", "name_vi": "Silver", "name_en": "Silver"},
+	{"id": "orange_l3", "shape_id": "L-3", "name_vi": "Cam", "name_en": "Orange"},
+]
+
+const SKIN_CATALOG := [
+	{"id": "default", "name_vi": "Mặc định", "name_en": "Default", "rarity": "R", "owned": true, "source_vi": "Cơ bản", "source_en": "Base"},
+	{"id": "pastel_cafe", "name_vi": "Tiệm Bánh", "name_en": "Pastel Cafe", "rarity": "R", "owned": true, "source_vi": "Cơ bản", "source_en": "Unlocked"},
+	{"id": "cozy_pajama", "name_vi": "Đồ Ngủ Ấm", "name_en": "Cozy Pajama", "rarity": "SR", "owned": true, "source_vi": "Gacha", "source_en": "Gacha"},
+	{"id": "starry_pajama", "name_vi": "Đêm Đầy Sao", "name_en": "Starry Night", "rarity": "SR", "owned": true, "source_vi": "Gacha", "source_en": "Gacha"},
+	{"id": "christmas_cozy", "name_vi": "Giáng Sinh", "name_en": "Christmas", "rarity": "SSR", "owned": false, "source_vi": "Sắp ra mắt", "source_en": "Coming Soon"},
+	{"id": "superhero_squad", "name_vi": "Siêu Anh Hùng", "name_en": "Superhero", "rarity": "SSR", "owned": false, "source_vi": "Sắp ra mắt", "source_en": "Coming Soon"},
+]
 
 var _active_tab: String = ""
 var _shop_page: Control = null
@@ -53,6 +71,23 @@ var _album_dots_row: HBoxContainer = null
 var _album_page_lbl: Label = null
 var _skins_scroll: ScrollContainer = null
 var _skins_list: VBoxContainer = null
+var _skins_root: Control = null
+var _skins_cat_strip: HBoxContainer = null
+var _skins_preview_card: Panel = null
+var _skins_preview_stage: Control = null
+var _skins_preview_cat: CatPiece = null
+var _skins_preview_title: Label = null
+var _skins_preview_pill: PanelContainer = null
+var _skins_preview_pill_lbl: Label = null
+var _skins_preview_dashed: _DashedPreviewBorder = null
+var _skins_equip_burst: CPUParticles2D = null
+var _skins_cards_scroll: ScrollContainer = null
+var _skins_cards_grid: GridContainer = null
+var _skins_toast_pill: PanelContainer = null
+var _skins_toast_lbl: Label = null
+var _skins_toast_tween: Tween = null
+var _skins_selected_cat: String = "calico_1x2"
+var _skins_preview_preset: String = "default"
 var _album_claimed_sets: Dictionary = {}
 
 # RANK state
@@ -103,12 +138,12 @@ const ALBUM_SETS := [
 		"reward_tickets": 2,
 		"reward_fish": 150,
 		"items": [
-			{"rarity": "R", "img": HUB_DIR + "cats/cat_peek_calico.webp", "unlocked": true, "name": "CALICO"},
-			{"rarity": "R", "img": HUB_DIR + "cats/cat_sleep_cream_beret.webp", "unlocked": true, "name": "CREAM"},
-			{"rarity": "SR", "img": HUB_DIR + "cats/cat_peek_grey.webp", "unlocked": true, "name": "ROYAL GREY"},
-			{"rarity": "R", "img": "", "unlocked": false, "name": "???"},
-			{"rarity": "R", "img": "", "unlocked": false, "name": "???"},
-			{"rarity": "SR", "img": HUB_DIR + "cats/cat_peek_black.webp", "unlocked": true, "name": "MIDNIGHT"},
+			{"rarity": "R", "cat_id": "calico_1x2", "shape_id": "1x2", "skin_preset_id": "pastel_cafe", "album_portrait": "", "unlocked": true, "name": "CALICO"},
+			{"rarity": "R", "cat_id": "cream_1x1", "shape_id": "1x1", "skin_preset_id": "pastel_cafe", "album_portrait": "", "unlocked": true, "name": "CREAM"},
+			{"rarity": "SR", "cat_id": "black_2x2", "shape_id": "2x2", "skin_preset_id": "pastel_cafe", "album_portrait": "", "unlocked": true, "name": "SILVER"},
+			{"rarity": "R", "cat_id": "orange_l3", "shape_id": "L-3", "skin_preset_id": "pastel_cafe", "album_portrait": "", "unlocked": false, "name": "???"},
+			{"rarity": "R", "cat_id": "cream_1x1", "shape_id": "1x1", "skin_preset_id": "pastel_cafe", "album_portrait": "", "unlocked": false, "name": "???"},
+			{"rarity": "SR", "cat_id": "white_1x3", "shape_id": "1x3", "skin_preset_id": "pastel_cafe", "album_portrait": "", "unlocked": true, "name": "MIDNIGHT"},
 		],
 	},
 	{
@@ -116,12 +151,12 @@ const ALBUM_SETS := [
 		"reward_tickets": 2,
 		"reward_fish": 200,
 		"items": [
-			{"rarity": "R", "img": HUB_DIR + "cats/cat_peek_orange.webp", "unlocked": true, "name": "HONEY"},
-			{"rarity": "R", "img": HUB_DIR + "avatars/av_cream.webp", "unlocked": true, "name": "MOCHI"},
-			{"rarity": "SR", "img": "", "unlocked": false, "name": "???"},
-			{"rarity": "R", "img": HUB_DIR + "avatars/av_calico.webp", "unlocked": true, "name": "LATTE"},
-			{"rarity": "SR", "img": "", "unlocked": false, "name": "???"},
-			{"rarity": "R", "img": "", "unlocked": false, "name": "???"},
+			{"rarity": "R", "cat_id": "orange_l3", "shape_id": "L-3", "skin_preset_id": "cozy_pajama", "album_portrait": "", "unlocked": true, "name": "ORANGE"},
+			{"rarity": "R", "cat_id": "cream_1x1", "shape_id": "1x1", "skin_preset_id": "cozy_pajama", "album_portrait": "", "unlocked": true, "name": "CREAM"},
+			{"rarity": "SR", "cat_id": "black_2x2", "shape_id": "2x2", "skin_preset_id": "cozy_pajama", "album_portrait": "", "unlocked": false, "name": "???"},
+			{"rarity": "R", "cat_id": "calico_1x2", "shape_id": "1x2", "skin_preset_id": "cozy_pajama", "album_portrait": "", "unlocked": true, "name": "CALICO"},
+			{"rarity": "SR", "cat_id": "white_1x3", "shape_id": "1x3", "skin_preset_id": "cozy_pajama", "album_portrait": "", "unlocked": false, "name": "???"},
+			{"rarity": "R", "cat_id": "orange_l3", "shape_id": "L-3", "skin_preset_id": "cozy_pajama", "album_portrait": "", "unlocked": false, "name": "???"},
 		],
 	},
 	{
@@ -129,12 +164,12 @@ const ALBUM_SETS := [
 		"reward_tickets": 3,
 		"reward_fish": 250,
 		"items": [
-			{"rarity": "SR", "img": HUB_DIR + "avatars/av_black.webp", "unlocked": true, "name": "NORI"},
-			{"rarity": "SSR", "img": "", "unlocked": false, "name": "???"},
-			{"rarity": "SR", "img": HUB_DIR + "avatars/av_grey.webp", "unlocked": true, "name": "CLOUD"},
-			{"rarity": "R", "img": "", "unlocked": false, "name": "???"},
-			{"rarity": "R", "img": "", "unlocked": false, "name": "???"},
-			{"rarity": "SSR", "img": "", "unlocked": false, "name": "???"},
+			{"rarity": "SR", "cat_id": "white_1x3", "shape_id": "1x3", "skin_preset_id": "starry_pajama", "album_portrait": "", "unlocked": true, "name": "MIDNIGHT"},
+			{"rarity": "SSR", "cat_id": "orange_l3", "shape_id": "L-3", "skin_preset_id": "starry_pajama", "album_portrait": "", "unlocked": false, "name": "???"},
+			{"rarity": "SR", "cat_id": "black_2x2", "shape_id": "2x2", "skin_preset_id": "starry_pajama", "album_portrait": "", "unlocked": true, "name": "SILVER"},
+			{"rarity": "R", "cat_id": "cream_1x1", "shape_id": "1x1", "skin_preset_id": "starry_pajama", "album_portrait": "", "unlocked": false, "name": "???"},
+			{"rarity": "R", "cat_id": "calico_1x2", "shape_id": "1x2", "skin_preset_id": "starry_pajama", "album_portrait": "", "unlocked": false, "name": "???"},
+			{"rarity": "SSR", "cat_id": "cream_1x1", "shape_id": "1x1", "skin_preset_id": "starry_pajama", "album_portrait": "", "unlocked": false, "name": "???"},
 		],
 	},
 ]
@@ -931,17 +966,8 @@ func _build_cats_page() -> void:
 	)
 	_album_nav_row.add_child(_album_next_btn)
 
-	# SKINS sub-view inside the same cozy scrapbook frame
-	_skins_scroll = ScrollContainer.new()
-	_skins_scroll.name = "SkinsScroll"
-	_skins_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_skins_scroll.visible = false
-	_album_holder.add_child(_skins_scroll)
-
-	_skins_list = VBoxContainer.new()
-	_skins_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_skins_list.add_theme_constant_override("separation", 12)
-	_skins_scroll.add_child(_skins_list)
+	# SKINS sub-view inside the same cozy scrapbook right page
+	_build_skins_view()
 
 	_refresh_cats()
 
@@ -953,11 +979,12 @@ func _refresh_cats() -> void:
 		return
 	var is_album := (_cats_sub == "album")
 	_album_content.visible = is_album
-	_skins_scroll.visible = not is_album
+	if _skins_root != null:
+		_skins_root.visible = not is_album
 	if is_album:
 		_refresh_album_page()
 	else:
-		_refresh_skins_list()
+		_refresh_skins_view()
 
 
 func _refresh_album_page() -> void:
@@ -1015,7 +1042,7 @@ func _refresh_album_page() -> void:
 		_album_grid.add_child(card)
 
 		if unl:
-			# Clipped inner container so cat paws/tails NEVER overflow outside the card frame
+			# Clipped inner container so cat paws/tails/hats NEVER overflow outside the card frame
 			var clip_box := Panel.new()
 			var clip_sb := StyleBoxFlat.new()
 			clip_sb.bg_color = Color.WHITE
@@ -1030,17 +1057,37 @@ func _refresh_album_page() -> void:
 			clip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card.add_child(clip_box)
 
-			var pic := TextureRect.new()
-			pic.texture = _tex(str(it["img"]))
-			pic.set_anchors_preset(Control.PRESET_FULL_RECT)
-			pic.offset_left = 12
-			pic.offset_top = 10
-			pic.offset_right = -12
-			pic.offset_bottom = -14
-			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			clip_box.add_child(pic)
+			var portrait_path := str(it.get("album_portrait", ""))
+			if portrait_path != "" and ResourceLoader.exists(portrait_path):
+				var pic := TextureRect.new()
+				pic.texture = _tex(portrait_path)
+				pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+				pic.offset_left = 12
+				pic.offset_top = 10
+				pic.offset_right = -12
+				pic.offset_bottom = -14
+				pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				clip_box.add_child(pic)
+			else:
+				var cat_stage := Control.new()
+				cat_stage.name = "AlbumCatStage"
+				cat_stage.set_anchors_preset(Control.PRESET_FULL_RECT)
+				cat_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				clip_box.add_child(cat_stage)
+				var piece := _spawn_static_cat_preview(
+					str(it.get("cat_id", "calico_1x2")),
+					str(it.get("shape_id", "1x2")),
+					str(it.get("skin_preset_id", "default")),
+					false
+				)
+				cat_stage.add_child(piece)
+				cat_stage.set_meta("cat_piece", piece)
+				cat_stage.resized.connect(func() -> void:
+					_fit_cat_in_box(piece, cat_stage.size, 0.72, 0.56)
+				)
+				cat_stage.call_deferred("emit_signal", "resized")
 
 			var rar := str(it["rarity"])
 			var badge := TextureRect.new()
@@ -1103,95 +1150,538 @@ func _refresh_album_page() -> void:
 			card.add_child(lk)
 
 
-func _refresh_skins_list() -> void:
-	for ch in _skins_list.get_children():
-		ch.queue_free()
-	var defs := [
-		["CREAM (1×1)", HUB_DIR + "avatars/av_cream.webp", "1x1", "cream_1x1"],
-		["CALICO (1×2)", HUB_DIR + "avatars/av_calico.webp", "1x2", "calico_1x2"],
-		["MIDNIGHT (1×3)", HUB_DIR + "avatars/av_black.webp", "1x3", "white_1x3"],
-		["SILVER (2×2)", HUB_DIR + "avatars/av_grey.webp", "2x2", "black_2x2"],
-		["ORANGE (L-3)", HUB_DIR + "avatars/av_orange.webp", "L-3", "orange_l3"],
-	]
-	for d in defs:
-		var row := PanelContainer.new()
-		var rsb := StyleBoxFlat.new()
-		rsb.bg_color = Color("#FFF7EC")
-		rsb.border_color = Color("#CFB095")
-		rsb.border_width_left = 2
-		rsb.border_width_top = 2
-		rsb.border_width_right = 2
-		rsb.border_width_bottom = 4
-		rsb.set_corner_radius_all(18)
-		rsb.content_margin_left = 12
-		rsb.content_margin_right = 14
-		rsb.content_margin_top = 8
-		rsb.content_margin_bottom = 8
-		row.add_theme_stylebox_override("panel", rsb)
-		_skins_list.add_child(row)
-
-		var hb := HBoxContainer.new()
-		hb.add_theme_constant_override("separation", 12)
-		row.add_child(hb)
-
-		var av := TextureRect.new()
-		av.texture = _tex(d[1])
-		av.custom_minimum_size = Vector2(62, 58)
-		av.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		hb.add_child(av)
-
-		var vb := VBoxContainer.new()
-		vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		vb.alignment = BoxContainer.ALIGNMENT_CENTER
-		vb.add_theme_constant_override("separation", 4)
-		hb.add_child(vb)
-
-		var tl := Label.new()
-		tl.text = d[0]
-		tl.add_theme_font_size_override("font_size", 19)
-		tl.add_theme_color_override("font_color", Color("#5C3D32"))
-		vb.add_child(tl)
-
-		_add_skin_preset_picker(vb, str(d[2]), str(d[3]))
+func _spawn_static_cat_preview(cat_id: String, shape_id: String, preset_id: String, animated: bool = false) -> CatPiece:
+	var piece := CAT_PIECE_SCRIPT.new() as CatPiece
+	piece.setup({"id": cat_id + "_prev", "shape_id": shape_id, "skin_id": cat_id}, 80.0, false)
+	piece.apply_skin_preset(preset_id if preset_id != "" else "default")
+	if piece.overlay_ui != null:
+		piece.overlay_ui.visible = false
+	if piece.status_bubble != null:
+		piece.status_bubble.visible = false
+	if not animated:
+		piece.set_process(false)
+	return piece
 
 
-func _add_skin_preset_picker(parent: Control, shape_id: String, skin_id: String) -> void:
-	var picker := OptionButton.new()
-	picker.name = "CalicoPreset" if skin_id == "calico_1x2" else ("Preset_" + skin_id)
-	picker.custom_minimum_size = Vector2(0, 44)
-	picker.add_theme_font_size_override("font_size", 16)
-	var style := StyleBoxFlat.new()
-	style.set_corner_radius_all(12)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.set_border_width_all(2)
-	style.border_color = Color("#947061")
-	for state in ["normal", "hover", "pressed", "hover_pressed"]:
-		var panel := style.duplicate() as StyleBoxFlat
-		panel.bg_color = Color("#C0EADB") if state == "normal" else Color("#A3DAC8")
-		picker.add_theme_stylebox_override(state, panel)
-		picker.add_theme_color_override("font_color" if state == "normal" else "font_" + state + "_color", Color("#5C403B"))
-	var current := SaveManager.get_equipped_preset(skin_id)
-	var options := [
-		["", "Auto"],
-		["default", "Default"],
-		["pastel_cafe", "Pastel Cafe"],
-		["cozy_pajama", "Cozy Pajama"],
-		["starry_pajama", "Starry Pajama"],
-		["christmas_cozy", "Christmas Cozy"],
-		["superhero_squad", "Superhero Squad"],
-	]
-	for option in options:
-		picker.add_item(option[1])
-		var index := picker.item_count - 1
-		picker.set_item_metadata(index, option[0])
-		if option[0] == current:
-			picker.select(index)
-	picker.item_selected.connect(func(index: int) -> void:
-		SaveManager.equip_skin(shape_id, skin_id, str(picker.get_item_metadata(index)))
+func _fit_cat_in_box(piece: CatPiece, box_sz: Vector2, pad_ratio: float = 0.72, y_anchor: float = 0.54) -> void:
+	if piece == null or not is_instance_valid(piece) or box_sz.x <= 4.0 or box_sz.y <= 4.0:
+		return
+	var p_sz := piece.get_pixel_size()
+	var s := minf((box_sz.x * pad_ratio) / maxf(1.0, p_sz.x), (box_sz.y * pad_ratio) / maxf(1.0, p_sz.y))
+	piece.scale = Vector2(s, s)
+	piece.position = Vector2(box_sz.x * 0.5, box_sz.y * y_anchor) - piece.get_local_center() * s
+
+
+func _get_cat_roster_entry(cat_id: String) -> Dictionary:
+	for r in CAT_ROSTER:
+		if str(r["id"]) == cat_id:
+			return r
+	return CAT_ROSTER[0]
+
+
+func _get_skin_catalog_entry(preset_id: String) -> Dictionary:
+	for s in SKIN_CATALOG:
+		if str(s["id"]) == preset_id:
+			return s
+	return SKIN_CATALOG[0]
+
+
+func _get_effective_equipped_preset(cat_id: String) -> String:
+	var eq := SaveManager.get_equipped_preset(cat_id) if has_node("/root/SaveManager") else ""
+	return eq if eq != "" else "default"
+
+
+func _build_skins_view() -> void:
+	_skins_root = Control.new()
+	_skins_root.name = "SkinsRoot"
+	_skins_root.visible = false
+	_skins_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_album_holder.add_child(_skins_root)
+
+	# 1. Top 5-cat selector strip
+	_skins_cat_strip = HBoxContainer.new()
+	_skins_cat_strip.name = "CatStrip"
+	_skins_cat_strip.alignment = BoxContainer.ALIGNMENT_CENTER
+	_skins_cat_strip.add_theme_constant_override("separation", 8)
+	_skins_root.add_child(_skins_cat_strip)
+
+	# 2. Large interactive Preview stage
+	_skins_preview_card = Panel.new()
+	_skins_preview_card.name = "PreviewCard"
+	_skins_preview_card.clip_contents = true
+	var pv_sb := StyleBoxFlat.new()
+	pv_sb.bg_color = Color("#FFFBF4")
+	pv_sb.border_color = Color("#C29E80")
+	pv_sb.border_width_left = 3
+	pv_sb.border_width_top = 3
+	pv_sb.border_width_right = 3
+	pv_sb.border_width_bottom = 6
+	pv_sb.set_corner_radius_all(20)
+	pv_sb.shadow_color = Color("#5C403B", 0.12)
+	pv_sb.shadow_size = 4
+	pv_sb.shadow_offset = Vector2(0, 2)
+	_skins_preview_card.add_theme_stylebox_override("panel", pv_sb)
+	_skins_root.add_child(_skins_preview_card)
+
+	_skins_preview_stage = Control.new()
+	_skins_preview_stage.name = "PreviewStage"
+	_skins_preview_stage.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_skins_preview_stage.offset_top = 34
+	_skins_preview_stage.offset_bottom = -8
+	_skins_preview_stage.clip_contents = true
+	_skins_preview_stage.mouse_filter = Control.MOUSE_FILTER_STOP
+	_skins_preview_stage.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_skins_preview_stage.gui_input.connect(func(ev: InputEvent) -> void:
+		if (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT) or (ev is InputEventScreenTouch and ev.pressed):
+			_trigger_preview_cat_react()
 	)
-	parent.add_child(picker)
+	_skins_preview_card.add_child(_skins_preview_stage)
+
+	_skins_preview_title = Label.new()
+	_skins_preview_title.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_skins_preview_title.offset_left = 14
+	_skins_preview_title.offset_top = 8
+	_skins_preview_title.offset_right = -132
+	_skins_preview_title.offset_bottom = 36
+	if ResourceLoader.exists("res://assets/fonts/NunitoExtraBold.tres"):
+		_skins_preview_title.add_theme_font_override("font", load("res://assets/fonts/NunitoExtraBold.tres"))
+	_skins_preview_title.add_theme_font_size_override("font_size", 18)
+	_skins_preview_title.add_theme_color_override("font_color", Color("#5C403B"))
+	_skins_preview_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_skins_preview_card.add_child(_skins_preview_title)
+
+	_skins_preview_pill = PanelContainer.new()
+	_skins_preview_pill.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_skins_preview_pill.offset_left = -126
+	_skins_preview_pill.offset_top = 7
+	_skins_preview_pill.offset_right = -10
+	_skins_preview_pill.offset_bottom = 35
+	_skins_preview_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_skins_preview_card.add_child(_skins_preview_pill)
+
+	_skins_preview_pill_lbl = Label.new()
+	_skins_preview_pill_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_skins_preview_pill_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres"):
+		_skins_preview_pill_lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoBlack.tres"))
+	_skins_preview_pill_lbl.add_theme_font_size_override("font_size", 13)
+	_skins_preview_pill_lbl.add_theme_color_override("font_color", Color.WHITE)
+	_skins_preview_pill.add_child(_skins_preview_pill_lbl)
+
+	_skins_preview_dashed = _DashedPreviewBorder.new()
+	_skins_preview_dashed.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_skins_preview_dashed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_skins_preview_dashed.visible = false
+	_skins_preview_card.add_child(_skins_preview_dashed)
+
+	_skins_equip_burst = CPUParticles2D.new()
+	_skins_equip_burst.one_shot = true
+	_skins_equip_burst.emitting = false
+	_skins_equip_burst.amount = 14
+	_skins_equip_burst.lifetime = 0.65
+	_skins_equip_burst.explosiveness = 0.90
+	_skins_equip_burst.spread = 180.0
+	_skins_equip_burst.initial_velocity_min = 60.0
+	_skins_equip_burst.initial_velocity_max = 135.0
+	_skins_equip_burst.gravity = Vector2(0, 160)
+	_skins_equip_burst.scale_amount_min = 4.0
+	_skins_equip_burst.scale_amount_max = 8.0
+	_skins_equip_burst.color = Color("#FFD166")
+	_skins_preview_stage.add_child(_skins_equip_burst)
+
+	# 3. Scrollable 2-column skin cards grid
+	_skins_cards_scroll = ScrollContainer.new()
+	_skins_cards_scroll.name = "SkinsCardsScroll"
+	_skins_cards_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_skins_root.add_child(_skins_cards_scroll)
+
+	_skins_cards_grid = GridContainer.new()
+	_skins_cards_grid.columns = 2
+	_skins_cards_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_skins_cards_grid.add_theme_constant_override("h_separation", 12)
+	_skins_cards_grid.add_theme_constant_override("v_separation", 12)
+	_skins_cards_scroll.add_child(_skins_cards_grid)
+
+	# Equip toast pill
+	_skins_toast_pill = PanelContainer.new()
+	var tsb := StyleBoxFlat.new()
+	tsb.bg_color = Color("#FFF9EE", 0.98)
+	tsb.border_color = Color("#5C403B")
+	tsb.border_width_left = 2
+	tsb.border_width_top = 2
+	tsb.border_width_right = 2
+	tsb.border_width_bottom = 4
+	tsb.set_corner_radius_all(16)
+	tsb.content_margin_left = 14
+	tsb.content_margin_right = 14
+	tsb.content_margin_top = 5
+	tsb.content_margin_bottom = 6
+	_skins_toast_pill.add_theme_stylebox_override("panel", tsb)
+	_skins_toast_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_skins_toast_pill.visible = false
+	_skins_toast_pill.z_index = 10
+	_skins_root.add_child(_skins_toast_pill)
+
+	_skins_toast_lbl = Label.new()
+	_skins_toast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if ResourceLoader.exists("res://assets/fonts/NunitoExtraBold.tres"):
+		_skins_toast_lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoExtraBold.tres"))
+	_skins_toast_lbl.add_theme_font_size_override("font_size", 16)
+	_skins_toast_lbl.add_theme_color_override("font_color", Color("#5C403B"))
+	_skins_toast_pill.add_child(_skins_toast_lbl)
+
+
+func _relayout_skins_view() -> void:
+	if _skins_root == null:
+		return
+	var sz := _skins_root.size
+	if sz.x <= 10.0 or sz.y <= 10.0:
+		return
+	var strip_h := 74.0
+	_skins_cat_strip.position = Vector2(0, 0)
+	_skins_cat_strip.size = Vector2(sz.x, strip_h)
+
+	var pv_y := strip_h + 10.0
+	var pv_h := clampf(sz.y * 0.34, 148.0, 178.0)
+	_skins_preview_card.position = Vector2(0, pv_y)
+	_skins_preview_card.size = Vector2(sz.x, pv_h)
+	if _skins_preview_cat != null and is_instance_valid(_skins_preview_cat):
+		_fit_cat_in_box(_skins_preview_cat, _skins_preview_stage.size, 0.72, 0.56)
+	if _skins_equip_burst != null:
+		_skins_equip_burst.position = _skins_preview_stage.size * 0.5
+
+	var grid_y := pv_y + pv_h + 10.0
+	_skins_cards_scroll.position = Vector2(0, grid_y)
+	_skins_cards_scroll.size = Vector2(sz.x, maxf(120.0, sz.y - grid_y))
+
+	if _skins_toast_pill != null:
+		_skins_toast_pill.position = Vector2(24, pv_y + pv_h - 34)
+		_skins_toast_pill.size = Vector2(sz.x - 48, 36)
+
+
+func _trigger_preview_cat_react() -> void:
+	if _skins_preview_cat != null and is_instance_valid(_skins_preview_cat):
+		_skins_preview_cat.set_anim_state(CatPiece.AnimState.DROP_INVALID)
+		if has_node("/root/SoundManager"):
+			SoundManager.play_sfx("sfx_cat_purr_happy")
+
+
+func _show_skins_toast(msg: String) -> void:
+	if _skins_toast_pill == null or _skins_toast_lbl == null:
+		return
+	if _skins_toast_tween != null and _skins_toast_tween.is_valid():
+		_skins_toast_tween.kill()
+	_skins_toast_lbl.text = msg
+	_skins_toast_pill.visible = true
+	_skins_toast_pill.modulate.a = 0.0
+	_skins_toast_tween = create_tween()
+	_skins_toast_tween.tween_property(_skins_toast_pill, "modulate:a", 1.0, 0.16)
+	_skins_toast_tween.tween_interval(2.0)
+	_skins_toast_tween.tween_property(_skins_toast_pill, "modulate:a", 0.0, 0.25)
+	_skins_toast_tween.tween_callback(func() -> void:
+		if _skins_toast_pill != null:
+			_skins_toast_pill.visible = false
+	)
+
+
+func _refresh_skins_view() -> void:
+	if _skins_root == null:
+		return
+	var equipped_cur := _get_effective_equipped_preset(_skins_selected_cat)
+	if _skins_preview_preset == "":
+		_skins_preview_preset = equipped_cur
+
+	# 1. Rebuild 5-cat selector strip with live equipped skins + dressed dot badge
+	for ch in _skins_cat_strip.get_children():
+		ch.queue_free()
+	for r in CAT_ROSTER:
+		var cid := str(r["id"])
+		var shid := str(r["shape_id"])
+		var eq_pr := _get_effective_equipped_preset(cid)
+		var is_sel := (cid == _skins_selected_cat)
+		var btn := Button.new()
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.custom_minimum_size = Vector2(0, 72)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color("#FFF4D4") if is_sel else Color("#FFFBF4")
+		sb.border_color = Color("#E09428") if is_sel else Color("#C29E80")
+		sb.border_width_left = 3
+		sb.border_width_top = 3
+		sb.border_width_right = 3
+		sb.border_width_bottom = 6 if is_sel else 4
+		sb.set_corner_radius_all(16)
+		btn.add_theme_stylebox_override("normal", sb)
+		btn.add_theme_stylebox_override("hover", sb)
+		btn.add_theme_stylebox_override("pressed", sb)
+		var cid_copy := cid
+		btn.pressed.connect(func() -> void:
+			_skins_selected_cat = cid_copy
+			_skins_preview_preset = _get_effective_equipped_preset(cid_copy)
+			if has_node("/root/SoundManager"): SoundManager.play_sfx("sfx_ui_click")
+			_refresh_skins_view()
+		)
+		_skins_cat_strip.add_child(btn)
+
+		var clip_c := Control.new()
+		clip_c.set_anchors_preset(Control.PRESET_FULL_RECT)
+		clip_c.offset_left = 4
+		clip_c.offset_top = 4
+		clip_c.offset_right = -4
+		clip_c.offset_bottom = -6
+		clip_c.clip_contents = true
+		clip_c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		btn.add_child(clip_c)
+
+		var mini_cat := _spawn_static_cat_preview(cid, shid, eq_pr, false)
+		clip_c.add_child(mini_cat)
+		clip_c.resized.connect(func() -> void:
+			_fit_cat_in_box(mini_cat, clip_c.size, 0.78, 0.56)
+		)
+		clip_c.call_deferred("emit_signal", "resized")
+
+		# Mini colored dot badge at top-right if cat wears a non-default skin
+		if eq_pr != "default":
+			var dot := Panel.new()
+			var dsb := StyleBoxFlat.new()
+			dsb.bg_color = Color("#4BB574")
+			dsb.border_color = Color.WHITE
+			dsb.set_border_width_all(2)
+			dsb.set_corner_radius_all(8)
+			dot.add_theme_stylebox_override("panel", dsb)
+			dot.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+			dot.offset_left = -16
+			dot.offset_top = 4
+			dot.offset_right = -4
+			dot.offset_bottom = 16
+			dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			btn.add_child(dot)
+
+	# 2. Rebuild Large Animated Preview Cat
+	for ch in _skins_preview_stage.get_children():
+		if ch != _skins_equip_burst:
+			ch.queue_free()
+	var cat_info := _get_cat_roster_entry(_skins_selected_cat)
+	var skin_info := _get_skin_catalog_entry(_skins_preview_preset)
+	_skins_preview_cat = _spawn_static_cat_preview(_skins_selected_cat, str(cat_info["shape_id"]), _skins_preview_preset, true)
+	_skins_preview_stage.add_child(_skins_preview_cat)
+	_skins_preview_stage.move_child(_skins_preview_cat, 0)
+
+	var cat_name := SaveManager.tr_text(str(cat_info["name_vi"]), str(cat_info["name_en"]))
+	var skin_name := SaveManager.tr_text(str(skin_info["name_vi"]), str(skin_info["name_en"]))
+	_skins_preview_title.text = "%s · %s" % [cat_name, skin_name]
+
+	var is_eq_now := (_skins_preview_preset == equipped_cur)
+	var is_locked_pv := not bool(skin_info.get("owned", true))
+	var psb := StyleBoxFlat.new()
+	psb.bg_color = Color("#4BB574") if is_eq_now else (Color("#9B82C4") if is_locked_pv else Color("#E89D38"))
+	psb.set_corner_radius_all(12)
+	psb.content_margin_left = 10
+	psb.content_margin_right = 10
+	psb.content_margin_top = 3
+	psb.content_margin_bottom = 3
+	_skins_preview_pill.add_theme_stylebox_override("panel", psb)
+	_skins_preview_pill_lbl.text = SaveManager.tr_text("ĐANG MẶC", "EQUIPPED") if is_eq_now else SaveManager.tr_text("XEM THỬ", "PREVIEW")
+	_skins_preview_dashed.visible = is_locked_pv
+
+	# 3. Rebuild 2-column Skin Cards Grid (3 states: Equipped / Owned / Locked)
+	for ch in _skins_cards_grid.get_children():
+		ch.queue_free()
+	for s in SKIN_CATALOG:
+		var sid := str(s["id"])
+		var owned := bool(s.get("owned", true))
+		var is_eq := (sid == equipped_cur)
+		var is_pv := (sid == _skins_preview_preset)
+		var card := Panel.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size = Vector2(0, 128)
+		var csb := StyleBoxFlat.new()
+		if is_eq:
+			csb.bg_color = Color("#FFF6DF")
+			csb.border_color = Color("#4BB574")
+		elif not owned:
+			csb.bg_color = Color("#CFC0E6")
+			csb.border_color = Color("#7D65A6")
+		else:
+			csb.bg_color = Color("#FFFBF4")
+			csb.border_color = Color("#E09428") if is_pv else Color("#5C403B")
+		csb.border_width_left = 3
+		csb.border_width_top = 3
+		csb.border_width_right = 3
+		csb.border_width_bottom = 6
+		csb.set_corner_radius_all(18)
+		csb.shadow_color = Color("#5C403B", 0.14)
+		csb.shadow_size = 4
+		csb.shadow_offset = Vector2(0, 2)
+		card.add_theme_stylebox_override("panel", csb)
+		_skins_cards_grid.add_child(card)
+
+		# Click card body to preview
+		var hit_btn := Button.new()
+		hit_btn.flat = true
+		hit_btn.focus_mode = Control.FOCUS_NONE
+		hit_btn.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var sid_copy := sid
+		hit_btn.pressed.connect(func() -> void:
+			_skins_preview_preset = sid_copy
+			if has_node("/root/SoundManager"): SoundManager.play_sfx("sfx_ui_click")
+			_refresh_skins_view()
+		)
+		card.add_child(hit_btn)
+
+		# Clipped mini cat preview on left of card
+		var thumb_box := Control.new()
+		thumb_box.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		thumb_box.offset_left = 8
+		thumb_box.offset_top = 12
+		thumb_box.offset_right = 92
+		thumb_box.offset_bottom = 86
+		thumb_box.clip_contents = true
+		thumb_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(thumb_box)
+
+		var t_cat := _spawn_static_cat_preview(_skins_selected_cat, str(cat_info["shape_id"]), sid, false)
+		if not owned:
+			t_cat.modulate = Color(0.82, 0.78, 0.92, 0.75)
+		thumb_box.add_child(t_cat)
+		_fit_cat_in_box(t_cat, Vector2(84, 74), 0.78, 0.56)
+
+		# Rarity badge (R / SR / SSR) top-left
+		var rar := str(s["rarity"])
+		var r_badge := PanelContainer.new()
+		var rsb := StyleBoxFlat.new()
+		rsb.bg_color = Color("#F06C9B") if rar == "R" else (Color("#9B6FE8") if rar == "SR" else Color("#F5A623"))
+		rsb.border_color = Color("#5C403B")
+		rsb.set_border_width_all(2)
+		rsb.set_corner_radius_all(9)
+		rsb.content_margin_left = 6
+		rsb.content_margin_right = 6
+		rsb.content_margin_top = 1
+		rsb.content_margin_bottom = 1
+		r_badge.add_theme_stylebox_override("panel", rsb)
+		r_badge.position = Vector2(6, 6)
+		r_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(r_badge)
+		var r_lbl := Label.new()
+		r_lbl.text = rar
+		if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres"):
+			r_lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoBlack.tres"))
+		r_lbl.add_theme_font_size_override("font_size", 11)
+		r_lbl.add_theme_color_override("font_color", Color.WHITE)
+		r_lbl.add_theme_color_override("font_outline_color", Color("#5C403B"))
+		r_lbl.add_theme_constant_override("outline_size", 3)
+		r_badge.add_child(r_lbl)
+
+		# Equipped green checkmark badge top-right
+		if is_eq:
+			var chk := PanelContainer.new()
+			var ch_sb := StyleBoxFlat.new()
+			ch_sb.bg_color = Color("#4BB574")
+			ch_sb.border_color = Color.WHITE
+			ch_sb.set_border_width_all(2)
+			ch_sb.set_corner_radius_all(12)
+			ch_sb.content_margin_left = 6
+			ch_sb.content_margin_right = 6
+			chk.add_theme_stylebox_override("panel", ch_sb)
+			chk.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+			chk.offset_left = -30
+			chk.offset_top = 6
+			chk.offset_right = -6
+			chk.offset_bottom = 28
+			chk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card.add_child(chk)
+			var cl := Label.new()
+			cl.text = "✓"
+			if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres"):
+				cl.add_theme_font_override("font", load("res://assets/fonts/NunitoBlack.tres"))
+			cl.add_theme_font_size_override("font_size", 13)
+			cl.add_theme_color_override("font_color", Color.WHITE)
+			chk.add_child(cl)
+		elif not owned:
+			var lk := _PurpleLockIcon.new()
+			lk.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+			lk.offset_left = -32
+			lk.offset_top = 6
+			lk.offset_right = -8
+			lk.offset_bottom = 32
+			lk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card.add_child(lk)
+
+		# Skin name on right
+		var s_lbl := Label.new()
+		s_lbl.text = SaveManager.tr_text(str(s["name_vi"]), str(s["name_en"]))
+		s_lbl.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		s_lbl.offset_left = 96
+		s_lbl.offset_top = 28
+		s_lbl.offset_right = -8
+		s_lbl.offset_bottom = 58
+		if ResourceLoader.exists("res://assets/fonts/NunitoExtraBold.tres"):
+			s_lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoExtraBold.tres"))
+		s_lbl.add_theme_font_size_override("font_size", 16)
+		s_lbl.add_theme_color_override("font_color", Color("#5C403B") if owned else Color("#513E70"))
+		s_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(s_lbl)
+
+		# Bottom action button / source label
+		var act := Button.new()
+		act.focus_mode = Control.FOCUS_NONE
+		act.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		act.offset_left = 10
+		act.offset_top = -42
+		act.offset_right = -10
+		act.offset_bottom = -10
+		if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres"):
+			act.add_theme_font_override("font", load("res://assets/fonts/NunitoBlack.tres"))
+		act.add_theme_font_size_override("font_size", 14)
+		var asb := StyleBoxFlat.new()
+		asb.border_color = Color("#5C403B")
+		asb.border_width_left = 2
+		asb.border_width_top = 2
+		asb.border_width_right = 2
+		asb.border_width_bottom = 4
+		asb.set_corner_radius_all(12)
+		if is_eq:
+			asb.bg_color = Color("#D7ECE0")
+			asb.border_color = Color("#4BB574")
+			act.text = SaveManager.tr_text("ĐANG MẶC", "EQUIPPED")
+			act.disabled = true
+			act.add_theme_color_override("font_disabled_color", Color("#3A8A59"))
+		elif owned:
+			asb.bg_color = Color("#FFD166")
+			act.text = SaveManager.tr_text("MẶC", "EQUIP")
+			act.add_theme_color_override("font_color", Color("#5C403B"))
+			act.pressed.connect(func() -> void:
+				_on_equip_skin_card(str(cat_info["shape_id"]), _skins_selected_cat, sid_copy)
+			)
+		else:
+			asb.bg_color = Color("#B5A2D4")
+			asb.border_color = Color("#7D65A6")
+			act.text = SaveManager.tr_text(str(s["source_vi"]), str(s["source_en"]))
+			act.disabled = true
+			act.add_theme_color_override("font_disabled_color", Color("#F5EEFF"))
+		act.add_theme_stylebox_override("normal", asb)
+		act.add_theme_stylebox_override("hover", asb)
+		act.add_theme_stylebox_override("pressed", asb)
+		act.add_theme_stylebox_override("disabled", asb)
+		card.add_child(act)
+
+	_relayout_skins_view()
+
+
+func _on_equip_skin_card(shape_id: String, cat_id: String, preset_id: String) -> void:
+	_skins_preview_preset = preset_id
+	if has_node("/root/SaveManager"):
+		SaveManager.equip_skin(shape_id, cat_id, preset_id)
+	if has_node("/root/SoundManager"):
+		SoundManager.play_sfx("sfx_coin_collect")
+	_refresh_skins_view()
+	_trigger_preview_cat_react()
+	if _skins_equip_burst != null:
+		_skins_equip_burst.restart()
+		_skins_equip_burst.emitting = true
+	var cat_info := _get_cat_roster_entry(cat_id)
+	var cname := SaveManager.tr_text(str(cat_info["name_vi"]), str(cat_info["name_en"]))
+	_show_skins_toast(SaveManager.tr_text("Đã mặc cho %s!" % cname, "Equipped on %s!" % cname))
 
 
 # ==============================================================================
@@ -1612,8 +2102,10 @@ func _relayout() -> void:
 		_album_toast_pill.position = Vector2(12, 82)
 		_album_toast_pill.size = Vector2(_album_content.size.x - 24, 42)
 
-	_skins_scroll.position = Vector2(c_left, c_top)
-	_skins_scroll.size = Vector2(bw - c_left - c_right, bh - c_top - c_bot)
+	if _skins_root != null:
+		_skins_root.position = Vector2(c_left, c_top)
+		_skins_root.size = Vector2(bw - c_left - c_right, bh - c_top - c_bot)
+		_relayout_skins_view()
 
 	# --- RANK (tight podium avatars/medals + snug oak frame with ZERO empty bottom gap) ---
 	place_plaque.call(_rank_plaque_sh, _rank_plaque, _rank_plaque_lbl, 0.088)
@@ -2012,3 +2504,23 @@ class _ChestReadyFX extends Control:
 		for i in range(spots.size()):
 			var tw := 0.35 + 0.65 * (0.5 + 0.5 * sin(t * 4.8 + float(i) * 2.1))
 			_draw_star4(spots[i], 4.5 + tw * 4.5, Color(1.0, 0.94, 0.56, tw * 0.95))
+
+
+class _DashedPreviewBorder extends Control:
+	func _draw() -> void:
+		var r := Rect2(Vector2(6, 6), size - Vector2(12, 14))
+		var col := Color("#7D65A6", 0.72)
+		var step := 14.0
+		var dash := 8.0
+		var x := r.position.x
+		while x < r.end.x - 4.0:
+			var x2 := minf(x + dash, r.end.x)
+			draw_line(Vector2(x, r.position.y), Vector2(x2, r.position.y), col, 2.5)
+			draw_line(Vector2(x, r.end.y), Vector2(x2, r.end.y), col, 2.5)
+			x += step
+		var y := r.position.y
+		while y < r.end.y - 4.0:
+			var y2 := minf(y + dash, r.end.y)
+			draw_line(Vector2(r.position.x, y), Vector2(r.position.x, y2), col, 2.5)
+			draw_line(Vector2(r.end.x, y), Vector2(r.end.x, y2), col, 2.5)
+			y += step

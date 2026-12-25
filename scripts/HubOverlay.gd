@@ -9,7 +9,7 @@ const TABS := ["shop", "gacha", "cats", "rank"]
 
 @onready var _data_tabs: HubDataTabs = $DataTabs
 @onready var _nav: Control = $BottomNav
-@onready var _light: ColorRect = $SunlightOverlay
+@onready var _light: ColorRect = $Room/SunlightOverlay
 @onready var _cats: Node2D = $HomePage/RugGroup/Cats
 @onready var _curtain: TextureRect = $Room/Curtain
 @onready var _curtain_rest: float = _curtain.rotation
@@ -136,14 +136,12 @@ func refresh_currencies() -> void:
 class _SunDustMotes extends Control:
 	var _t := 0.0
 	var _seeds := [
-		Vector4(0.14, 0.10, 0.018, 2.6),
-		Vector4(0.28, 0.16, 0.014, 3.2),
-		Vector4(0.08, 0.22, 0.020, 2.2),
-		Vector4(0.40, 0.14, 0.015, 2.8),
-		Vector4(0.22, 0.30, 0.017, 2.4),
-		Vector4(0.48, 0.26, 0.013, 3.0),
-		Vector4(0.32, 0.38, 0.016, 2.3),
-		Vector4(0.56, 0.34, 0.014, 2.5),
+		Vector4(0.10, 0.08, 0.016, 2.2),
+		Vector4(0.22, 0.14, 0.013, 2.6),
+		Vector4(0.06, 0.20, 0.018, 2.0),
+		Vector4(0.32, 0.12, 0.014, 2.4),
+		Vector4(0.18, 0.26, 0.015, 2.1),
+		Vector4(0.38, 0.22, 0.012, 2.3),
 	]
 
 	func _process(delta: float) -> void:
@@ -156,11 +154,11 @@ class _SunDustMotes extends Control:
 			return
 		for i in range(_seeds.size()):
 			var s: Vector4 = _seeds[i]
-			var p := fmod(_t * s.z + float(i) * 0.19, 1.0)
-			# Drift gently down-right along sunbeam diagonal
-			var nx := s.x + p * 0.28 + sin(_t * 0.9 + float(i)) * 0.012
-			var ny := s.y + p * 0.32
-			var a := sin(p * PI) * 0.52
+			var p := fmod(_t * s.z + float(i) * 0.21, 1.0)
+			# Drift gently down-right near top-left window
+			var nx := s.x + p * 0.20 + sin(_t * 0.8 + float(i)) * 0.010
+			var ny := s.y + p * 0.22
+			var a := sin(p * PI) * 0.26
 			var pt := Vector2(nx * sz.x, ny * sz.y)
-			draw_circle(pt, s.w + 2.0, Color(1.0, 0.92, 0.64, a * 0.38))
-			draw_circle(pt, s.w, Color(1.0, 0.98, 0.84, a))
+			draw_circle(pt, s.w + 1.5, Color(1.0, 0.94, 0.74, a * 0.35))
+			draw_circle(pt, s.w, Color(1.0, 0.98, 0.88, a))
