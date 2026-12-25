@@ -20,6 +20,7 @@ func _default_data() -> Dictionary:
 		"ftue_completed": false,
 		"booster_onboarding_seen": false,
 		"album_claimed_sets": [],
+		"claimed_map_chests": [],
 		"fish": 120,
 		"tickets": 1,
 		"ticket_ads": {"date": "", "used": 0},
@@ -215,6 +216,36 @@ func mark_daily_login_claimed() -> void:
 	}
 	save_data()
 	currency_changed.emit()
+
+
+# --- World Map 3-Star Milestone Chests ---
+func is_map_chest_claimed(chest_id: String) -> bool:
+	var arr: Array = data.get("claimed_map_chests", [])
+	return arr.has(chest_id)
+
+
+func claim_map_chest(chest_id: String, reward: Dictionary) -> bool:
+	if chest_id == "" or is_map_chest_claimed(chest_id):
+		return false
+	var arr: Array = data.get("claimed_map_chests", [])
+	arr.append(chest_id)
+	data["claimed_map_chests"] = arr
+	var fish_amt := int(reward.get("fish", 0))
+	var ticket_amt := int(reward.get("tickets", 0))
+	if fish_amt > 0:
+		data["fish"] = maxi(0, get_fish() + fish_amt)
+	if ticket_amt > 0:
+		data["tickets"] = maxi(0, get_tickets() + ticket_amt)
+	var boosters_dict: Dictionary = reward.get("boosters", {})
+	if not boosters_dict.is_empty():
+		var b: Dictionary = data.get("boosters", {})
+		for bk in boosters_dict.keys():
+			var mapped_k := "catnip" if str(bk) == "nip" else str(bk)
+			b[mapped_k] = maxi(0, int(b.get(mapped_k, 0)) + int(boosters_dict[bk]))
+		data["boosters"] = b
+	save_data()
+	currency_changed.emit()
+	return true
 
 
 func get_tickets() -> int:
