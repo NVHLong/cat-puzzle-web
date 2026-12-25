@@ -19,6 +19,7 @@ func _default_data() -> Dictionary:
 		"highest_unlocked": 1,
 		"ftue_completed": false,
 		"booster_onboarding_seen": false,
+		"album_claimed_sets": [],
 		"fish": 120,
 		"tickets": 1,
 		"ticket_ads": {"date": "", "used": 0},
@@ -140,6 +141,20 @@ func mark_booster_onboarding_seen() -> void:
 	if bool(data.get("booster_onboarding_seen", false)):
 		return
 	data["booster_onboarding_seen"] = true
+	save_data()
+
+
+func is_album_set_claimed(set_name: String) -> bool:
+	var claimed: Array = data.get("album_claimed_sets", [])
+	return claimed.has(set_name)
+
+
+func mark_album_set_claimed(set_name: String) -> void:
+	var claimed: Array = data.get("album_claimed_sets", [])
+	if claimed.has(set_name):
+		return
+	claimed.append(set_name)
+	data["album_claimed_sets"] = claimed
 	save_data()
 
 

@@ -9,13 +9,15 @@ const TABS := ["shop", "gacha", "cats", "rank"]
 
 @onready var _data_tabs: HubDataTabs = $DataTabs
 @onready var _nav: Control = $BottomNav
-@onready var _light: ColorRect = $Room/Light
+@onready var _light: ColorRect = $SunlightOverlay
 @onready var _cats: Node2D = $HomePage/RugGroup/Cats
 @onready var _curtain: TextureRect = $Room/Curtain
 @onready var _curtain_rest: float = _curtain.rotation
 
 var _active_page := "home"
 var _ambient: Array[Tween] = []
+var _sun_breeze: Tween = null
+var _dust_motes: _SunDustMotes = null
 
 
 func _ready() -> void:
@@ -26,6 +28,11 @@ func _ready() -> void:
 		button.pressed.connect(_select_tab.bind(key))
 	_data_tabs.currency_updated.connect(refresh_currencies)
 	$Gacha.currency_updated.connect(refresh_currencies)
+	_dust_motes = _SunDustMotes.new()
+	_dust_motes.name = "DustMotes"
+	_dust_motes.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dust_motes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_light.add_child(_dust_motes)
 	_setup_ambient_motion()
 	visibility_changed.connect(_sync_motion)
 	set_active_page("home")
@@ -50,11 +57,10 @@ func _setup_ambient_motion() -> void:
 		if zzz:
 			_float_zzz(zzz, cat.get_index() * 0.92)
 
-	# One clock for the fabric, the beams and their brightness.
-	var breeze := create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	breeze.tween_method(_set_daylight, -1.0, 1.0, 2.8)
-	breeze.tween_method(_set_daylight, 1.0, -1.0, 2.8)
-	_ambient.append(breeze)
+	# One gentle 5.6s breathing clock for curtain & sunlight across ALL Hub tabs.
+	_sun_breeze = create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_sun_breeze.tween_method(_set_daylight, -1.0, 1.0, 2.8)
+	_sun_breeze.tween_method(_set_daylight, 1.0, -1.0, 2.8)
 
 
 func _set_daylight(phase: float) -> void:
@@ -75,16 +81,25 @@ func _float_zzz(zzz: Label, start: float) -> void:
 
 
 func _sync_motion() -> void:
-	var enabled := is_visible_in_tree() and _active_page == "home" and SaveManager.is_fx_enabled()
+	var fx_on := is_visible_in_tree() and SaveManager.is_fx_enabled()
+	var home_on := fx_on and _active_page == "home"
 	for cat in _cats.get_children():
 		var zzz := cat.get_node_or_null("Zzz") as Label
 		if zzz:
-			zzz.visible = enabled
+			zzz.visible = home_on
 	for tween in _ambient:
-		if enabled:
+		if home_on:
 			tween.play()
 		else:
 			tween.pause()
+	if _sun_breeze != null and _sun_breeze.is_valid():
+		if fx_on:
+			_sun_breeze.play()
+		else:
+			_sun_breeze.pause()
+	if _dust_motes != null:
+		_dust_motes.visible = fx_on
+		_dust_motes.set_process(fx_on)
 
 
 func _play() -> void:
@@ -114,5 +129,38 @@ func refresh_currencies() -> void:
 	$TopBar/Yarn/Count.text = str(SaveManager.get_yarn())
 	$BottomNav/Gacha/Face/Dot.visible = SaveManager.get_tickets() > 0
 	$Gacha.refresh_currencies()
-	_light.visible = SaveManager.is_fx_enabled() and _active_page in ["home", "gacha"]
+	_light.visible = SaveManager.is_fx_enabled()
 	_sync_motion()
+
+
+class _SunDustMotes extends Control:
+	var _t := 0.0
+	var _seeds := [
+		Vector4(0.14, 0.10, 0.018, 2.6),
+		Vector4(0.28, 0.16, 0.014, 3.2),
+		Vector4(0.08, 0.22, 0.020, 2.2),
+		Vector4(0.40, 0.14, 0.015, 2.8),
+		Vector4(0.22, 0.30, 0.017, 2.4),
+		Vector4(0.48, 0.26, 0.013, 3.0),
+		Vector4(0.32, 0.38, 0.016, 2.3),
+		Vector4(0.56, 0.34, 0.014, 2.5),
+	]
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var sz := size
+		if sz.x <= 1.0 or sz.y <= 1.0:
+			return
+		for i in range(_seeds.size()):
+			var s: Vector4 = _seeds[i]
+			var p := fmod(_t * s.z + float(i) * 0.19, 1.0)
+			# Drift gently down-right along sunbeam diagonal
+			var nx := s.x + p * 0.28 + sin(_t * 0.9 + float(i)) * 0.012
+			var ny := s.y + p * 0.32
+			var a := sin(p * PI) * 0.52
+			var pt := Vector2(nx * sz.x, ny * sz.y)
+			draw_circle(pt, s.w + 2.0, Color(1.0, 0.92, 0.64, a * 0.38))
+			draw_circle(pt, s.w, Color(1.0, 0.98, 0.84, a))

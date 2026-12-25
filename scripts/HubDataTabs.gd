@@ -40,6 +40,11 @@ var _album_content: Control = null
 var _album_set_lbl: Label = null
 var _album_prog_fill: Panel = null
 var _album_claim_btn: Button = null
+var _album_claim_state: String = "locked" # "locked" | "ready" | "claimed"
+var _album_claim_wiggle_t: float = 0.0
+var _album_toast_pill: PanelContainer = null
+var _album_toast_lbl: Label = null
+var _album_toast_tween: Tween = null
 var _album_grid: GridContainer = null
 var _album_nav_row: HBoxContainer = null
 var _album_prev_btn: Button = null
@@ -95,7 +100,8 @@ const SHOP_DATA := {
 const ALBUM_SETS := [
 	{
 		"name": "BAKERY",
-		"reward_fish": 180,
+		"reward_tickets": 2,
+		"reward_fish": 150,
 		"items": [
 			{"rarity": "R", "img": HUB_DIR + "cats/cat_peek_calico.webp", "unlocked": true, "name": "CALICO"},
 			{"rarity": "R", "img": HUB_DIR + "cats/cat_sleep_cream_beret.webp", "unlocked": true, "name": "CREAM"},
@@ -107,7 +113,8 @@ const ALBUM_SETS := [
 	},
 	{
 		"name": "LIVING ROOM",
-		"reward_fish": 220,
+		"reward_tickets": 2,
+		"reward_fish": 200,
 		"items": [
 			{"rarity": "R", "img": HUB_DIR + "cats/cat_peek_orange.webp", "unlocked": true, "name": "HONEY"},
 			{"rarity": "R", "img": HUB_DIR + "avatars/av_cream.webp", "unlocked": true, "name": "MOCHI"},
@@ -119,7 +126,8 @@ const ALBUM_SETS := [
 	},
 	{
 		"name": "STARRY NIGHT",
-		"reward_fish": 300,
+		"reward_tickets": 3,
+		"reward_fish": 250,
 		"items": [
 			{"rarity": "SR", "img": HUB_DIR + "avatars/av_black.webp", "unlocked": true, "name": "NORI"},
 			{"rarity": "SSR", "img": "", "unlocked": false, "name": "???"},
@@ -734,64 +742,26 @@ func _build_cats_page() -> void:
 	_album_claim_btn.text = ""
 	_album_claim_btn.focus_mode = Control.FOCUS_NONE
 	_album_claim_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_album_claim_btn.custom_minimum_size = Vector2(96, 66)
-	var cb_n := StyleBoxFlat.new()
-	cb_n.bg_color = Color("#FFD166")
-	cb_n.border_color = Color("#5C403B")
-	cb_n.border_width_left = 3
-	cb_n.border_width_top = 3
-	cb_n.border_width_right = 3
-	cb_n.border_width_bottom = 6
-	cb_n.set_corner_radius_all(18)
-	cb_n.shadow_color = Color("#5C403B", 0.22)
-	cb_n.shadow_size = 5
-	cb_n.shadow_offset = Vector2(0, 3)
-	var cb_h := cb_n.duplicate() as StyleBoxFlat
-	cb_h.bg_color = Color("#FFDC82")
-	var cb_p := cb_n.duplicate() as StyleBoxFlat
-	cb_p.bg_color = Color("#E8B446")
-	cb_p.border_width_bottom = 3
-	cb_p.shadow_size = 2
-	cb_p.shadow_offset = Vector2(0, 1)
-	var cb_d := cb_n.duplicate() as StyleBoxFlat
-	cb_d.bg_color = Color("#E2DBD4")
-	_album_claim_btn.add_theme_stylebox_override("normal", cb_n)
-	_album_claim_btn.add_theme_stylebox_override("hover", cb_h)
-	_album_claim_btn.add_theme_stylebox_override("pressed", cb_p)
-	_album_claim_btn.add_theme_stylebox_override("disabled", cb_d)
-	_album_claim_btn.pressed.connect(func() -> void:
-		if _album_claimed_sets.get(_album_page_idx, false):
-			return
-		var set_info: Dictionary = ALBUM_SETS[_album_page_idx]
-		_album_claimed_sets[_album_page_idx] = true
-		if has_node("/root/SaveManager"):
-			SaveManager.add_fish(int(set_info["reward_fish"]), "album_claim")
-		if has_node("/root/SoundManager"):
-			SoundManager.play_sfx("sfx_coin_collect")
-		currency_updated.emit()
-		_refresh_cats()
-	)
+	_album_claim_btn.custom_minimum_size = Vector2(102, 66)
+	_album_claim_btn.pressed.connect(_on_album_claim_pressed)
 	hdr.add_child(_album_claim_btn)
 
-	# Warm radial glow behind active CLAIM button
-	var c_glow := Panel.new()
-	c_glow.name = "ClaimGlow"
-	var cg_sb := StyleBoxFlat.new()
-	cg_sb.bg_color = Color(1.0, 0.86, 0.36, 0.26)
-	cg_sb.set_corner_radius_all(24)
-	c_glow.add_theme_stylebox_override("panel", cg_sb)
-	c_glow.set_anchors_preset(Control.PRESET_FULL_RECT)
-	c_glow.offset_left = -6
-	c_glow.offset_top = -6
-	c_glow.offset_right = 6
-	c_glow.offset_bottom = 6
-	c_glow.show_behind_parent = true
-	c_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_album_claim_btn.add_child(c_glow)
+	# Rotating sunburst halo behind the chest when Ready to Claim
+	var sunburst := _SunburstHalo.new()
+	sunburst.name = "SunburstHalo"
+	sunburst.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	sunburst.offset_left = -46
+	sunburst.offset_top = -36
+	sunburst.offset_right = 46
+	sunburst.offset_bottom = 56
+	sunburst.show_behind_parent = true
+	sunburst.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_album_claim_btn.add_child(sunburst)
 
 	var c_gloss := Panel.new()
+	c_gloss.name = "ClaimGloss"
 	var cgl_sb := StyleBoxFlat.new()
-	cgl_sb.bg_color = Color(1.0, 0.992, 0.972, 0.48)
+	cgl_sb.bg_color = Color(1.0, 0.992, 0.972, 0.50)
 	cgl_sb.set_corner_radius_all(5)
 	c_gloss.add_theme_stylebox_override("panel", cgl_sb)
 	c_gloss.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -804,6 +774,7 @@ func _build_cats_page() -> void:
 
 	# Chest icon protruding slightly above top edge of CLAIM button
 	var chest_ic := TextureRect.new()
+	chest_ic.name = "ChestIcon"
 	chest_ic.texture = _tex(HUB_DIR + "map/chest_closed.webp")
 	chest_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	chest_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -812,8 +783,34 @@ func _build_cats_page() -> void:
 	chest_ic.offset_top = -18
 	chest_ic.offset_right = 28
 	chest_ic.offset_bottom = 34
+	chest_ic.pivot_offset = Vector2(28, 30)
 	chest_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_album_claim_btn.add_child(chest_ic)
+
+	# Twinkling 4-pt stars + shine sweep overlay for Ready state
+	var ready_fx := _ChestReadyFX.new()
+	ready_fx.name = "ReadyFX"
+	ready_fx.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ready_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_album_claim_btn.add_child(ready_fx)
+
+	# Star burst particles on claim!
+	var burst := CPUParticles2D.new()
+	burst.name = "ClaimBurst"
+	burst.position = Vector2(51, 14)
+	burst.one_shot = true
+	burst.emitting = false
+	burst.amount = 18
+	burst.lifetime = 0.75
+	burst.explosiveness = 0.92
+	burst.spread = 180.0
+	burst.initial_velocity_min = 65.0
+	burst.initial_velocity_max = 155.0
+	burst.gravity = Vector2(0, 190)
+	burst.scale_amount_min = 4.0
+	burst.scale_amount_max = 8.5
+	burst.color = Color("#FFD166")
+	_album_claim_btn.add_child(burst)
 
 	var cl_lbl := Label.new()
 	cl_lbl.name = "ClaimTxt"
@@ -825,14 +822,51 @@ func _build_cats_page() -> void:
 	cl_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres"):
 		cl_lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoBlack.tres"))
-	cl_lbl.add_theme_font_size_override("font_size", 16)
+	cl_lbl.add_theme_font_size_override("font_size", 15)
 	cl_lbl.add_theme_color_override("font_color", Color.WHITE)
 	cl_lbl.add_theme_color_override("font_outline_color", Color("#5C403B"))
 	cl_lbl.add_theme_constant_override("outline_size", 5)
 	cl_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_album_claim_btn.add_child(cl_lbl)
 	_album_claim_btn.set_meta("txt_lbl", cl_lbl)
-	_album_claim_btn.set_meta("glow", c_glow)
+	_album_claim_btn.set_meta("sunburst", sunburst)
+	_album_claim_btn.set_meta("chest", chest_ic)
+	_album_claim_btn.set_meta("ready_fx", ready_fx)
+	_album_claim_btn.set_meta("burst", burst)
+	_album_claim_btn.set_meta("gloss", c_gloss)
+
+	# Floating 1-line preview / reward toast pill inside album page
+	_album_toast_pill = PanelContainer.new()
+	_album_toast_pill.name = "AlbumToast"
+	var ts_sb := StyleBoxFlat.new()
+	ts_sb.bg_color = Color("#FFF9EE", 0.98)
+	ts_sb.border_color = Color("#5C403B")
+	ts_sb.border_width_left = 2
+	ts_sb.border_width_top = 2
+	ts_sb.border_width_right = 2
+	ts_sb.border_width_bottom = 4
+	ts_sb.set_corner_radius_all(16)
+	ts_sb.content_margin_left = 16
+	ts_sb.content_margin_right = 16
+	ts_sb.content_margin_top = 6
+	ts_sb.content_margin_bottom = 7
+	ts_sb.shadow_color = Color("#5C403B", 0.22)
+	ts_sb.shadow_size = 5
+	ts_sb.shadow_offset = Vector2(0, 3)
+	_album_toast_pill.add_theme_stylebox_override("panel", ts_sb)
+	_album_toast_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_album_toast_pill.visible = false
+	_album_toast_pill.z_index = 10
+	_album_content.add_child(_album_toast_pill)
+
+	_album_toast_lbl = Label.new()
+	_album_toast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_album_toast_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if ResourceLoader.exists("res://assets/fonts/NunitoExtraBold.tres"):
+		_album_toast_lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoExtraBold.tres"))
+	_album_toast_lbl.add_theme_font_size_override("font_size", 17)
+	_album_toast_lbl.add_theme_color_override("font_color", Color("#5C403B"))
+	_album_toast_pill.add_child(_album_toast_lbl)
 
 	_album_grid = GridContainer.new()
 	_album_grid.name = "AlbumGrid"
@@ -936,12 +970,10 @@ func _refresh_album_page() -> void:
 	_album_set_lbl.text = "%s\n%d/%d" % [str(set_info["name"]), unlocked_cnt, items.size()]
 	var ratio := float(unlocked_cnt) / maxf(1.0, float(items.size()))
 	_album_prog_fill.anchor_right = clampf(ratio, 0.06, 1.0)
-	var claimed := bool(_album_claimed_sets.get(_album_page_idx, false))
-	if _album_claim_btn.has_meta("txt_lbl"):
-		(_album_claim_btn.get_meta("txt_lbl") as Label).text = "CLAIMED" if claimed else "CLAIM"
-	if _album_claim_btn.has_meta("glow"):
-		(_album_claim_btn.get_meta("glow") as Control).visible = not claimed
-	_album_claim_btn.disabled = claimed
+	var set_name := str(set_info["name"])
+	var claimed := (has_node("/root/SaveManager") and SaveManager.is_album_set_claimed(set_name)) or bool(_album_claimed_sets.get(_album_page_idx, false))
+	var ready := (unlocked_cnt >= items.size()) and not claimed
+	_apply_album_claim_visual("claimed" if claimed else ("ready" if ready else "locked"))
 	_album_page_lbl.text = "%d/%d" % [_album_page_idx + 1, ALBUM_SETS.size()]
 	if _album_prev_btn != null:
 		_album_prev_btn.disabled = (_album_page_idx <= 0)
@@ -1576,6 +1608,10 @@ func _relayout() -> void:
 	_album_nav_row.position = Vector2(0, _album_content.size.y - nav_h_row)
 	_album_nav_row.size = Vector2(_album_content.size.x, nav_h_row)
 
+	if _album_toast_pill != null:
+		_album_toast_pill.position = Vector2(12, 82)
+		_album_toast_pill.size = Vector2(_album_content.size.x - 24, 42)
+
 	_skins_scroll.position = Vector2(c_left, c_top)
 	_skins_scroll.size = Vector2(bw - c_left - c_right, bh - c_top - c_bot)
 
@@ -1630,15 +1666,165 @@ func _relayout() -> void:
 
 
 func _process(delta: float) -> void:
-	if not visible or _active_tab != "rank":
+	if not visible:
 		return
 	_time += delta
+	if _active_tab == "cats" and _cats_sub == "album" and _album_claim_btn != null and _album_claim_state == "ready":
+		if _album_claim_btn.has_meta("sunburst"):
+			var sb_node: Control = _album_claim_btn.get_meta("sunburst")
+			sb_node.rotation = _time * 0.55
+			sb_node.pivot_offset = sb_node.size * 0.5
+		if _album_claim_btn.has_meta("ready_fx"):
+			var rfx: _ChestReadyFX = _album_claim_btn.get_meta("ready_fx")
+			rfx.t = _time
+			rfx.queue_redraw()
+		if _album_claim_btn.has_meta("chest"):
+			var ch_ic: Control = _album_claim_btn.get_meta("chest")
+			_album_claim_wiggle_t += delta
+			var cycle := fmod(_album_claim_wiggle_t, 2.2)
+			if cycle < 0.42:
+				var p := cycle / 0.42
+				ch_ic.rotation_degrees = sin(p * TAU * 2.0) * 10.0 * (1.0 - p)
+			else:
+				ch_ic.rotation_degrees = 0.0
+	if _active_tab != "rank":
+		return
 	for fx in _rank_fx_items:
 		var sp: TextureRect = fx["node"]
 		var off: Vector2 = fx["offset"]
 		var ph: float = float(fx["phase"])
 		sp.position = off + Vector2(sin(_time * 1.9 + ph) * 3.0, cos(_time * 2.2 + ph) * 4.0)
 		sp.modulate.a = 0.65 + 0.35 * sin(_time * 3.4 + ph)
+
+
+func _apply_album_claim_visual(state: String) -> void:
+	_album_claim_state = state
+	if _album_claim_btn == null:
+		return
+	var sb_n := StyleBoxFlat.new()
+	sb_n.border_width_left = 3
+	sb_n.border_width_top = 3
+	sb_n.border_width_right = 3
+	sb_n.border_width_bottom = 6
+	sb_n.set_corner_radius_all(18)
+	sb_n.shadow_color = Color("#5C403B", 0.20)
+	sb_n.shadow_size = 5
+	sb_n.shadow_offset = Vector2(0, 3)
+
+	var lbl: Label = _album_claim_btn.get_meta("txt_lbl")
+	var sunburst: Control = _album_claim_btn.get_meta("sunburst")
+	var chest: TextureRect = _album_claim_btn.get_meta("chest")
+	var ready_fx: Control = _album_claim_btn.get_meta("ready_fx")
+	var gloss: Control = _album_claim_btn.get_meta("gloss")
+
+	match state:
+		"ready":
+			sb_n.bg_color = Color("#FFB838")
+			sb_n.border_color = Color("#5C403B")
+			_album_claim_btn.disabled = false
+			lbl.text = SaveManager.tr_text("NHẬN", "CLAIM")
+			lbl.add_theme_color_override("font_color", Color.WHITE)
+			lbl.add_theme_color_override("font_outline_color", Color("#5C403B"))
+			chest.texture = _tex(HUB_DIR + "map/chest_closed.webp")
+			chest.modulate = Color.WHITE
+			sunburst.visible = true
+			ready_fx.visible = true
+			gloss.modulate.a = 1.0
+		"claimed":
+			sb_n.bg_color = Color("#E5DDD5")
+			sb_n.border_color = Color("#8D7A70")
+			sb_n.border_width_bottom = 4
+			sb_n.shadow_size = 2
+			_album_claim_btn.disabled = true
+			lbl.text = SaveManager.tr_text("✓ ĐÃ NHẬN", "✓ CLAIMED")
+			lbl.add_theme_color_override("font_color", Color("#5B8E64"))
+			lbl.add_theme_color_override("font_outline_color", Color("#FFF8EE"))
+			chest.texture = _tex(HUB_DIR + "map/chest_open.webp")
+			chest.modulate = Color(1.0, 1.0, 1.0, 0.82)
+			chest.rotation_degrees = 0.0
+			sunburst.visible = false
+			ready_fx.visible = false
+			gloss.modulate.a = 0.40
+		_: # "locked" (chưa đủ bộ -> bấm vào xem trước thưởng, không cho nhận sớm)
+			sb_n.bg_color = Color("#EAE1D7")
+			sb_n.border_color = Color("#8E7A6E")
+			sb_n.border_width_bottom = 5
+			sb_n.shadow_size = 3
+			_album_claim_btn.disabled = false
+			lbl.text = SaveManager.tr_text("NHẬN", "CLAIM")
+			lbl.add_theme_color_override("font_color", Color("#8A7468"))
+			lbl.add_theme_color_override("font_outline_color", Color("#FFF8EE"))
+			chest.texture = _tex(HUB_DIR + "map/chest_closed.webp")
+			chest.modulate = Color(1.0, 1.0, 1.0, 0.78)
+			chest.rotation_degrees = 0.0
+			sunburst.visible = false
+			ready_fx.visible = false
+			gloss.modulate.a = 0.45
+
+	var sb_h := sb_n.duplicate() as StyleBoxFlat
+	sb_h.bg_color = sb_n.bg_color.lightened(0.06)
+	var sb_p := sb_n.duplicate() as StyleBoxFlat
+	sb_p.bg_color = sb_n.bg_color.darkened(0.08)
+	sb_p.border_width_bottom = 3
+	sb_p.shadow_size = 2
+	sb_p.shadow_offset = Vector2(0, 1)
+	_album_claim_btn.add_theme_stylebox_override("normal", sb_n)
+	_album_claim_btn.add_theme_stylebox_override("hover", sb_h)
+	_album_claim_btn.add_theme_stylebox_override("pressed", sb_p)
+	_album_claim_btn.add_theme_stylebox_override("disabled", sb_n)
+
+
+func _show_album_toast(msg: String) -> void:
+	if _album_toast_pill == null or _album_toast_lbl == null:
+		return
+	if _album_toast_tween != null and _album_toast_tween.is_valid():
+		_album_toast_tween.kill()
+	_album_toast_lbl.text = msg
+	_album_toast_pill.visible = true
+	_album_toast_pill.modulate.a = 0.0
+	_album_toast_tween = create_tween()
+	_album_toast_tween.tween_property(_album_toast_pill, "modulate:a", 1.0, 0.18).set_trans(Tween.TRANS_SINE)
+	_album_toast_tween.tween_interval(2.6)
+	_album_toast_tween.tween_property(_album_toast_pill, "modulate:a", 0.0, 0.30).set_trans(Tween.TRANS_SINE)
+	_album_toast_tween.tween_callback(func() -> void:
+		if _album_toast_pill != null:
+			_album_toast_pill.visible = false
+	)
+
+
+func _on_album_claim_pressed() -> void:
+	var set_info: Dictionary = ALBUM_SETS[_album_page_idx]
+	var tkt := int(set_info.get("reward_tickets", 2))
+	var fish := int(set_info.get("reward_fish", 150))
+	var total := (set_info["items"] as Array).size()
+	if _album_claim_state == "locked":
+		if has_node("/root/SoundManager"):
+			SoundManager.play_sfx("sfx_ui_click")
+		_show_album_toast(SaveManager.tr_text(
+			"Đủ %d/%d để nhận +%d Vé & +%d Cá" % [total, total, tkt, fish],
+			"Collect %d/%d for +%d Tickets & +%d Fish" % [total, total, tkt, fish]
+		))
+		return
+	if _album_claim_state != "ready":
+		return
+	var set_name := str(set_info["name"])
+	_album_claimed_sets[_album_page_idx] = true
+	if has_node("/root/SaveManager"):
+		SaveManager.mark_album_set_claimed(set_name)
+		SaveManager.add_tickets(tkt, "album_claim")
+		SaveManager.add_fish(fish, "album_claim")
+	if has_node("/root/SoundManager"):
+		SoundManager.play_sfx("sfx_coin_collect")
+	if _album_claim_btn.has_meta("burst"):
+		var b: CPUParticles2D = _album_claim_btn.get_meta("burst")
+		b.restart()
+		b.emitting = true
+	_show_album_toast(SaveManager.tr_text(
+		"Đã nhận +%d Vé & +%d Cá!" % [tkt, fish],
+		"Claimed +%d Tickets & +%d Fish!" % [tkt, fish]
+	))
+	currency_updated.emit()
+	_apply_album_claim_visual("claimed")
 
 
 func _make_album_arrow_btn(is_left: bool) -> Button:
@@ -1768,3 +1954,61 @@ class _PurpleLockIcon extends Control:
 		var kc := Vector2(cx, body_r.position.y + body_r.size.y * 0.44)
 		draw_circle(kc, 2.8, Color("#685291"))
 		draw_line(kc, kc + Vector2(0.0, 5.2), Color("#685291"), 2.4, true)
+
+
+class _SunburstHalo extends Control:
+	func _draw() -> void:
+		var c := size * 0.5
+		var r_out := minf(size.x, size.y) * 0.48
+		var r_in := r_out * 0.24
+		# Soft warm radial core glow
+		draw_circle(c, r_out * 0.72, Color(1.0, 0.88, 0.36, 0.24))
+		# 10 soft rotating sunburst rays
+		var rays := 10
+		var half_a := TAU / float(rays) * 0.24
+		for i in range(rays):
+			var a := TAU * float(i) / float(rays)
+			var pts := PackedVector2Array([
+				c + Vector2(cos(a - half_a * 0.5), sin(a - half_a * 0.5)) * r_in,
+				c + Vector2(cos(a - half_a), sin(a - half_a)) * r_out,
+				c + Vector2(cos(a + half_a), sin(a + half_a)) * r_out,
+				c + Vector2(cos(a + half_a * 0.5), sin(a + half_a * 0.5)) * r_in,
+			])
+			draw_colored_polygon(pts, Color(1.0, 0.90, 0.42, 0.34))
+
+
+class _ChestReadyFX extends Control:
+	var t := 0.0
+	func _draw_star4(c: Vector2, r: float, col: Color) -> void:
+		var ir := r * 0.28
+		var pts := PackedVector2Array([
+			c + Vector2(0, -r), c + Vector2(ir, -ir),
+			c + Vector2(r, 0), c + Vector2(ir, ir),
+			c + Vector2(0, r), c + Vector2(-ir, ir),
+			c + Vector2(-r, 0), c + Vector2(-ir, -ir),
+		])
+		draw_colored_polygon(pts, col)
+
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		# Subtle diagonal shine sweep across button face
+		var sweep := fmod(t * 0.55, 1.8)
+		if sweep < 1.0:
+			var sx := lerpf(-24.0, w + 24.0, sweep)
+			var pts := PackedVector2Array([
+				Vector2(sx - 10.0, 4.0),
+				Vector2(sx + 8.0, 4.0),
+				Vector2(sx - 6.0, h - 8.0),
+				Vector2(sx - 24.0, h - 8.0),
+			])
+			draw_colored_polygon(pts, Color(1.0, 0.99, 0.92, 0.28 * sin(sweep * PI)))
+		# 3 twinkling 4-pt gold stars around chest
+		var spots := [
+			Vector2(14.0, -10.0),
+			Vector2(w - 12.0, -6.0),
+			Vector2(w - 8.0, 22.0),
+		]
+		for i in range(spots.size()):
+			var tw := 0.35 + 0.65 * (0.5 + 0.5 * sin(t * 4.8 + float(i) * 2.1))
+			_draw_star4(spots[i], 4.5 + tw * 4.5, Color(1.0, 0.94, 0.56, tw * 0.95))
