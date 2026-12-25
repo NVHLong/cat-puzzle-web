@@ -1528,10 +1528,10 @@
           {
             "id": "star_cape",
             "texture": "res://assets/skins/superhero/star_cape.webp",
-            "anchor": "back",
-            "scale_rel": 1.95,
-            "z_index": -1,
-            "shadow_alpha": 0.0,
+            "anchor": "body",
+            "scale_rel": 1.62,
+            "z_index": 2,
+            "shadow_alpha": 0.1,
             "shadow_offset": [
               1,
               1.5
