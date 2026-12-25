@@ -6,6 +6,7 @@
 [ext_resource type="Theme" path="res://assets/ui/cozy_25d_theme.tres" id="theme"]
 [ext_resource type="FontVariation" path="res://assets/fonts/NunitoExtraBold.tres" id="bold"]
 [ext_resource type="FontVariation" path="res://assets/fonts/NunitoBlack.tres" id="black"]
+[ext_resource type="Texture2D" path="res://assets/ui/shelf/tag_shelf_blank.webp" id="tag"]
 [ext_resource type="Texture2D" path="res://assets/ui/shelf/btn_pause_round.webp" id="pause"]
 [ext_resource type="Texture2D" path="res://assets/ui/shelf/plaque_lvl_cat_ear.webp" id="plaque"]
 [ext_resource type="Texture2D" path="res://assets/ui/shelf/decor_sprout_pot.webp" id="plant"]
@@ -13,98 +14,17 @@
 [ext_resource type="Texture2D" path="res://assets/ui/shelf/tool_wand_cup.webp" id="wand"]
 [ext_resource type="Texture2D" path="res://assets/ui/shelf/tool_nip_jar.webp" id="nip"]
 
-[sub_resource type="StyleBoxFlat" id="Sun"]
-bg_color = Color(0.90588, 0.67059, 0.37647, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 7
-border_color = Color(0.36078, 0.25098, 0.23137, 1)
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
-shadow_color = Color(0.30588, 0.22353, 0.38039, 0.25)
-shadow_size = 5
-shadow_offset = Vector2(0, 4)
-
-[sub_resource type="StyleBoxFlat" id="Sky"]
-bg_color = Color(0.53333, 0.67059, 0.85098, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 7
-border_color = Color(0.36078, 0.25098, 0.23137, 1)
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
-shadow_color = Color(0.30588, 0.22353, 0.38039, 0.25)
-shadow_size = 5
-shadow_offset = Vector2(0, 4)
-
-[sub_resource type="StyleBoxFlat" id="Mint"]
-bg_color = Color(0.42353, 0.70588, 0.59216, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 7
-border_color = Color(0.36078, 0.25098, 0.23137, 1)
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
-shadow_color = Color(0.30588, 0.22353, 0.38039, 0.25)
-shadow_size = 5
-shadow_offset = Vector2(0, 4)
-
-[sub_resource type="StyleBoxFlat" id="SunFace"]
-bg_color = Color(1.0, 0.90588, 0.67451, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 2
-border_color = Color(1.0, 0.96863, 0.84314, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
-
-[sub_resource type="StyleBoxFlat" id="SkyFace"]
-bg_color = Color(0.80392, 0.87059, 1.0, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 2
-border_color = Color(0.92941, 0.96471, 1.0, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
-
-[sub_resource type="StyleBoxFlat" id="MintFace"]
-bg_color = Color(0.73725, 0.9451, 0.84706, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 2
-border_color = Color(0.91765, 1.0, 0.94902, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
-
 [sub_resource type="StyleBoxFlat" id="Counter"]
 bg_color = Color(1.0, 0.97647, 0.92157, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
-border_width_bottom = 5
+border_width_bottom = 4
 border_color = Color(0.36078, 0.25098, 0.23137, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
+corner_radius_top_left = 21
+corner_radius_top_right = 21
+corner_radius_bottom_right = 21
+corner_radius_bottom_left = 21
 shadow_color = Color(0.30588, 0.22353, 0.38039, 0.25)
 shadow_size = 3
 shadow_offset = Vector2(0, 2)
@@ -210,7 +130,7 @@ mouse_filter = 2
 theme_override_fonts/font = ExtResource("black")
 theme_override_font_sizes/font_size = 36
 theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
-text = "LVL 8"
+text = "LVL 7"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_colors/font_shadow_color = Color(1, 1, 0.95, 0.9)
@@ -304,49 +224,38 @@ texture = ExtResource("plant")
 
 [node name="Hint" type="TextureButton" parent="Tools"]
 layout_mode = 1
-offset_left = 86
-offset_right = 234
-offset_bottom = 130
+offset_left = 100
+offset_right = 248
+offset_bottom = 160
 ignore_texture_size = true
 focus_mode = 0
 mouse_default_cursor_shape = 2
 script = ExtResource("button")
 
-[node name="Face" type="Panel" parent="Tools/Hint"]
+[node name="Face" type="Control" parent="Tools/Hint"]
 layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Sun")
-pivot_offset = Vector2(74, 65)
-
-[node name="Inset" type="Panel" parent="Tools/Hint/Face"]
-layout_mode = 1
-anchor_right = 1
-anchor_bottom = 1
-offset_left = 3
-offset_top = 3
-offset_right = -3
-offset_bottom = -12
-mouse_filter = 2
-theme_override_styles/panel = SubResource("SunFace")
+pivot_offset = Vector2(74, 80)
 
 [node name="Glow" type="TextureRect" parent="Tools/Hint/Face"]
 layout_mode = 1
-offset_left = 17
-offset_right = 131
-offset_bottom = 97
+offset_left = 7
+offset_top = -8
+offset_right = 141
+offset_bottom = 121
 mouse_filter = 2
 expand_mode = 1
 texture = SubResource("Soft")
-modulate = Color(1, 1, 0.84, 0.6)
+modulate = Color(1, 0.96, 0.74, 0.6)
 
 [node name="Shadow" type="TextureRect" parent="Tools/Hint/Face"]
 layout_mode = 1
-offset_left = 32
-offset_top = 66
-offset_right = 116
-offset_bottom = 89
+offset_left = 18
+offset_top = 99
+offset_right = 133
+offset_bottom = 125
 mouse_filter = 2
 expand_mode = 1
 texture = SubResource("Soft")
@@ -354,23 +263,34 @@ modulate = Color(0.37, 0.2, 0.33, 0.38)
 
 [node name="Icon" type="TextureRect" parent="Tools/Hint/Face"]
 layout_mode = 1
-offset_left = 34
-offset_top = 7
-offset_right = 114
-offset_bottom = 80
+offset_left = 21
+offset_top = 2
+offset_right = 127
+offset_bottom = 114
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("hint")
 
+[node name="Tag" type="TextureRect" parent="Tools/Hint/Face"]
+layout_mode = 1
+offset_left = 13
+offset_top = 108
+offset_right = 135
+offset_bottom = 157
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("tag")
+
 [node name="Title" type="Label" parent="Tools/Hint/Face"]
 layout_mode = 1
-offset_top = 77
+offset_top = 108
 offset_right = 148
-offset_bottom = 114
+offset_bottom = 153
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("black")
-theme_override_font_sizes/font_size = 25
+theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
 text = "HINT"
 horizontal_alignment = 1
@@ -378,10 +298,10 @@ vertical_alignment = 1
 
 [node name="Badge" type="Panel" parent="Tools/Hint/Face"]
 layout_mode = 1
-offset_left = 112
-offset_top = -6
-offset_right = 162
-offset_bottom = 43
+offset_left = 106
+offset_top = 5
+offset_right = 148
+offset_bottom = 47
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Counter")
 
@@ -389,13 +309,13 @@ theme_override_styles/panel = SubResource("Counter")
 layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
-offset_top = -2
-offset_bottom = -2
+offset_top = -1
+offset_bottom = -1
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("black")
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
-text = "3"
+text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -403,37 +323,25 @@ vertical_alignment = 1
 layout_mode = 1
 offset_left = 286
 offset_right = 434
-offset_bottom = 130
+offset_bottom = 160
 ignore_texture_size = true
 focus_mode = 0
 mouse_default_cursor_shape = 2
 script = ExtResource("button")
 
-[node name="Face" type="Panel" parent="Tools/Wand"]
+[node name="Face" type="Control" parent="Tools/Wand"]
 layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Sky")
-pivot_offset = Vector2(74, 65)
-
-[node name="Inset" type="Panel" parent="Tools/Wand/Face"]
-layout_mode = 1
-anchor_right = 1
-anchor_bottom = 1
-offset_left = 3
-offset_top = 3
-offset_right = -3
-offset_bottom = -12
-mouse_filter = 2
-theme_override_styles/panel = SubResource("SkyFace")
+pivot_offset = Vector2(74, 80)
 
 [node name="Shadow" type="TextureRect" parent="Tools/Wand/Face"]
 layout_mode = 1
-offset_left = 32
-offset_top = 66
-offset_right = 116
-offset_bottom = 89
+offset_left = 18
+offset_top = 99
+offset_right = 133
+offset_bottom = 125
 mouse_filter = 2
 expand_mode = 1
 texture = SubResource("Soft")
@@ -441,23 +349,34 @@ modulate = Color(0.37, 0.2, 0.33, 0.38)
 
 [node name="Icon" type="TextureRect" parent="Tools/Wand/Face"]
 layout_mode = 1
-offset_left = 34
-offset_top = 7
-offset_right = 114
-offset_bottom = 80
+offset_left = 21
+offset_top = 2
+offset_right = 127
+offset_bottom = 114
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("wand")
 
+[node name="Tag" type="TextureRect" parent="Tools/Wand/Face"]
+layout_mode = 1
+offset_left = 13
+offset_top = 108
+offset_right = 135
+offset_bottom = 157
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("tag")
+
 [node name="Title" type="Label" parent="Tools/Wand/Face"]
 layout_mode = 1
-offset_top = 77
+offset_top = 108
 offset_right = 148
-offset_bottom = 114
+offset_bottom = 153
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("black")
-theme_override_font_sizes/font_size = 25
+theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
 text = "WAND"
 horizontal_alignment = 1
@@ -465,10 +384,10 @@ vertical_alignment = 1
 
 [node name="Badge" type="Panel" parent="Tools/Wand/Face"]
 layout_mode = 1
-offset_left = 112
-offset_top = -6
-offset_right = 162
-offset_bottom = 43
+offset_left = 106
+offset_top = 5
+offset_right = 148
+offset_bottom = 47
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Counter")
 
@@ -476,51 +395,39 @@ theme_override_styles/panel = SubResource("Counter")
 layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
-offset_top = -2
-offset_bottom = -2
+offset_top = -1
+offset_bottom = -1
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("black")
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
-text = "2"
+text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Nip" type="TextureButton" parent="Tools"]
 layout_mode = 1
-offset_left = 486
-offset_right = 634
-offset_bottom = 130
+offset_left = 472
+offset_right = 620
+offset_bottom = 160
 ignore_texture_size = true
 focus_mode = 0
 mouse_default_cursor_shape = 2
 script = ExtResource("button")
 
-[node name="Face" type="Panel" parent="Tools/Nip"]
+[node name="Face" type="Control" parent="Tools/Nip"]
 layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Mint")
-pivot_offset = Vector2(74, 65)
-
-[node name="Inset" type="Panel" parent="Tools/Nip/Face"]
-layout_mode = 1
-anchor_right = 1
-anchor_bottom = 1
-offset_left = 3
-offset_top = 3
-offset_right = -3
-offset_bottom = -12
-mouse_filter = 2
-theme_override_styles/panel = SubResource("MintFace")
+pivot_offset = Vector2(74, 80)
 
 [node name="Shadow" type="TextureRect" parent="Tools/Nip/Face"]
 layout_mode = 1
-offset_left = 32
-offset_top = 66
-offset_right = 116
-offset_bottom = 89
+offset_left = 18
+offset_top = 99
+offset_right = 133
+offset_bottom = 125
 mouse_filter = 2
 expand_mode = 1
 texture = SubResource("Soft")
@@ -528,23 +435,34 @@ modulate = Color(0.37, 0.2, 0.33, 0.38)
 
 [node name="Icon" type="TextureRect" parent="Tools/Nip/Face"]
 layout_mode = 1
-offset_left = 34
-offset_top = 7
-offset_right = 114
-offset_bottom = 80
+offset_left = 21
+offset_top = 2
+offset_right = 127
+offset_bottom = 114
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 texture = ExtResource("nip")
 
+[node name="Tag" type="TextureRect" parent="Tools/Nip/Face"]
+layout_mode = 1
+offset_left = 13
+offset_top = 108
+offset_right = 135
+offset_bottom = 157
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("tag")
+
 [node name="Title" type="Label" parent="Tools/Nip/Face"]
 layout_mode = 1
-offset_top = 77
+offset_top = 108
 offset_right = 148
-offset_bottom = 114
+offset_bottom = 153
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("black")
-theme_override_font_sizes/font_size = 25
+theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
 text = "NIP"
 horizontal_alignment = 1
@@ -552,10 +470,10 @@ vertical_alignment = 1
 
 [node name="Badge" type="Panel" parent="Tools/Nip/Face"]
 layout_mode = 1
-offset_left = 112
-offset_top = -6
-offset_right = 162
-offset_bottom = 43
+offset_left = 106
+offset_top = 5
+offset_right = 148
+offset_bottom = 47
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Counter")
 
@@ -563,22 +481,22 @@ theme_override_styles/panel = SubResource("Counter")
 layout_mode = 1
 anchor_right = 1
 anchor_bottom = 1
-offset_top = -2
-offset_bottom = -2
+offset_top = -1
+offset_bottom = -1
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("black")
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
-text = "2"
+text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="TargetTip" type="Label" parent="Tools"]
 layout_mode = 1
 offset_left = 40
-offset_top = 135
+offset_top = 160
 offset_right = 680
-offset_bottom = 183
+offset_bottom = 206
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 28

@@ -283,6 +283,8 @@ func _recompute_layout() -> void:
 	var tray_top := rug_bottom_y + (16.0 if is_portrait else 12.0)
 	var side_pad := (58.0 if is_portrait else maxf(140.0, vp.x * 0.14))
 	var bot_pad := 24.0 if is_portrait else 14.0
+	if is_portrait and bg_controller != null:
+		bot_pad = bg_controller.waiting_clearance()
 	var tray_h := maxf(120.0, vp.y - bot_pad - tray_top)
 	tray_rect = Rect2(side_pad, tray_top, maxf(240.0, vp.x - side_pad * 2.0), tray_h)
 
@@ -349,7 +351,13 @@ func _layout_tray_pieces(animate: bool) -> void:
 		for item in r_cats:
 			var cp := item as CatPiece
 			used_w += cp.get_pixel_size().x * row_scale
-		used_w += gap_x * float(maxi(0, r_cnt - 1))
+		# Distribute spare space in short rows, without enlarging hit regions.
+		var row_gap := gap_x
+		if r_cnt > 1 and tray_rect.size.y >= 240.0:
+			var spare := (tray_rect.size.x - used_w) / float(r_cnt - 1)
+			# Leave the outer corners of the lowest row for foreground props.
+			row_gap = clampf(spare * 0.65, gap_x, 68.0 if r_idx > 0 else 84.0)
+		used_w += row_gap * float(maxi(0, r_cnt - 1))
 
 		var cur_x := tray_rect.position.x + (tray_rect.size.x - used_w) * 0.5
 		for item in r_cats:
@@ -360,7 +368,7 @@ func _layout_tray_pieces(animate: bool) -> void:
 			var scaled_sz := psize * c.tray_scale
 			var slot_w := psize.x * row_scale
 			var target_pos := Vector2(cur_x + (slot_w - scaled_sz.x) * 0.5, row_cy - scaled_sz.y * 0.5)
-			cur_x += slot_w + gap_x
+			cur_x += slot_w + row_gap
 			c.tray_home_pos = target_pos
 			if animate:
 				var tw := create_tween().set_parallel(true)

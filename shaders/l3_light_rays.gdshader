@@ -7,7 +7,7 @@ uniform vec4 tint_a : source_color = vec4(1.0, 0.96, 0.86, 1.0);
 uniform vec4 tint_b : source_color = vec4(1.0, 0.93, 0.80, 1.0);
 uniform float weight_a : hint_range(0.0, 0.5) = 0.10;
 uniform float weight_b : hint_range(0.0, 0.5) = 0.05;
-uniform float time_sec = 0.0;
+uniform float phase = 0.0;
 uniform vec2 drift_uv = vec2(0.012, 0.008);
 uniform float scale_breath : hint_range(0.0, 0.15) = 0.03;
 uniform float edge_zoom : hint_range(1.0, 1.2) = 1.05;
@@ -21,8 +21,8 @@ float soft_edge_fade(vec2 uv) {
 }
 
 void fragment() {
-	float s1 = sin(time_sec * 0.65);
-	float c1 = cos(time_sec * 0.52);
+	float s1 = sin(phase);
+	float c1 = cos(phase);
 
 	// Opposite-phase breathing around top-left origin (0,0) + subtle cross-drift
 	float zoom_a = edge_zoom + s1 * scale_breath;
@@ -38,5 +38,12 @@ void fragment() {
 	vec3 col_b = texture(tex_b, uv_b_c).rgb * soft_edge_fade(uv_b_c);
 
 	vec3 light = col_a * tint_a.rgb * weight_a + col_b * tint_b.rgb * weight_b;
+	// Oblique window bands fade before the front edge of the floor.
+	float x = UV.x - UV.y * 1.04 + 0.016 * s1;
+	float stripe = 1.0 - smoothstep(0.058, 0.12, abs(x + 0.28));
+	stripe += 0.58 * (1.0 - smoothstep(0.018, 0.05, abs(x + 0.08)));
+	stripe += 0.72 * (1.0 - smoothstep(0.046, 0.11, abs(x - 0.14)));
+	float fade = 1.0 - smoothstep(0.64, 0.99, UV.y);
+	light += tint_a.rgb * stripe * fade * (0.05 + weight_a * 0.4);
 	COLOR = vec4(light, 1.0);
 }

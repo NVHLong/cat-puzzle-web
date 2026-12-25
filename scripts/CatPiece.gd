@@ -119,6 +119,8 @@ var _rig_rot_rad: float = 0.0
 # Hierarchy: ShadowFallback / ShadowAnchor->ShadowSprite, MotionRig->VisualRoot->(CalicoRig|CatSprite), OverlayUI + DustPuff
 var shadow_fallback: Node2D = null
 var shadow_anchor: Node2D = null
+var _floor_contact: Sprite2D
+var _contact_weight := 0.0
 var shadow_sprite: Sprite2D = null
 var motion_rig: Node2D = null
 var visual_root: Node2D = null
@@ -267,6 +269,12 @@ func _build_hierarchy() -> void:
 	_keyart_mat = ShaderMaterial.new()
 	_keyart_mat.shader = KEYART_SHADER
 	_keyart_mat.set_shader_parameter("use_normal_map", 0.0)
+
+	_floor_contact = Sprite2D.new()
+	_floor_contact.name = "FloorContact"
+	_floor_contact.texture = preload("res://assets/ui/props_themes/contact.tres")
+	_floor_contact.visible = false
+	add_child(_floor_contact)
 
 	shadow_fallback = _ShadowDrawer.new()
 	shadow_fallback.name = "ShadowFallback"
@@ -1609,6 +1617,21 @@ func _apply_shading_exports() -> void:
 		_shadow_mat.set_shader_parameter("feather_px", shadow_feather_px)
 
 
+func _update_floor_contact(delta: float) -> void:
+	if _floor_contact == null:
+		return
+	var resting := not is_placed and not is_held_preview and anim_state == AnimState.IDLE_TRAY
+	_contact_weight = move_toward(_contact_weight, 1.0 if resting else 0.0, delta / 0.14)
+	_floor_contact.visible = _contact_weight > 0.0 and anim_state != AnimState.HINT_GHOST
+	if not _floor_contact.visible:
+		return
+	var footprint := get_pixel_size()
+	var lift := 1.0 - _contact_weight
+	_floor_contact.position = get_bottom_pivot() + Vector2(3.0, cell_size * (lift * 0.27 - 0.06))
+	_floor_contact.scale = Vector2(footprint.x * 1.08, cell_size * 0.42) / 128.0
+	_floor_contact.modulate = Color(shadow_color, 0.38 * _contact_weight)
+
+
 func _sync_shadow_sprite() -> void:
 	var pivot := get_bottom_pivot()
 	if shadow_anchor != null:
@@ -2029,6 +2052,7 @@ func _apply_volume_scale(sy: float) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_update_floor_contact(delta)
 	if has_anim_sheets() and anim_state != AnimState.HINT_GHOST:
 		_step_anim_sheet(delta)
 	if not _accessory_anim_state.is_empty() and anim_state != AnimState.HINT_GHOST:
@@ -2054,7 +2078,7 @@ func _process(delta: float) -> void:
 	match anim_state:
 		AnimState.IDLE_TRAY:
 			if not tween_busy:
-				var sy := 1.0 + sin(_time * _breath_speed_awake + _breath_phase) * 0.032
+				var sy := 1.0 + sin(_time * _breath_speed_awake * 0.38 + _breath_phase) * 0.02
 				_apply_volume_scale(sy)
 		AnimState.IDLE_PLACED_UNSATISFIED:
 			if not tween_busy:

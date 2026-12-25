@@ -4,15 +4,13 @@ class_name BackgroundController
 signal theme_changed(theme_id: String, shadow_color: Color, cat_shadow_alpha: float)
 
 const THEMES_PATH := "res://data/stage_themes.json"
-const L3_SHADER := preload("res://shaders/l3_light_rays.gdshader")
 const SILHOUETTE_SHADOW_SHADER := preload("res://shaders/cat_silhouette_shadow.gdshader")
 
 const WALL_STRIPE_PATH := "res://assets/ui/shelf/wall_stripe_base.webp"
 const SHELF_LEDGE_PATH := "res://assets/ui/shelf/shelf_ledge.webp"
 const LAMP_PENDANT_PATH := "res://assets/ui/shelf/lamp_pendant.webp"
 const CURTAIN_PATH := "res://assets/backgrounds/corner_props/prop_cream_curtain.webp"
-const SLIPPERS_PATH := "res://assets/backgrounds/corner_props/prop_pink_slippers.webp"
-const MOON_PILLOW_PATH := "res://assets/backgrounds/corner_props/prop_moon_pillow.webp"
+const ROOM_SCENE := preload("res://scenes/GameplayEnvironment.tscn")
 
 var _themes_data: Dictionary = {}
 var _theme_order: Array[String] = ["sunny_cream", "cozy_lavender", "matcha_balcony", "starry_room"]
@@ -35,19 +33,16 @@ var _t1_shelf_ledge: TextureRect = null
 var _t1_shelf_top_hl: ColorRect = null
 
 # L0..L3 Background Layers
-var _l0_floor: TextureRect = null
-var _l1_rug_shadow: Sprite2D = null
+var _room: CanvasLayer
+var _l1_rug_shadow: Sprite2D
 var _l1_rug: Sprite2D = null
 var _l1_rug_shadow_mat: ShaderMaterial = null
-var _l2_shadows_root: Node2D = null
-var _l2_props_root: Node2D = null
-var _l3_rays: ColorRect = null
 var _l3_mat: ShaderMaterial = null
 var _l3_particles: CPUParticles2D = null
 var _fade_veil: ColorRect = null
 var _fade_tween: Tween = null
 
-var _prop_entries: Array[Dictionary] = []
+var _fx_enabled := true
 
 
 static func compute_shelf_metrics(vp: Vector2) -> Dictionary:
@@ -75,6 +70,8 @@ static func compute_shelf_metrics(vp: Vector2) -> Dictionary:
 func _ready() -> void:
 	_load_themes_json()
 	_build_layers()
+	SaveManager.settings_changed.connect(_sync_fx)
+	_sync_fx()
 	set_theme("sunny_cream")
 	if get_viewport() != null:
 		get_viewport().size_changed.connect(_relayout)
@@ -156,15 +153,8 @@ func _make_lamp_cone_tex() -> GradientTexture2D:
 
 
 func _build_layers() -> void:
-	# L0 Floor (seamless tiled TextureRect across full viewport)
-	_l0_floor = TextureRect.new()
-	_l0_floor.name = "L0_Floor"
-	_l0_floor.z_index = 0
-	_l0_floor.stretch_mode = TextureRect.STRETCH_TILE
-	_l0_floor.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	_l0_floor.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	_l0_floor.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_l0_floor)
+	_room = ROOM_SCENE.instantiate()
+	add_child(_room)
 
 	# L1 RugShadow (flat plum-lavender silhouette)
 	_l1_rug_shadow_mat = ShaderMaterial.new()
@@ -188,17 +178,6 @@ func _build_layers() -> void:
 	_l1_rug.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_l1_rug.material = null
 	add_child(_l1_rug)
-
-	# L2 Bottom Floor Props & Shadows (Tier-3 outer edges only)
-	_l2_shadows_root = Node2D.new()
-	_l2_shadows_root.name = "L2_PropShadows"
-	_l2_shadows_root.z_index = 3
-	add_child(_l2_shadows_root)
-
-	_l2_props_root = Node2D.new()
-	_l2_props_root.name = "L2_CornerProps"
-	_l2_props_root.z_index = 4
-	add_child(_l2_props_root)
 
 	# Tier-1 Cozy Wall + Scalloped Wooden Shelf (above L0 floor, behind L3 light rays & HUD buttons)
 	_t1_root = Node2D.new()
@@ -273,34 +252,9 @@ func _build_layers() -> void:
 	_t1_shelf_top_hl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_t1_root.add_child(_t1_shelf_top_hl)
 
-	# L3 LightRays (1 draw pass, blend_add, unshaded, 2-asset continuous transition)
-	_l3_mat = ShaderMaterial.new()
-	_l3_mat.shader = L3_SHADER
-
-	_l3_rays = ColorRect.new()
-	_l3_rays.name = "L3_LightRays"
-	_l3_rays.z_index = 6
-	_l3_rays.color = Color.WHITE
-	_l3_rays.material = _l3_mat
-	_l3_rays.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_l3_rays)
-
-	# L3 Ambient CPUParticles2D (lightweight WebGL2)
-	_l3_particles = CPUParticles2D.new()
-	_l3_particles.name = "L3_Particles"
-	_l3_particles.z_index = 7
-	_l3_particles.amount = 16
-	_l3_particles.lifetime = 5.5
-	_l3_particles.preprocess = 2.0
-	_l3_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	_l3_particles.direction = Vector2(0.45, 0.75)
-	_l3_particles.spread = 28.0
-	_l3_particles.gravity = Vector2(0, 4.0)
-	_l3_particles.initial_velocity_min = 10.0
-	_l3_particles.initial_velocity_max = 26.0
-	_l3_particles.scale_amount_min = 2.0
-	_l3_particles.scale_amount_max = 4.5
-	add_child(_l3_particles)
+	# In the background canvas, lights and motes stay behind the gameplay grid.
+	_l3_mat = _room.get_node("Sunlight").material
+	_l3_particles = _room.get_node("DustOrigin/Particles")
 
 	# Smooth crossfade veil for theme transitions (~0.35s)
 	_fade_veil = ColorRect.new()
@@ -394,6 +348,10 @@ func apply_theme(theme_id: String, animate: bool = false) -> void:
 	)
 
 
+func waiting_clearance() -> float:
+	return _room.waiting_clearance
+
+
 func set_mat_rect(rect: Rect2) -> void:
 	_mat_rect = rect
 	_relayout()
@@ -410,11 +368,7 @@ func set_theme(theme_id: String) -> void:
 	current_theme_id = theme_id
 	_cur_theme = _themes_data[theme_id]
 
-	# L0 Floor
-	var floor_path := str(_cur_theme.get("floor", ""))
-	if floor_path != "" and ResourceLoader.exists(floor_path):
-		_l0_floor.texture = load(floor_path) as Texture2D
-	_l0_floor.modulate = Color(str(_cur_theme.get("floor_tint", "#FFFFFF")))
+	_room.apply_room(theme_id, _cur_theme)
 
 	# Tier-1 Wall & Shelf tints synced to theme
 	var sh_col := Color(str(_cur_theme.get("shadow_color", "#6B567D")))
@@ -451,9 +405,6 @@ func set_theme(theme_id: String) -> void:
 	_l1_rug_shadow_mat.set_shader_parameter("shadow_color", sh_col)
 	_l1_rug_shadow_mat.set_shader_parameter("shadow_alpha", float(rsh.get("alpha", 0.15)))
 
-	# L2 Bottom Outer Floor Props (Tier-3: pink slippers BL + moon pillow BR, clean open floor)
-	_rebuild_tier3_floor_props(sh_col)
-
 	# L3 Light Rays & Particles
 	var l3: Dictionary = _cur_theme.get("l3_light", {})
 	var path_a := str(l3.get("tex_a", ""))
@@ -469,189 +420,31 @@ func set_theme(theme_id: String) -> void:
 	var drv: Array = l3.get("drift_uv", [0.012, 0.008])
 	_l3_mat.set_shader_parameter("drift_uv", Vector2(float(drv[0]), float(drv[1])))
 	_configure_particles(str(l3.get("particle_type", "dust")))
-	_update_l3_uniforms(_l3_time_override if _l3_time_override >= 0.0 else _time)
+	_update_l3_uniforms(_l3_time_override if _l3_time_override >= 0.0 else (_time if _fx_enabled else 0.0))
 
 	_relayout()
 	var cat_alpha := float(_cur_theme.get("cat_shadow_alpha", 0.26))
 	theme_changed.emit(theme_id, sh_col, cat_alpha)
 
 
-func _rebuild_tier3_floor_props(sh_col: Color) -> void:
-	for ch in _l2_props_root.get_children():
-		ch.queue_free()
-	for ch in _l2_shadows_root.get_children():
-		ch.queue_free()
-	_prop_entries.clear()
-
-	# Per-theme L2 bottom outer corner props (clean open floor, mouse_filter ignored)
-	var floor_props: Array[Dictionary] = []
-	match current_theme_id:
-		"cozy_lavender":
-			floor_props = [
-				{
-					"id": "prop_folded_blanket",
-					"texture": "res://assets/backgrounds/corner_props/prop_folded_blanket.webp",
-					"anchor_corner": "BL",
-					"scale": 0.58,
-					"rot_deg": -5.0,
-					"flip_h": true,
-					"modulate_tint": "#FFF8FD",
-					"shadow_offset": [6.0, 8.0],
-					"shadow_alpha": 0.19,
-				},
-				{
-					"id": "prop_moon_pillow",
-					"texture": MOON_PILLOW_PATH,
-					"anchor_corner": "BR",
-					"scale": 0.58,
-					"rot_deg": -8.0,
-					"flip_h": false,
-					"modulate_tint": "#FFF6FA",
-					"shadow_offset": [6.0, 8.0],
-					"shadow_alpha": 0.19,
-				},
-			]
-		"matcha_balcony":
-			floor_props = [
-				{
-					"id": "prop_fern_pot",
-					"texture": "res://assets/backgrounds/corner_props/prop_fern_pot.webp",
-					"anchor_corner": "BL",
-					"scale": 0.56,
-					"rot_deg": 4.0,
-					"flip_h": false,
-					"modulate_tint": "#FFFFFF",
-					"shadow_offset": [6.0, 8.0],
-					"shadow_alpha": 0.18,
-				},
-				{
-					"id": "prop_yarn_basket",
-					"texture": "res://assets/backgrounds/corner_props/prop_yarn_basket.webp",
-					"anchor_corner": "BR",
-					"scale": 0.56,
-					"rot_deg": -4.0,
-					"flip_h": false,
-					"modulate_tint": "#F8FFF4",
-					"shadow_offset": [6.0, 8.0],
-					"shadow_alpha": 0.18,
-				},
-			]
-		"starry_room":
-			floor_props = [
-				{
-					"id": "prop_star_lamp",
-					"texture": "res://assets/backgrounds/corner_props/prop_star_lamp.webp",
-					"anchor_corner": "BL",
-					"scale": 0.56,
-					"rot_deg": 0.0,
-					"flip_h": false,
-					"modulate_tint": "#FFFFFF",
-					"shadow_offset": [6.0, 8.0],
-					"shadow_alpha": 0.19,
-				},
-				{
-					"id": "prop_moon_pillow",
-					"texture": MOON_PILLOW_PATH,
-					"anchor_corner": "BR",
-					"scale": 0.58,
-					"rot_deg": -7.0,
-					"flip_h": false,
-					"modulate_tint": "#FFF9E0",
-					"shadow_offset": [6.0, 8.0],
-					"shadow_alpha": 0.19,
-				},
-			]
-		_:
-			floor_props = [
-				{
-					"id": "prop_pink_slippers",
-					"texture": SLIPPERS_PATH,
-					"anchor_corner": "BL",
-					"scale": 0.56,
-					"rot_deg": 7.0,
-					"flip_h": true,
-					"modulate_tint": "#FFFFFF",
-					"shadow_offset": [5.0, 7.0],
-					"shadow_alpha": 0.18,
-				},
-				{
-					"id": "prop_moon_pillow",
-					"texture": MOON_PILLOW_PATH,
-					"anchor_corner": "BR",
-					"scale": 0.58,
-					"rot_deg": -8.0,
-					"flip_h": false,
-					"modulate_tint": "#FFFDF8",
-					"shadow_offset": [6.0, 8.0],
-					"shadow_alpha": 0.19,
-				},
-			]
-
-	for idx in range(floor_props.size()):
-		var pd: Dictionary = floor_props[idx]
-		var tex_path := str(pd.get("texture", ""))
-		if tex_path == "" or not ResourceLoader.exists(tex_path):
-			continue
-		var tex := load(tex_path) as Texture2D
-		if tex == null:
-			continue
-
-		var sh_mat := ShaderMaterial.new()
-		sh_mat.shader = SILHOUETTE_SHADOW_SHADER
-		sh_mat.set_shader_parameter("frame_uv_rect", Vector4(0.0, 0.0, 1.0, 1.0))
-		sh_mat.set_shader_parameter("feather_px", 3.2)
-		sh_mat.set_shader_parameter("shadow_color", sh_col)
-		sh_mat.set_shader_parameter("shadow_alpha", float(pd.get("shadow_alpha", 0.18)))
-
-		var sh_sp := Sprite2D.new()
-		sh_sp.texture = tex
-		sh_sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		sh_sp.material = sh_mat
-		sh_sp.flip_h = bool(pd.get("flip_h", false))
-		_l2_shadows_root.add_child(sh_sp)
-
-		var sp := Sprite2D.new()
-		sp.texture = tex
-		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		sp.material = null
-		sp.flip_h = bool(pd.get("flip_h", false))
-		sp.modulate = Color(str(pd.get("modulate_tint", "#FFFFFF")))
-		_l2_props_root.add_child(sp)
-
-		_prop_entries.append({
-			"def": pd,
-			"sprite": sp,
-			"shadow": sh_sp,
-			"shadow_mat": sh_mat,
-			"base_rot_deg": float(pd.get("rot_deg", 0.0)),
-			"sway_amp": 0.0,
-			"phase": float(idx) * 1.47,
-		})
+func _sync_fx() -> void:
+	_fx_enabled = SaveManager.is_fx_enabled()
+	_l3_particles.visible = _fx_enabled
+	_l3_particles.emitting = _fx_enabled
+	if not _fx_enabled:
+		_update_l3_uniforms(0.0)
 
 
 func _configure_particles(ptype: String) -> void:
-	if _l3_particles == null:
-		return
-	var fx_on := true
-	if has_node("/root/SaveManager"):
-		fx_on = SaveManager.is_fx_enabled()
-	_l3_particles.emitting = fx_on
+	var stars := ptype == "tiny_star"
+	_l3_particles.texture = preload("res://assets/ui/props_themes/spark.svg") if stars else preload("res://assets/ui/props_themes/contact.tres")
+	_l3_particles.scale_amount_min = 0.18 if stars else 0.045
+	_l3_particles.scale_amount_max = 0.36 if stars else 0.095
 	match ptype:
-		"leaf_mote":
-			_l3_particles.amount = 14
-			_l3_particles.color = Color(0.84, 0.96, 0.72, 0.45)
-			_l3_particles.scale_amount_min = 2.5
-			_l3_particles.scale_amount_max = 5.0
-		"tiny_star":
-			_l3_particles.amount = 18
-			_l3_particles.color = Color(0.95, 0.94, 1.0, 0.55)
-			_l3_particles.scale_amount_min = 1.8
-			_l3_particles.scale_amount_max = 3.8
-		_:
-			_l3_particles.amount = 14
-			_l3_particles.color = Color(1.0, 0.96, 0.80, 0.42)
-			_l3_particles.scale_amount_min = 2.0
-			_l3_particles.scale_amount_max = 4.2
+		"leaf_mote": _l3_particles.color = Color("#E3FFB7DF")
+		"violet_dust": _l3_particles.color = Color("#F9E4FFEC")
+		"tiny_star": _l3_particles.color = Color("#FFFDE4E3")
+		_: _l3_particles.color = Color("#FFF9D6EC")
 
 
 func _relayout() -> void:
@@ -667,11 +460,6 @@ func _relayout() -> void:
 	var ledge_bottom_y: float = float(sm["ledge_bottom_y"])
 	var hud_col_x: float = float(sm["hud_col_x"])
 	var hud_col_w: float = float(sm["hud_col_w"])
-
-	# L0 Floor fills full viewport seamlessly
-	if _l0_floor != null:
-		_l0_floor.position = Vector2.ZERO
-		_l0_floor.size = vp
 
 	# Tier-1 Wall & Scalloped Wooden Shelf spanning full width without distortion
 	if _t1_wall != null:
@@ -733,34 +521,6 @@ func _relayout() -> void:
 			_l1_rug_shadow.position = _l1_rug.position + roff
 			_l1_rug_shadow.scale = _l1_rug.scale
 
-	# Tier-3 bottom outer props tucked neatly into BL & BR corners (never overlapping waiting cats)
-	var resp_scale := clampf(vp.x / 720.0, 0.72, 1.05) if is_portrait else clampf(minf(vp.x / 1280.0, vp.y / 720.0), 0.78, 1.12)
-	for entry in _prop_entries:
-		var pd: Dictionary = entry["def"]
-		var sp: Sprite2D = entry["sprite"]
-		var sh: Sprite2D = entry["shadow"]
-		var corner := str(pd.get("anchor_corner", "BL"))
-		var sc := float(pd.get("scale", 0.56)) * resp_scale
-		var pos := Vector2.ZERO
-		if corner == "BL":
-			pos = Vector2(68.0 * resp_scale, vp.y - 54.0 * resp_scale)
-		else:
-			pos = Vector2(vp.x - 68.0 * resp_scale, vp.y - 56.0 * resp_scale)
-		sp.position = pos
-		sp.scale = Vector2(sc, sc)
-		sp.rotation_degrees = float(entry["base_rot_deg"])
-		var sh_arr: Array = pd.get("shadow_offset", [5.0, 7.0])
-		sh.position = pos + Vector2(float(sh_arr[0]), float(sh_arr[1]))
-		sh.scale = sp.scale
-		sh.rotation_degrees = sp.rotation_degrees
-
-	# L3 LightRays & Particles cover Tier-2 + Tier-3 floor area cleanly
-	if _l3_rays != null:
-		_l3_rays.position = Vector2(0.0, ledge_bottom_y)
-		_l3_rays.size = Vector2(vp.x, maxf(1.0, vp.y - ledge_bottom_y))
-	if _l3_particles != null:
-		_l3_particles.position = Vector2(vp.x * 0.45, ledge_bottom_y + (vp.y - ledge_bottom_y) * 0.42)
-		_l3_particles.emission_rect_extents = Vector2(vp.x * 0.44, (vp.y - ledge_bottom_y) * 0.38)
 	if _fade_veil != null:
 		_fade_veil.position = Vector2.ZERO
 		_fade_veil.size = vp
@@ -774,7 +534,9 @@ func _update_l3_uniforms(t: float) -> void:
 	var min_w := float(l3.get("min_weight", 0.02))
 	var max_w := float(l3.get("max_weight", 0.13))
 
-	var w := 0.5 + 0.5 * sin(t * TAU / cycle_sec)
+	var phase := t * TAU / cycle_sec
+	_room.animate_room(t)
+	var w := 0.5 + 0.5 * sin(phase)
 	var mod_a := 1.0 + 0.08 * sin(t * 0.37)
 	var mod_b := 1.0 + 0.08 * cos(t * 0.29)
 	var wa := lerpf(min_w, max_w, w) * mod_a
@@ -787,12 +549,12 @@ func _update_l3_uniforms(t: float) -> void:
 
 	_l3_mat.set_shader_parameter("weight_a", wa)
 	_l3_mat.set_shader_parameter("weight_b", wb)
-	_l3_mat.set_shader_parameter("time_sec", t)
+	_l3_mat.set_shader_parameter("phase", phase)
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	if _l3_time_override < 0.0:
+	if _l3_time_override < 0.0 and _fx_enabled:
 		_update_l3_uniforms(_time)
 
 	# Gentle warm breathing on pendant lamp glow

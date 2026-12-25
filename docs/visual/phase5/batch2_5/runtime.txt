@@ -1,0 +1,71 @@
+Phase 5 Batch 2.5 | base 229cfca | Godot 4.7.2 console | isolated save
+Headless smoke --headless --resolution 720x1280 --fixed-fps 30 --audio-driver Dummy
+Windowed interaction at 30 fps and capture at 15 fps, GL Compatibility.
+Final headless, drag and capture sessions exited 0 with 0 ERROR / 0 WARNING.
+Existing ART TODO fallback notices retained below. No Web build or audio QA.
+
+The 1 / 0 / 0 counts are a QA inventory. Gameplay reads the player's SaveManager.
+LVL 7 uses map 4 (Starry). sunny_7.png was captured after the B shortcut.
+LVL 7 has 1 locked + 5 waiting. See sunny_10.png for 6 waiting with a QA theme override.
+starry_7.png, lavender_3.png, matcha_5.png and starry_10.png use their mapped rooms.
+rooms.mp4 combines 120 actual frames per room, downsampled to 360x640 per column.
+Measured light periods 7.0 / 7.6 / 6.8 / 8.0 s. Idle tray Y scales 0.980 to 1.020.
+Sheet source ../ui/sheet_plus/props_themes_v1.png. The lamp glow is composited in Godot.
+Props are anchored to the last 192 px in GameplayEnvironment.tscn, on a canvas below the cats.
+
+[headless2]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+PASS level 1 sunny_cream waiting 2 countdown false
+[ART TODO] missing using_tinted_base:cream_1x1 for mochi_1x1
+PASS level 2 sunny_cream waiting 3 countdown false
+PASS level 3 cozy_lavender waiting 3 countdown false
+PASS level 4 cozy_lavender waiting 4 countdown false
+PASS level 5 matcha_balcony waiting 5 countdown false
+PASS level 6 matcha_balcony waiting 5 countdown false
+[ART TODO] missing using_tinted_base:white_1x3 for mint_1x3
+[ART TODO] missing using_tinted_base:white_1x3 for tabby_1x3
+PASS level 7 starry_room waiting 5 countdown false
+[ART TODO] missing awake_top.webp for orange_l3
+PASS level 8 starry_room waiting 7 countdown true
+[ART TODO] missing using_tinted_base:black_2x2 for astro_2x2
+PASS level 9 starry_room waiting 7 countdown false
+[ART TODO] missing using_tinted_base:black_2x2 for mint_2x2
+[ART TODO] missing using_tinted_base:white_1x3 for astro_1x3
+[ART TODO] missing using_tinted_base:orange_l3 for croissant_l3
+[ART TODO] missing awake_top.webp for croissant_l3
+PASS level 10 starry_room waiting 6 countdown true
+PASS inventory and touch size
+PASS FX toggle
+
+[drag2]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+[ART TODO] missing using_tinted_base:white_1x3 for mint_1x3
+[ART TODO] missing using_tinted_base:white_1x3 for tabby_1x3
+PASS Hint, Wand, Nip
+PASS responsive anchors and saved offsets
+Contact on touch 0.52380952380952
+PASS dragged through both bottom corners. Shadow (10.0, 16.0) alpha 0.64
+PASS return to wood 1.0
+
+[capture2]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+[ART TODO] missing using_tinted_base:white_1x3 for mint_1x3
+[ART TODO] missing using_tinted_base:white_1x3 for tabby_1x3
+default7 (720, 1280)
+[BG] Active theme -> sunny_cream
+ROOM sunny_cream (720.0, 1280.0) TRAY [P: (58.0, 901.76), S: (604.0, 284.24)]
+lv7 (720, 1280)
+ROOM cozy_lavender (720.0, 1280.0) TRAY [P: (58.0, 885.48), S: (604.0, 300.52)]
+lv3 (720, 1280)
+ROOM matcha_balcony (720.0, 1280.0) TRAY [P: (58.0, 925.44), S: (604.0, 260.56)]
+lv5 (720, 1280)
+[ART TODO] missing using_tinted_base:black_2x2 for mint_2x2
+[ART TODO] missing using_tinted_base:white_1x3 for astro_1x3
+[ART TODO] missing using_tinted_base:orange_l3 for croissant_l3
+[ART TODO] missing awake_top.webp for croissant_l3
+ROOM starry_room (720.0, 1280.0) TRAY [P: (58.0, 924.7), S: (604.0, 261.3)]
+lv10 (720, 1280)
+six (720, 1280)
+PASS captured 4 scenes
