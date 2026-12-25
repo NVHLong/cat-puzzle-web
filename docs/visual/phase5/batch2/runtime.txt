@@ -1,0 +1,45 @@
+Phase 5 | Batch 2 | Hub baseline 6fc20a8 | merge f399201
+Godot 4.7.2 console | Main.tscn, isolated save, vi, FTUE completed
+Clean import and final windowed run | 0 ERROR / 0 WARNING | exit 0
+720x1280, Compatibility, --fixed-fps 30 --audio-driver Dummy
+Levels 3 and 8 run from game data. Urgency and move-limit display also tested with injected HUD state.
+No Web export or audio quality test. Existing ART TODO messages retained below.
+
+[Hub baseline | simulated pointer clicks, 100% brightness, 7px lift, 1.05x active, 0.96x press]
+PASS active and inactive Play
+PASS active and inactive Rank
+PASS active and inactive Shop
+PASS active and inactive Gacha
+PASS active and inactive Cats
+PASS active and inactive Play
+
+[Final | viewport clicks, booster counts, targeting, pause and resume, resize]
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 - Build 31.0.101.5333 - Compatibility - Using Device: Intel - Intel(R) Iris(R) Xe Graphics
+
+hub (720, 1280)
+rank (720, 1280)
+level3 (720, 1280)
+PASS active level 3 timer false --:--
+[ART TODO] missing awake_top.webp for orange_l3
+[ART TODO] missing using_tinted_base:cream_1x1 for mochi_1x1
+level8 (720, 1280)
+PASS active level 8 timer true 02:29
+PASS tool Hint
+PASS tool Wand
+target (720, 1280)
+PASS tool Nip
+PASS tool Nip
+Seconds elapsed under Pause 0.0
+PASS Pause and Resume
+PASS urgency and move limit
+PASS retained local rect (360, 640) [P: (288.0, 3.0), S: (151.0, 132.0)]
+PASS retained local rect (540, 1170) [P: (288.0, 3.0), S: (151.0, 132.0)]
+PASS retained local rect (720, 1280) [P: (288.0, 3.0), S: (151.0, 132.0)]
+PASS exit REPLAY gameplay
+PASS exit MAP map
+PASS exit HOME home
+
+[Separate copy | WAND offsets edited in .tscn before loading]
+PASS saved scene offsets after load, level 3, resize [P: (293.0, 4.0), S: (152.0, 127.0)]
+PASS saved scene offsets after load, level 8, resize [P: (293.0, 4.0), S: (152.0, 127.0)]

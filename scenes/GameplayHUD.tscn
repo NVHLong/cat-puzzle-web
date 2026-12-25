@@ -1,0 +1,590 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/GameplayHUD.gd" id="hud"]
+[ext_resource type="Script" path="res://scripts/HudClock.gd" id="clock"]
+[ext_resource type="Script" path="res://scripts/HubButton.gd" id="button"]
+[ext_resource type="Theme" path="res://assets/ui/cozy_25d_theme.tres" id="theme"]
+[ext_resource type="FontVariation" path="res://assets/fonts/NunitoExtraBold.tres" id="bold"]
+[ext_resource type="FontVariation" path="res://assets/fonts/NunitoBlack.tres" id="black"]
+[ext_resource type="Texture2D" path="res://assets/ui/shelf/btn_pause_round.webp" id="pause"]
+[ext_resource type="Texture2D" path="res://assets/ui/shelf/plaque_lvl_cat_ear.webp" id="plaque"]
+[ext_resource type="Texture2D" path="res://assets/ui/shelf/decor_sprout_pot.webp" id="plant"]
+[ext_resource type="Texture2D" path="res://assets/ui/shelf/tool_hint_bulb.webp" id="hint"]
+[ext_resource type="Texture2D" path="res://assets/ui/shelf/tool_wand_cup.webp" id="wand"]
+[ext_resource type="Texture2D" path="res://assets/ui/shelf/tool_nip_jar.webp" id="nip"]
+
+[sub_resource type="StyleBoxFlat" id="Sun"]
+bg_color = Color(0.90588, 0.67059, 0.37647, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 7
+border_color = Color(0.36078, 0.25098, 0.23137, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+shadow_color = Color(0.30588, 0.22353, 0.38039, 0.25)
+shadow_size = 5
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="Sky"]
+bg_color = Color(0.53333, 0.67059, 0.85098, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 7
+border_color = Color(0.36078, 0.25098, 0.23137, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+shadow_color = Color(0.30588, 0.22353, 0.38039, 0.25)
+shadow_size = 5
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="Mint"]
+bg_color = Color(0.42353, 0.70588, 0.59216, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 7
+border_color = Color(0.36078, 0.25098, 0.23137, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+shadow_color = Color(0.30588, 0.22353, 0.38039, 0.25)
+shadow_size = 5
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="SunFace"]
+bg_color = Color(1.0, 0.90588, 0.67451, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 2
+border_color = Color(1.0, 0.96863, 0.84314, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[sub_resource type="StyleBoxFlat" id="SkyFace"]
+bg_color = Color(0.80392, 0.87059, 1.0, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 2
+border_color = Color(0.92941, 0.96471, 1.0, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[sub_resource type="StyleBoxFlat" id="MintFace"]
+bg_color = Color(0.73725, 0.9451, 0.84706, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 2
+border_color = Color(0.91765, 1.0, 0.94902, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[sub_resource type="StyleBoxFlat" id="Counter"]
+bg_color = Color(1.0, 0.97647, 0.92157, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 5
+border_color = Color(0.36078, 0.25098, 0.23137, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0.30588, 0.22353, 0.38039, 0.25)
+shadow_size = 3
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="Clock"]
+bg_color = Color(1.0, 0.97255, 0.9098, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.36078, 0.25098, 0.23137, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+shadow_color = Color(0.30588, 0.22353, 0.38039, 0.25)
+shadow_size = 5
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="Tip"]
+bg_color = Color(1.0, 0.98431, 0.94118, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(0.36078, 0.25098, 0.23137, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.30588, 0.22353, 0.38039, 0.25)
+shadow_size = 3
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="Gradient" id="Falloff"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Soft"]
+gradient = SubResource("Falloff")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[node name="GameplayHUD" type="Control"]
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("hud")
+
+[node name="Header" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360
+offset_right = 360
+offset_bottom = 128
+mouse_filter = 2
+grow_horizontal = 2
+
+[node name="Pause" type="TextureButton" parent="Header"]
+layout_mode = 1
+offset_left = 24
+offset_top = 20
+offset_right = 112
+offset_bottom = 108
+ignore_texture_size = true
+focus_mode = 0
+mouse_default_cursor_shape = 2
+script = ExtResource("button")
+
+[node name="Face" type="TextureRect" parent="Header/Pause"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("pause")
+pivot_offset = Vector2(44, 44)
+
+[node name="Level" type="TextureRect" parent="Header"]
+layout_mode = 1
+offset_left = 255
+offset_top = 6
+offset_right = 465
+offset_bottom = 116
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("plaque")
+
+[node name="Number" type="Label" parent="Header/Level"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_top = 12
+offset_bottom = 8
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("black")
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
+text = "LVL 8"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_shadow_color = Color(1, 1, 0.95, 0.9)
+theme_override_constants/shadow_offset_y = 3
+
+[node name="Timer" type="Panel" parent="Header"]
+layout_mode = 1
+offset_left = 518
+offset_top = 25
+offset_right = 696
+offset_bottom = 93
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Clock")
+pivot_offset = Vector2(89, 34)
+
+[node name="Clock" type="Control" parent="Header/Timer"]
+layout_mode = 1
+offset_left = 13
+offset_top = 10
+offset_right = 57
+offset_bottom = 54
+mouse_filter = 2
+script = ExtResource("clock")
+
+[node name="Time" type="Label" parent="Header/Timer"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 56
+offset_top = -2
+offset_right = -12
+offset_bottom = -2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("black")
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
+text = "--:--"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Moves" type="Label" parent="Header"]
+layout_mode = 1
+offset_left = 119
+offset_top = 44
+offset_right = 258
+offset_bottom = 86
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
+text = "0 moves"
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+theme_override_styles/normal = SubResource("Tip")
+
+[node name="Tools" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.075
+anchor_right = 0.5
+anchor_bottom = 0.075
+offset_left = -360
+offset_top = 36
+offset_right = 360
+offset_bottom = 166
+mouse_filter = 2
+grow_horizontal = 2
+
+[node name="PlantShadow" type="TextureRect" parent="Tools"]
+layout_mode = 1
+offset_left = 638
+offset_top = 106
+offset_right = 705
+offset_bottom = 124
+mouse_filter = 2
+expand_mode = 1
+texture = SubResource("Soft")
+modulate = Color(0.37, 0.2, 0.33, 0.43)
+
+[node name="Sprout" type="TextureRect" parent="Tools"]
+layout_mode = 1
+offset_left = 642
+offset_top = 27
+offset_right = 698
+offset_bottom = 116
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("plant")
+
+[node name="Hint" type="TextureButton" parent="Tools"]
+layout_mode = 1
+offset_left = 86
+offset_right = 234
+offset_bottom = 130
+ignore_texture_size = true
+focus_mode = 0
+mouse_default_cursor_shape = 2
+script = ExtResource("button")
+
+[node name="Face" type="Panel" parent="Tools/Hint"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Sun")
+pivot_offset = Vector2(74, 65)
+
+[node name="Inset" type="Panel" parent="Tools/Hint/Face"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 3
+offset_top = 3
+offset_right = -3
+offset_bottom = -12
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SunFace")
+
+[node name="Glow" type="TextureRect" parent="Tools/Hint/Face"]
+layout_mode = 1
+offset_left = 17
+offset_right = 131
+offset_bottom = 97
+mouse_filter = 2
+expand_mode = 1
+texture = SubResource("Soft")
+modulate = Color(1, 1, 0.84, 0.6)
+
+[node name="Shadow" type="TextureRect" parent="Tools/Hint/Face"]
+layout_mode = 1
+offset_left = 32
+offset_top = 66
+offset_right = 116
+offset_bottom = 89
+mouse_filter = 2
+expand_mode = 1
+texture = SubResource("Soft")
+modulate = Color(0.37, 0.2, 0.33, 0.38)
+
+[node name="Icon" type="TextureRect" parent="Tools/Hint/Face"]
+layout_mode = 1
+offset_left = 34
+offset_top = 7
+offset_right = 114
+offset_bottom = 80
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("hint")
+
+[node name="Title" type="Label" parent="Tools/Hint/Face"]
+layout_mode = 1
+offset_top = 77
+offset_right = 148
+offset_bottom = 114
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("black")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
+text = "HINT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Badge" type="Panel" parent="Tools/Hint/Face"]
+layout_mode = 1
+offset_left = 112
+offset_top = -6
+offset_right = 162
+offset_bottom = 43
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Counter")
+
+[node name="Count" type="Label" parent="Tools/Hint/Face/Badge"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_top = -2
+offset_bottom = -2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("black")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Wand" type="TextureButton" parent="Tools"]
+layout_mode = 1
+offset_left = 286
+offset_right = 434
+offset_bottom = 130
+ignore_texture_size = true
+focus_mode = 0
+mouse_default_cursor_shape = 2
+script = ExtResource("button")
+
+[node name="Face" type="Panel" parent="Tools/Wand"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Sky")
+pivot_offset = Vector2(74, 65)
+
+[node name="Inset" type="Panel" parent="Tools/Wand/Face"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 3
+offset_top = 3
+offset_right = -3
+offset_bottom = -12
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SkyFace")
+
+[node name="Shadow" type="TextureRect" parent="Tools/Wand/Face"]
+layout_mode = 1
+offset_left = 32
+offset_top = 66
+offset_right = 116
+offset_bottom = 89
+mouse_filter = 2
+expand_mode = 1
+texture = SubResource("Soft")
+modulate = Color(0.37, 0.2, 0.33, 0.38)
+
+[node name="Icon" type="TextureRect" parent="Tools/Wand/Face"]
+layout_mode = 1
+offset_left = 34
+offset_top = 7
+offset_right = 114
+offset_bottom = 80
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("wand")
+
+[node name="Title" type="Label" parent="Tools/Wand/Face"]
+layout_mode = 1
+offset_top = 77
+offset_right = 148
+offset_bottom = 114
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("black")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
+text = "WAND"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Badge" type="Panel" parent="Tools/Wand/Face"]
+layout_mode = 1
+offset_left = 112
+offset_top = -6
+offset_right = 162
+offset_bottom = 43
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Counter")
+
+[node name="Count" type="Label" parent="Tools/Wand/Face/Badge"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_top = -2
+offset_bottom = -2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("black")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Nip" type="TextureButton" parent="Tools"]
+layout_mode = 1
+offset_left = 486
+offset_right = 634
+offset_bottom = 130
+ignore_texture_size = true
+focus_mode = 0
+mouse_default_cursor_shape = 2
+script = ExtResource("button")
+
+[node name="Face" type="Panel" parent="Tools/Nip"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Mint")
+pivot_offset = Vector2(74, 65)
+
+[node name="Inset" type="Panel" parent="Tools/Nip/Face"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = 3
+offset_top = 3
+offset_right = -3
+offset_bottom = -12
+mouse_filter = 2
+theme_override_styles/panel = SubResource("MintFace")
+
+[node name="Shadow" type="TextureRect" parent="Tools/Nip/Face"]
+layout_mode = 1
+offset_left = 32
+offset_top = 66
+offset_right = 116
+offset_bottom = 89
+mouse_filter = 2
+expand_mode = 1
+texture = SubResource("Soft")
+modulate = Color(0.37, 0.2, 0.33, 0.38)
+
+[node name="Icon" type="TextureRect" parent="Tools/Nip/Face"]
+layout_mode = 1
+offset_left = 34
+offset_top = 7
+offset_right = 114
+offset_bottom = 80
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("nip")
+
+[node name="Title" type="Label" parent="Tools/Nip/Face"]
+layout_mode = 1
+offset_top = 77
+offset_right = 148
+offset_bottom = 114
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("black")
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
+text = "NIP"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Badge" type="Panel" parent="Tools/Nip/Face"]
+layout_mode = 1
+offset_left = 112
+offset_top = -6
+offset_right = 162
+offset_bottom = 43
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Counter")
+
+[node name="Count" type="Label" parent="Tools/Nip/Face/Badge"]
+layout_mode = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_top = -2
+offset_bottom = -2
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("black")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TargetTip" type="Label" parent="Tools"]
+layout_mode = 1
+offset_left = 40
+offset_top = 135
+offset_right = 680
+offset_bottom = 183
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.36078, 0.25098, 0.23137, 1)
+text = "Tap a cat on the rug to use catnip"
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+theme_override_styles/normal = SubResource("Tip")

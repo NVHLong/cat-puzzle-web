@@ -9,8 +9,6 @@ signal booster_hint_requested
 signal booster_wand_requested
 signal booster_catnip_requested
 
-const SILHOUETTE_SHADOW_SHADER := preload("res://shaders/cat_silhouette_shadow.gdshader")
-
 var dev_inspector: DevInspector = null
 var victory_particles: CPUParticles2D = null
 var bg_controller: BackgroundController = null
@@ -21,7 +19,7 @@ var _popup_layer: CanvasLayer = null
 var _world_map: WorldMapPage = null
 var _cozy_popups: CozyPopups = null
 @onready var _splash_screen: Control = $Splash
-var _gameplay_hud: Control = null
+@onready var _gameplay_hud: GameplayHUD = $GameplayHUD
 var _placeholder_tab_screen: Control = null
 var _banner_reserve: PanelContainer = null
 
@@ -32,30 +30,6 @@ var _fail_popup: Control = null
 # Dynamic labels / buttons
 @onready var _splash_bar: ProgressBar = $Splash/Center/Composition/Loading
 @onready var _splash_play_btn: Button = $Splash/Center/Composition/Start
-var _splash_time: float = 0.0
-
-var _hud_lvl_lbl: Label = null
-var _hud_timer_pill: PanelContainer = null
-var _hud_clock_icon: _CozyClockIcon = null
-var _hud_timer_lbl: Label = null
-var _hud_timer_urgent: bool = false
-var _hud_moves_pill: PanelContainer = null
-var _hud_moves_lbl: Label = null
-var _hud_pause_shadow: TextureRect = null
-var _hud_pause_btn: TextureButton = null
-var _hud_plaque_shadow: TextureRect = null
-var _hud_plaque: TextureRect = null
-var _hud_sprout_pot: TextureRect = null
-var _hud_sprout_shadow: TextureRect = null
-var _hud_hint_glow: TextureRect = null
-var _hud_hint_btn: Button = null
-var _hud_wand_btn: Button = null
-var _hud_catnip_btn: Button = null
-var _hud_hint_count_lbl: Label = null
-var _hud_wand_count_lbl: Label = null
-var _hud_catnip_count_lbl: Label = null
-var _hud_booster_slots: Array[Dictionary] = []
-var _hud_catnip_tip: PanelContainer = null
 
 var _vic_title: Label = null
 var _vic_stars_view: _CozyStarsView = null
@@ -71,6 +45,7 @@ var _placeholder_title: Label = null
 
 var _current_screen: String = "splash"
 var _active_tab: String = "map"
+var _paused_by_overlay := false
 
 
 func _ready() -> void:
@@ -84,20 +59,6 @@ func _ready() -> void:
 	_run_splash_sequence()
 
 
-func _process(delta: float) -> void:
-	_splash_time += delta
-	if _hud_hint_glow != null and _gameplay_hud != null and _gameplay_hud.visible:
-		var pulse := 0.50 + 0.24 * sin(_splash_time * 2.4)
-		_hud_hint_glow.modulate = Color(1.0, 0.90, 0.56, pulse)
-	if _hud_timer_pill != null and _hud_timer_pill.visible:
-		if _hud_timer_urgent:
-			_hud_timer_pill.pivot_offset = _hud_timer_pill.size * 0.5
-			var s_urg := 1.0 + 0.06 * maxf(0.0, sin(_splash_time * TAU))
-			_hud_timer_pill.scale = Vector2(s_urg, s_urg)
-		else:
-			_hud_timer_pill.scale = Vector2.ONE
-
-
 func _update_safe_column() -> void:
 	if _safe_root == null:
 		return
@@ -107,7 +68,6 @@ func _update_safe_column() -> void:
 	var col_x := (vp.x - col_w) * 0.5
 	_safe_root.position = Vector2(col_x, 0.0)
 	_safe_root.size = Vector2(col_w, vp.y)
-	_layout_gameplay_shelf_hud()
 	_relayout_popups()
 
 
@@ -206,6 +166,7 @@ func _build_all_ui() -> void:
 
 	_cozy_popups = CozyPopups.new()
 	_cozy_popups.name = "CozyPopups"
+	_cozy_popups.process_mode = Node.PROCESS_MODE_ALWAYS
 	_cozy_popups.victory_next_requested.connect(play_level_requested.emit)
 	_cozy_popups.victory_replay_requested.connect(func() -> void:
 		restart_level_requested.emit()
@@ -245,8 +206,12 @@ func _build_all_ui() -> void:
 			dev_inspector.open_drawer()
 	)
 	add_child(_cozy_popups)
+	_cozy_popups.pause_overlay.visibility_changed.connect(_sync_gameplay_pause)
 
-	_build_gameplay_hud()
+	_gameplay_hud.pause_requested.connect(open_pause_popup)
+	_gameplay_hud.hint_requested.connect(booster_hint_requested.emit)
+	_gameplay_hud.wand_requested.connect(booster_wand_requested.emit)
+	_gameplay_hud.catnip_requested.connect(booster_catnip_requested.emit)
 	_build_banner_reserve()
 	_build_pause_popup()
 	_build_victory_popup()
@@ -312,565 +277,6 @@ func _build_placeholder_tab() -> void:
 	sub.add_theme_font_size_override("font_size", 16)
 	sub.add_theme_color_override("font_color", Color("#7B66A8"))
 	vbox.add_child(sub)
-
-
-func _make_oval_shadow_tex(sz: int = 64) -> GradientTexture2D:
-	var grad := Gradient.new()
-	grad.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
-	grad.colors = PackedColorArray([
-		Color(1.0, 1.0, 1.0, 1.0),
-		Color(1.0, 1.0, 1.0, 0.45),
-		Color(1.0, 1.0, 1.0, 0.0),
-	])
-	var gtex := GradientTexture2D.new()
-	gtex.gradient = grad
-	gtex.width = sz
-	gtex.height = sz
-	gtex.fill = GradientTexture2D.FILL_RADIAL
-	gtex.fill_from = Vector2(0.5, 0.5)
-	gtex.fill_to = Vector2(0.5, 0.0)
-	return gtex
-
-
-func _make_transparent_btn_style() -> StyleBoxEmpty:
-	return StyleBoxEmpty.new()
-
-
-func _make_silhouette_shadow_mat(alpha: float = 0.28) -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = SILHOUETTE_SHADOW_SHADER
-	mat.set_shader_parameter("frame_uv_rect", Vector4(0.0, 0.0, 1.0, 1.0))
-	mat.set_shader_parameter("feather_px", 2.4)
-	mat.set_shader_parameter("shadow_color", Color("#5A426E"))
-	mat.set_shader_parameter("shadow_alpha", alpha)
-	return mat
-
-
-func _make_badge_circle_style() -> StyleBoxFlat:
-	return CozyUITheme.make_badge_25d_style()
-
-
-func _bounce_control(ctrl: Control) -> void:
-	if ctrl == null:
-		return
-	ctrl.pivot_offset = ctrl.size * 0.5
-	var tw := create_tween()
-	tw.tween_property(ctrl, "scale", Vector2(0.90, 0.90), 0.06)
-	tw.tween_property(ctrl, "scale", Vector2(1.06, 1.06), 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(ctrl, "scale", Vector2.ONE, 0.08)
-
-
-func _build_gameplay_hud() -> void:
-	_gameplay_hud = Control.new()
-	_gameplay_hud.name = "GameplayShelfHUD"
-	_gameplay_hud.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_gameplay_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_gameplay_hud.visible = false
-	add_child(_gameplay_hud)
-
-	var shadow_tex := _make_oval_shadow_tex(64)
-	var tag_tex: Texture2D = load("res://assets/ui/shelf/tag_shelf_blank.webp") as Texture2D if ResourceLoader.exists("res://assets/ui/shelf/tag_shelf_blank.webp") else null
-
-	# 1. Pause round wooden/plum button (top-left) + 2.5D silhouette shadow & press sink
-	var pause_tex: Texture2D = load("res://assets/ui/shelf/btn_pause_round.webp") as Texture2D if ResourceLoader.exists("res://assets/ui/shelf/btn_pause_round.webp") else null
-	_hud_pause_shadow = TextureRect.new()
-	_hud_pause_shadow.name = "BtnPauseShadow"
-	_hud_pause_shadow.texture = pause_tex
-	_hud_pause_shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_hud_pause_shadow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_hud_pause_shadow.material = _make_silhouette_shadow_mat(0.26)
-	_hud_pause_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_gameplay_hud.add_child(_hud_pause_shadow)
-
-	_hud_pause_btn = TextureButton.new()
-	_hud_pause_btn.name = "BtnPauseRound"
-	_hud_pause_btn.ignore_texture_size = true
-	_hud_pause_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	_hud_pause_btn.texture_normal = pause_tex
-	_hud_pause_btn.button_down.connect(func() -> void:
-		_hud_pause_btn.pivot_offset = _hud_pause_btn.size * 0.5
-		var tw := create_tween().set_parallel(true)
-		tw.tween_property(_hud_pause_btn, "scale", Vector2(0.92, 0.92), 0.06)
-		tw.tween_property(_hud_pause_btn, "position:y", _hud_pause_btn.get_meta("base_y", 16.0) + 2.0, 0.06)
-	)
-	_hud_pause_btn.button_up.connect(func() -> void:
-		var tw := create_tween().set_parallel(true)
-		tw.tween_property(_hud_pause_btn, "scale", Vector2.ONE, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(_hud_pause_btn, "position:y", _hud_pause_btn.get_meta("base_y", 16.0), 0.09)
-	)
-	_hud_pause_btn.pressed.connect(open_pause_popup)
-	_gameplay_hud.add_child(_hud_pause_btn)
-
-	# 2. Cat-ear wooden Level Plaque (top-center) + 2.5D plum silhouette shadow
-	var plaque_tex: Texture2D = load("res://assets/ui/shelf/plaque_lvl_cat_ear.webp") as Texture2D if ResourceLoader.exists("res://assets/ui/shelf/plaque_lvl_cat_ear.webp") else null
-	_hud_plaque_shadow = TextureRect.new()
-	_hud_plaque_shadow.name = "PlaqueLvlShadow"
-	_hud_plaque_shadow.texture = plaque_tex
-	_hud_plaque_shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_hud_plaque_shadow.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_hud_plaque_shadow.material = _make_silhouette_shadow_mat(0.28)
-	_hud_plaque_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_gameplay_hud.add_child(_hud_plaque_shadow)
-
-	_hud_plaque = TextureRect.new()
-	_hud_plaque.name = "PlaqueLvlCatEar"
-	_hud_plaque.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_hud_plaque.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_hud_plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud_plaque.texture = plaque_tex
-	_gameplay_hud.add_child(_hud_plaque)
-
-	_hud_lvl_lbl = Label.new()
-	_hud_lvl_lbl.text = "LVL 1"
-	_hud_lvl_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hud_lvl_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_hud_lvl_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud_lvl_lbl.add_theme_font_size_override("font_size", 26)
-	_hud_lvl_lbl.add_theme_color_override("font_color", Color("#5C403B"))
-	_hud_lvl_lbl.add_theme_color_override("font_outline_color", Color("#FFF6E6"))
-	_hud_lvl_lbl.add_theme_constant_override("outline_size", 3)
-	_hud_plaque.add_child(_hud_lvl_lbl)
-
-	# 2b. 2.5D TimerPill (top row, completely clear of WAND & lamp_pendant!)
-	_hud_timer_pill = PanelContainer.new()
-	_hud_timer_pill.name = "TimerPill"
-	_hud_timer_pill.z_index = 10
-	_hud_timer_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud_timer_pill.add_theme_stylebox_override("panel", CozyUITheme.make_timer_pill_style(false))
-	_hud_timer_pill.visible = false
-	_gameplay_hud.add_child(_hud_timer_pill)
-
-	var t_hbox := HBoxContainer.new()
-	t_hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	t_hbox.add_theme_constant_override("separation", 7)
-	t_hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud_timer_pill.add_child(t_hbox)
-
-	_hud_clock_icon = _CozyClockIcon.new()
-	_hud_clock_icon.custom_minimum_size = Vector2(22, 22)
-	_hud_clock_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	t_hbox.add_child(_hud_clock_icon)
-
-	_hud_timer_lbl = Label.new()
-	_hud_timer_lbl.text = "02:00"
-	_hud_timer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hud_timer_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_hud_timer_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud_timer_lbl.add_theme_font_size_override("font_size", 22)
-	_hud_timer_lbl.add_theme_color_override("font_color", Color("#5C403B"))
-	t_hbox.add_child(_hud_timer_lbl)
-
-	# 2c. Separate mini 2.5D MovesPill (only shown on Hard levels with move_limit > 0)
-	_hud_moves_pill = PanelContainer.new()
-	_hud_moves_pill.name = "MovesPill"
-	_hud_moves_pill.z_index = 10
-	_hud_moves_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud_moves_pill.add_theme_stylebox_override("panel", CozyUITheme.make_timer_pill_style(false))
-	_hud_moves_pill.visible = false
-	_gameplay_hud.add_child(_hud_moves_pill)
-
-	_hud_moves_lbl = Label.new()
-	_hud_moves_lbl.text = "10 lượt"
-	_hud_moves_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hud_moves_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_hud_moves_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud_moves_lbl.add_theme_font_size_override("font_size", 14)
-	_hud_moves_lbl.add_theme_color_override("font_color", Color("#5C403B"))
-	_hud_moves_pill.add_child(_hud_moves_lbl)
-
-	# 3. Three Booster Tools standing directly ON the wooden shelf (HINT, WAND, NIP)
-	_hud_booster_slots.clear()
-	var tool_defs: Array[Dictionary] = [
-		{
-			"key": "hint",
-			"label": "HINT",
-			"tex": "res://assets/ui/shelf/tool_hint_bulb.webp",
-			"has_glow": true,
-		},
-		{
-			"key": "wand",
-			"label": "WAND",
-			"tex": "res://assets/ui/shelf/tool_wand_cup.webp",
-			"has_glow": false,
-		},
-		{
-			"key": "catnip",
-			"label": "NIP",
-			"tex": "res://assets/ui/shelf/tool_nip_jar.webp",
-			"has_glow": false,
-		},
-	]
-
-	for td in tool_defs:
-		var key: String = str(td["key"])
-		var btn := Button.new()
-		btn.name = "ShelfTool_" + key.capitalize()
-		btn.flat = true
-		btn.focus_mode = Control.FOCUS_NONE
-		var empty_sb := _make_transparent_btn_style()
-		btn.add_theme_stylebox_override("normal", empty_sb)
-		btn.add_theme_stylebox_override("hover", empty_sb)
-		btn.add_theme_stylebox_override("pressed", empty_sb)
-		btn.add_theme_stylebox_override("focus", empty_sb)
-		_gameplay_hud.add_child(btn)
-
-		var sh := TextureRect.new()
-		sh.texture = shadow_tex
-		sh.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		sh.stretch_mode = TextureRect.STRETCH_SCALE
-		sh.modulate = Color("#5C446B", 0.32)
-		sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		btn.add_child(sh)
-
-		var glow: TextureRect = null
-		if bool(td["has_glow"]):
-			glow = TextureRect.new()
-			glow.texture = shadow_tex
-			glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			glow.stretch_mode = TextureRect.STRETCH_SCALE
-			var gmat := CanvasItemMaterial.new()
-			gmat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-			glow.material = gmat
-			glow.modulate = Color(1.0, 0.90, 0.56, 0.62)
-			glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			btn.add_child(glow)
-			_hud_hint_glow = glow
-
-		var icon := TextureRect.new()
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var tpath: String = str(td["tex"])
-		if ResourceLoader.exists(tpath):
-			icon.texture = load(tpath) as Texture2D
-		btn.add_child(icon)
-
-		var badge_panel := PanelContainer.new()
-		badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		badge_panel.add_theme_stylebox_override("panel", _make_badge_circle_style())
-		btn.add_child(badge_panel)
-
-		var count_lbl := Label.new()
-		count_lbl.text = "0"
-		count_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		count_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		count_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		count_lbl.add_theme_font_size_override("font_size", 14)
-		count_lbl.add_theme_color_override("font_color", Color("#5C403B"))
-		badge_panel.add_child(count_lbl)
-
-		var tag_sh := TextureRect.new()
-		tag_sh.texture = tag_tex
-		tag_sh.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tag_sh.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tag_sh.material = _make_silhouette_shadow_mat(0.28)
-		tag_sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		btn.add_child(tag_sh)
-
-		var tag_rect := TextureRect.new()
-		tag_rect.texture = tag_tex
-		tag_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tag_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tag_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		btn.add_child(tag_rect)
-
-		var tag_lbl := Label.new()
-		tag_lbl.text = str(td["label"])
-		tag_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tag_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		tag_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
-		tag_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tag_lbl.add_theme_font_size_override("font_size", 13)
-		tag_lbl.add_theme_color_override("font_color", Color("#5C403B"))
-		tag_rect.add_child(tag_lbl)
-
-		btn.mouse_entered.connect(func() -> void:
-			icon.modulate = Color(1.07, 1.07, 1.07, 1.0)
-		)
-		btn.mouse_exited.connect(func() -> void:
-			icon.modulate = Color.WHITE
-		)
-
-		if key == "hint":
-			_hud_hint_btn = btn
-			_hud_hint_count_lbl = count_lbl
-			btn.pressed.connect(func() -> void:
-				_bounce_control(icon)
-				booster_hint_requested.emit()
-			)
-		elif key == "wand":
-			_hud_wand_btn = btn
-			_hud_wand_count_lbl = count_lbl
-			btn.pressed.connect(func() -> void:
-				_bounce_control(icon)
-				booster_wand_requested.emit()
-			)
-		else:
-			_hud_catnip_btn = btn
-			_hud_catnip_count_lbl = count_lbl
-			btn.pressed.connect(func() -> void:
-				_bounce_control(icon)
-				booster_catnip_requested.emit()
-			)
-
-		_hud_booster_slots.append({
-			"key": key,
-			"btn": btn,
-			"shadow": sh,
-			"glow": glow,
-			"icon": icon,
-			"badge": badge_panel,
-			"count_lbl": count_lbl,
-			"tag_shadow": tag_sh,
-			"tag": tag_rect,
-			"tag_lbl": tag_lbl,
-		})
-
-	# 4. Sprout pot decor anchored INDEPENDENTLY to far-right shelf edge (non-interactive)
-	_hud_sprout_shadow = TextureRect.new()
-	_hud_sprout_shadow.texture = shadow_tex
-	_hud_sprout_shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_hud_sprout_shadow.stretch_mode = TextureRect.STRETCH_SCALE
-	_hud_sprout_shadow.modulate = Color("#5C446B", 0.32)
-	_hud_sprout_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_gameplay_hud.add_child(_hud_sprout_shadow)
-
-	_hud_sprout_pot = TextureRect.new()
-	_hud_sprout_pot.name = "DecorSproutPot"
-	_hud_sprout_pot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_hud_sprout_pot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_hud_sprout_pot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if ResourceLoader.exists("res://assets/ui/shelf/decor_sprout_pot.webp"):
-		_hud_sprout_pot.texture = load("res://assets/ui/shelf/decor_sprout_pot.webp") as Texture2D
-	_gameplay_hud.add_child(_hud_sprout_pot)
-
-	# 5. Catnip targeting prompt pill (floating below shelf only when active)
-	_hud_catnip_tip = PanelContainer.new()
-	_hud_catnip_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud_catnip_tip.add_theme_stylebox_override("panel", _make_card_style(Color("#FFFDF8"), Color("#28A76B"), 14, 2))
-	_hud_catnip_tip.visible = false
-	_gameplay_hud.add_child(_hud_catnip_tip)
-
-	var tip_lbl := Label.new()
-	tip_lbl.text = "Chạm 1 chú mèo trên thảm để rắc Catnip!"
-	tip_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tip_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tip_lbl.add_theme_font_size_override("font_size", 13)
-	tip_lbl.add_theme_color_override("font_color", Color("#167A4D"))
-	_hud_catnip_tip.add_child(tip_lbl)
-
-	call_deferred("_layout_gameplay_shelf_hud")
-
-
-func _layout_gameplay_shelf_hud() -> void:
-	if _gameplay_hud == null or get_viewport() == null:
-		return
-	var vp := get_viewport().get_visible_rect().size
-	if vp.x <= 1.0 or vp.y <= 1.0:
-		return
-
-	var sm := BackgroundController.compute_shelf_metrics(vp)
-	var is_portrait: bool = bool(sm["is_portrait"])
-	var ledge_top_y: float = float(sm["ledge_top_y"])
-	var ledge_h: float = float(sm["ledge_h"])
-	var ledge_stand_y: float = float(sm["ledge_stand_y"])
-	var ledge_bottom_y: float = float(sm["ledge_bottom_y"])
-	var hud_col_x: float = float(sm["hud_col_x"])
-	var hud_col_w: float = float(sm["hud_col_w"])
-	var center_x := vp.x * 0.5
-
-	if is_portrait:
-		# Pause top-left + 2.5D silhouette shadow
-		if _hud_pause_btn != null:
-			_hud_pause_btn.position = Vector2(20.0, 16.0)
-			_hud_pause_btn.size = Vector2(58.0, 58.0)
-			_hud_pause_btn.set_meta("base_y", 16.0)
-			if _hud_pause_shadow != null:
-				_hud_pause_shadow.position = _hud_pause_btn.position + Vector2(2.0, 4.0)
-				_hud_pause_shadow.size = _hud_pause_btn.size
-
-		# Level cat-ear plaque DEAD-CENTERED on upper wall (x = 50%) + silhouette shadow
-		var plaque_w := clampf(vp.x * 0.30, 184.0, 224.0)
-		var plaque_h := plaque_w * (184.0 / 300.0)
-		if _hud_plaque != null:
-			_hud_plaque.position = Vector2(center_x - plaque_w * 0.5, 6.0)
-			_hud_plaque.size = Vector2(plaque_w, plaque_h)
-			if _hud_plaque_shadow != null:
-				_hud_plaque_shadow.position = _hud_plaque.position + Vector2(2.0, 5.0)
-				_hud_plaque_shadow.size = _hud_plaque.size
-		if _hud_lvl_lbl != null:
-			_hud_lvl_lbl.position = Vector2(0.0, plaque_h * 0.28)
-			_hud_lvl_lbl.size = Vector2(plaque_w, plaque_h * 0.56)
-			_hud_lvl_lbl.add_theme_font_size_override("font_size", 26)
-		if _hud_timer_pill != null:
-			# Top-right slot (replaces pendant lamp on timed levels!)
-			var pill_w := clampf((vp.x - (center_x + plaque_w * 0.5)) - 32.0, 124.0, 148.0)
-			var pill_x := vp.x - pill_w - 20.0
-			_hud_timer_pill.size = Vector2(pill_w, 46.0)
-			_hud_timer_pill.position = Vector2(pill_x, 22.0)
-			if _hud_timer_lbl != null:
-				_hud_timer_lbl.add_theme_font_size_override("font_size", 22)
-		if _hud_moves_pill != null and _hud_timer_pill != null:
-			_hud_moves_pill.size = Vector2(96.0, 30.0)
-			_hud_moves_pill.position = Vector2(_hud_timer_pill.position.x + (_hud_timer_pill.size.x - 96.0) * 0.5, 74.0)
-
-		# 3 Booster Tools DEAD-CENTERED under LVL plaque: WAND at 50%, HINT/NIP symmetrical +-22%
-		var tool_spacing := clampf(vp.x * 0.22, 130.0, 168.0)
-		var xs := [center_x - tool_spacing, center_x, center_x + tool_spacing]
-		var tool_h := clampf(float(sm["shelf_total_h"]) * 0.36, 86.0, 108.0)
-		var tool_w := tool_h * 0.90
-		var tag_w := clampf(vp.x * 0.145, 86.0, 108.0)
-		var tag_h := tag_w * (72.0 / 180.0)
-		var btn_w := maxf(tool_w + 18.0, tag_w + 8.0)
-		var tag_y_world := ledge_top_y + ledge_h * 0.40
-		var btn_top := ledge_stand_y - tool_h - 6.0
-		var btn_bottom := maxf(ledge_bottom_y + 4.0, tag_y_world + tag_h + 4.0)
-		var btn_h := maxf(48.0, btn_bottom - btn_top)
-
-		for i in range(mini(_hud_booster_slots.size(), 3)):
-			var s: Dictionary = _hud_booster_slots[i]
-			var cx: float = float(xs[i])
-			var btn: Button = s["btn"]
-			btn.position = Vector2(cx - btn_w * 0.5, btn_top)
-			btn.size = Vector2(btn_w, btn_h)
-
-			var stand_local_y := ledge_stand_y - btn_top
-			var sh: TextureRect = s["shadow"]
-			sh.size = Vector2(tool_w * 0.88, 17.0)
-			sh.position = Vector2((btn_w - sh.size.x) * 0.5 + 2.0, stand_local_y - 7.0)
-
-			if s["glow"] != null:
-				var gl: TextureRect = s["glow"]
-				gl.size = Vector2(tool_w * 1.24, tool_w * 1.24)
-				gl.position = Vector2((btn_w - gl.size.x) * 0.5, stand_local_y - tool_h * 1.08)
-
-			var icon: TextureRect = s["icon"]
-			icon.size = Vector2(tool_w, tool_h)
-			icon.position = Vector2((btn_w - tool_w) * 0.5, stand_local_y - tool_h)
-
-			var badge: PanelContainer = s["badge"]
-			badge.size = Vector2(30.0, 30.0)
-			badge.position = Vector2(icon.position.x + tool_w - 22.0, stand_local_y - 26.0)
-
-			var tag: TextureRect = s["tag"]
-			tag.size = Vector2(tag_w, tag_h)
-			tag.position = Vector2((btn_w - tag_w) * 0.5, tag_y_world - btn_top)
-			if s.has("tag_shadow") and s["tag_shadow"] != null:
-				var tsh: TextureRect = s["tag_shadow"]
-				tsh.size = tag.size
-				tsh.position = tag.position + Vector2(1.0, 3.0)
-			(s["tag_lbl"] as Label).add_theme_font_size_override("font_size", 13)
-
-		# Sprout pot INDEPENDENTLY anchored to far-right shelf corner (auto-scales on narrow screens)
-		var nip_right := (center_x + tool_spacing) + tool_w * 0.5 + 14.0
-		var pot_scale_narrow := 0.84 if (vp.x - nip_right) < 84.0 else 0.96
-		var pot_h := tool_h * 0.78 * pot_scale_narrow
-		var pot_w := pot_h * (83.0 / 140.0)
-		var pot_right_x := vp.x - 12.0
-		var pot_cx := pot_right_x - pot_w * 0.5
-		if _hud_sprout_shadow != null:
-			_hud_sprout_shadow.size = Vector2(pot_w * 1.12, 14.0)
-			_hud_sprout_shadow.position = Vector2(pot_cx - _hud_sprout_shadow.size.x * 0.5 + 2.0, ledge_stand_y - 6.0)
-		if _hud_sprout_pot != null:
-			_hud_sprout_pot.size = Vector2(pot_w, pot_h)
-			_hud_sprout_pot.position = Vector2(pot_right_x - pot_w, ledge_stand_y - pot_h)
-	else:
-		# Landscape 16:9: 3 tools dead-centered at x = 50%, sprout pot anchored at far-right edge
-		if _hud_pause_btn != null:
-			_hud_pause_btn.size = Vector2(50.0, 50.0)
-			var py := (ledge_stand_y - 50.0) * 0.52
-			_hud_pause_btn.position = Vector2(hud_col_x + 12.0, py)
-			_hud_pause_btn.set_meta("base_y", py)
-			if _hud_pause_shadow != null:
-				_hud_pause_shadow.position = _hud_pause_btn.position + Vector2(2.0, 4.0)
-				_hud_pause_shadow.size = _hud_pause_btn.size
-
-		var plaque_h := clampf(ledge_stand_y * 0.78, 72.0, 92.0)
-		var plaque_w := plaque_h * (300.0 / 184.0)
-		if _hud_plaque != null:
-			_hud_plaque.size = Vector2(plaque_w, plaque_h)
-			_hud_plaque.position = Vector2(hud_col_x + hud_col_w * 0.19 - plaque_w * 0.5, ledge_stand_y - plaque_h - 4.0)
-			if _hud_plaque_shadow != null:
-				_hud_plaque_shadow.position = _hud_plaque.position + Vector2(2.0, 5.0)
-				_hud_plaque_shadow.size = _hud_plaque.size
-		if _hud_lvl_lbl != null:
-			_hud_lvl_lbl.position = Vector2(0.0, plaque_h * 0.28)
-			_hud_lvl_lbl.size = Vector2(plaque_w, plaque_h * 0.56)
-			_hud_lvl_lbl.add_theme_font_size_override("font_size", 21)
-		if _hud_timer_pill != null:
-			# Landscape 16:9: replaces pendant lamp cleanly at top-right of HUD column
-			var pill_w := 126.0
-			var lamp_cx := hud_col_x + hud_col_w * 0.94
-			var pill_x := minf(lamp_cx - pill_w * 0.5, vp.x - pill_w - 86.0)
-			_hud_timer_pill.size = Vector2(pill_w, 42.0)
-			_hud_timer_pill.position = Vector2(pill_x, 22.0)
-			if _hud_timer_lbl != null:
-				_hud_timer_lbl.add_theme_font_size_override("font_size", 20)
-		if _hud_moves_pill != null and _hud_timer_pill != null:
-			_hud_moves_pill.size = Vector2(96.0, 28.0)
-			_hud_moves_pill.position = Vector2(_hud_timer_pill.position.x + 15.0, 68.0)
-
-		var tool_spacing := clampf(hud_col_w * 0.15, 118.0, 148.0)
-		var xs := [center_x - tool_spacing, center_x, center_x + tool_spacing]
-		var tool_h := clampf(ledge_stand_y * 0.78, 74.0, 92.0)
-		var tool_w := tool_h * 0.88
-		var tag_w := 80.0
-		var tag_h := tag_w * (72.0 / 180.0)
-		var btn_w := maxf(tool_w + 14.0, tag_w + 6.0)
-		var tag_y_world := ledge_top_y + ledge_h * 0.36
-		var btn_top := ledge_stand_y - tool_h - 4.0
-		var btn_bottom := maxf(ledge_bottom_y + 2.0, tag_y_world + tag_h + 2.0)
-		var btn_h := maxf(48.0, btn_bottom - btn_top)
-
-		for i in range(mini(_hud_booster_slots.size(), 3)):
-			var s: Dictionary = _hud_booster_slots[i]
-			var cx: float = float(xs[i])
-			var btn: Button = s["btn"]
-			btn.position = Vector2(cx - btn_w * 0.5, btn_top)
-			btn.size = Vector2(btn_w, btn_h)
-
-			var stand_local_y := ledge_stand_y - btn_top
-			var sh: TextureRect = s["shadow"]
-			sh.size = Vector2(tool_w * 0.86, 14.0)
-			sh.position = Vector2((btn_w - sh.size.x) * 0.5 + 2.0, stand_local_y - 6.0)
-
-			if s["glow"] != null:
-				var gl: TextureRect = s["glow"]
-				gl.size = Vector2(tool_w * 1.18, tool_w * 1.18)
-				gl.position = Vector2((btn_w - gl.size.x) * 0.5, stand_local_y - tool_h * 1.06)
-
-			var icon: TextureRect = s["icon"]
-			icon.size = Vector2(tool_w, tool_h)
-			icon.position = Vector2((btn_w - tool_w) * 0.5, stand_local_y - tool_h)
-
-			var badge: PanelContainer = s["badge"]
-			badge.size = Vector2(26.0, 26.0)
-			badge.position = Vector2(icon.position.x + tool_w - 19.0, stand_local_y - 23.0)
-
-			var tag: TextureRect = s["tag"]
-			tag.size = Vector2(tag_w, tag_h)
-			tag.position = Vector2((btn_w - tag_w) * 0.5, tag_y_world - btn_top)
-			if s.has("tag_shadow") and s["tag_shadow"] != null:
-				var tsh: TextureRect = s["tag_shadow"]
-				tsh.size = tag.size
-				tsh.position = tag.position + Vector2(1.0, 3.0)
-			(s["tag_lbl"] as Label).add_theme_font_size_override("font_size", 11)
-
-		var pot_h := tool_h * 0.78
-		var pot_w := pot_h * (83.0 / 140.0)
-		var pot_right_x := vp.x - 14.0
-		var pot_cx := pot_right_x - pot_w * 0.5
-		if _hud_sprout_shadow != null:
-			_hud_sprout_shadow.size = Vector2(pot_w * 1.12, 12.0)
-			_hud_sprout_shadow.position = Vector2(pot_cx - _hud_sprout_shadow.size.x * 0.5 + 2.0, ledge_stand_y - 5.0)
-		if _hud_sprout_pot != null:
-			_hud_sprout_pot.size = Vector2(pot_w, pot_h)
-			_hud_sprout_pot.position = Vector2(pot_right_x - pot_w, ledge_stand_y - pot_h)
-
-	if _hud_catnip_tip != null:
-		var tip_w := minf(vp.x - 40.0, 340.0)
-		_hud_catnip_tip.position = Vector2((vp.x - tip_w) * 0.5, ledge_bottom_y + 30.0)
-		_hud_catnip_tip.size = Vector2(tip_w, 34.0)
 
 
 func _build_banner_reserve() -> void:
@@ -1231,9 +637,7 @@ func show_gameplay(level_id: int) -> void:
 	_fail_popup.visible = false
 	if _cozy_popups != null:
 		_cozy_popups.hide_all()
-	if _hud_lvl_lbl:
-		_hud_lvl_lbl.text = "LVL %d" % level_id
-	_layout_gameplay_shelf_hud()
+	_gameplay_hud.begin_level(level_id)
 	_refresh_home_and_hud()
 	if has_node("/root/AnalyticsManager"):
 		AnalyticsManager.track("screen_view", {"screen": "gameplay", "level_id": level_id})
@@ -1264,6 +668,17 @@ func _on_tab_pressed(tab_key: String, tab_label: String) -> void:
 		AnalyticsManager.track("screen_view", {"screen": tab_key})
 
 
+func _sync_gameplay_pause() -> void:
+	# Resume on every exit (including replay and map), but never undo another pause.
+	if _cozy_popups.pause_overlay.is_visible_in_tree():
+		if _current_screen == "gameplay" and not get_tree().paused:
+			_paused_by_overlay = true
+			get_tree().paused = true
+	elif _paused_by_overlay:
+		get_tree().paused = false
+		_paused_by_overlay = false
+
+
 func open_pause_popup() -> void:
 	if _cozy_popups != null:
 		_cozy_popups.show_pause(true)
@@ -1289,38 +704,9 @@ func open_daily_login_popup() -> void:
 
 
 func update_gameplay_hud(state: Dictionary) -> void:
-	if _hud_lvl_lbl:
-		_hud_lvl_lbl.text = "LVL %d" % int(state.get("level_id", 1))
-	var is_hard := bool(state.get("is_hard", false))
-	var tl := maxi(0, int(ceilf(float(state.get("time_left", 0.0)))))
-	var mlim := int(state.get("move_limit", 0))
-	var show_timer := is_hard and tl > 0
+	_gameplay_hud.update_state(state)
 	if bg_controller != null:
-		bg_controller.set_lamp_visible(not show_timer)
-	if _hud_timer_pill != null:
-		_hud_timer_pill.visible = show_timer
-		if _hud_timer_pill.visible:
-			var mins := int(floorf(float(tl) / 60.0))
-			var secs := tl % 60
-			if _hud_timer_lbl != null:
-				_hud_timer_lbl.text = "%02d:%02d" % [mins, secs]
-			var urgent := tl <= 20
-			if urgent != _hud_timer_urgent:
-				_hud_timer_urgent = urgent
-				_hud_timer_pill.add_theme_stylebox_override("panel", CozyUITheme.make_timer_pill_style(urgent))
-				if _hud_timer_lbl != null:
-					_hud_timer_lbl.add_theme_color_override("font_color", Color("#D9534F") if urgent else Color("#5C403B"))
-				if _hud_clock_icon != null:
-					_hud_clock_icon.set_urgent(urgent)
-	if _hud_moves_pill != null:
-		# Only show moves pill on Hard levels that actually enforce move_limit > 0 (hide internal R:0)
-		_hud_moves_pill.visible = is_hard and mlim > 0
-		if _hud_moves_pill.visible and _hud_moves_lbl != null:
-			var ml := maxi(0, int(state.get("moves_left", 0)))
-			_hud_moves_lbl.text = "%d lượt" % ml
-	if _hud_catnip_tip:
-		_hud_catnip_tip.visible = bool(state.get("catnip_targeting", false))
-	_refresh_booster_badges()
+		bg_controller.set_lamp_visible(not _gameplay_hud.has_countdown())
 
 
 func set_banner_reserve_visible(enabled: bool) -> void:
@@ -1403,18 +789,7 @@ func show_fail(reason: String) -> void:
 func _refresh_home_and_hud() -> void:
 	if _hub_overlay != null:
 		_hub_overlay.refresh_currencies()
-	_refresh_booster_badges()
-
-
-func _refresh_booster_badges() -> void:
-	if not has_node("/root/SaveManager"):
-		return
-	if _hud_hint_count_lbl:
-		_hud_hint_count_lbl.text = str(SaveManager.get_booster_count("hint"))
-	if _hud_wand_count_lbl:
-		_hud_wand_count_lbl.text = str(SaveManager.get_booster_count("wand"))
-	if _hud_catnip_count_lbl:
-		_hud_catnip_count_lbl.text = str(SaveManager.get_booster_count("catnip"))
+	_gameplay_hud.refresh_inventory()
 
 
 class _CozyStarsView extends Control:
@@ -1460,27 +835,3 @@ class _CozyStarsView extends Control:
 		_draw_25d_star(Vector2(cx + spread, cy + 4.0), 27.0, earned_stars >= 3)
 		# Center star elevated and 1.16x larger
 		_draw_25d_star(Vector2(cx, cy - 8.0), 31.5, earned_stars >= 2)
-
-
-class _CozyClockIcon extends Control:
-	var urgent: bool = false
-
-	func set_urgent(u: bool) -> void:
-		urgent = u
-		queue_redraw()
-
-	func _draw() -> void:
-		var c := size * 0.5
-		var r := minf(size.x, size.y) * 0.44
-		var rim_col := Color("#D9534F") if urgent else Color("#785247")
-		var face_col := Color("#FFF3F0") if urgent else Color("#FFFDF7")
-		# Cute top alarm ears
-		draw_circle(c + Vector2(-r * 0.72, -r * 0.72), r * 0.30, rim_col)
-		draw_circle(c + Vector2(r * 0.72, -r * 0.72), r * 0.30, rim_col)
-		# Clock rim & face
-		draw_circle(c, r + 1.8, rim_col)
-		draw_circle(c, r, face_col)
-		# Clock hands
-		draw_line(c, c + Vector2(0.0, -r * 0.58), rim_col, 2.2)
-		draw_line(c, c + Vector2(r * 0.46, r * 0.12), rim_col, 2.0)
-		draw_circle(c, 1.8, rim_col)
