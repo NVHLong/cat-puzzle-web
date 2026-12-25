@@ -439,15 +439,16 @@ func _refresh_shop() -> void:
 		var top_row := HBoxContainer.new()
 		top_row.alignment = BoxContainer.ALIGNMENT_CENTER
 		top_row.add_theme_constant_override("separation", 8)
-		top_row.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		top_row.set_anchors_preset(Control.PRESET_FULL_RECT)
 		top_row.offset_top = 4
-		top_row.offset_bottom = 92
+		top_row.offset_bottom = -16
 		top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		wrap.add_child(top_row)
 
 		var ic := TextureRect.new()
 		ic.texture = _tex(str(item["icon"]))
-		ic.custom_minimum_size = Vector2(88, 84)
+		ic.custom_minimum_size = Vector2(78, 74)
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -455,7 +456,9 @@ func _refresh_shop() -> void:
 
 		var name_lbl := Label.new()
 		name_lbl.text = str(item["name"])
-		name_lbl.add_theme_font_size_override("font_size", 22)
+		name_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		name_lbl.add_theme_font_size_override("font_size", 21)
 		name_lbl.add_theme_color_override("font_color", Color("#5C403B"))
 		top_row.add_child(name_lbl)
 
@@ -1332,30 +1335,36 @@ func _relayout() -> void:
 		lbl.position = Vector2(0, ph * 0.25)
 		lbl.size = Vector2(pw, ph * 0.58)
 
-	# --- SHOP (full-width overhanging awning + 3-bay bookcase with clearance above PLAY ears) ---
-	place_plaque.call(_shop_plaque_sh, _shop_plaque, _shop_plaque_lbl, 0.082)
-	_shop_tabs_row.position = Vector2(0, vp.y * 0.214)
-	_shop_tabs_row.size = Vector2(vp.x, 54)
+	# --- SHOP (5% more compact bookcase, lowered slightly; tabs centered between wall line and awning) ---
+	place_plaque.call(_shop_plaque_sh, _shop_plaque, _shop_plaque_lbl, 0.078)
 
-	var sw := minf(vp.x * 0.94, 676.0)
-	var sh_top := vp.y * 0.272
-	var bottom_clearance := nav_h + 24.0 # Keeps Row 3 + overhanging price buttons clear of PLAY cat ears
-	var sh_h := maxf(480.0, vp.y - bottom_clearance - sh_top)
-	_shop_shelf_holder.position = Vector2(cx - sw * 0.5, sh_top)
+	var sw := minf(vp.x * 0.89, 642.0)
+	var sh_top := vp.y * 0.308
+	var bottom_clearance := nav_h + 14.0
+	var sh_h := maxf(456.0, (vp.y - bottom_clearance - sh_top) * 0.96)
+	var shelf_y := vp.y - bottom_clearance - sh_h
+	_shop_shelf_holder.position = Vector2(cx - sw * 0.5, shelf_y)
 	_shop_shelf_holder.size = Vector2(sw, sh_h)
+
+	# Place BOOST / TICKET / SHARD tabs centered vertically between wall/floor horizon (~0.242) and awning top
+	var wall_line_y := vp.y * 0.242
+	var tabs_h := 50.0
+	var tabs_y := (wall_line_y + shelf_y) * 0.5 - tabs_h * 0.5
+	_shop_tabs_row.position = Vector2(0, tabs_y)
+	_shop_tabs_row.size = Vector2(vp.x, tabs_h)
 
 	if _shop_shelf_art != null:
 		_shop_shelf_art.position = Vector2.ZERO
 		_shop_shelf_art.size = Vector2(sw, sh_h)
-		var pad_x := sw * 0.102
-		var grid_top := sh_h * 0.194
-		var card_h := sh_h * 0.194
-		var v_sep := sh_h * 0.056
-		_shop_grid.add_theme_constant_override("h_separation", 18)
+		var pad_x := sw * 0.104
+		var grid_top := sh_h * 0.200
+		var card_h := sh_h * 0.190
+		var v_sep := sh_h * 0.058
+		_shop_grid.add_theme_constant_override("h_separation", 16)
 		_shop_grid.add_theme_constant_override("v_separation", int(roundf(v_sep)))
 		_shop_grid.position = Vector2(pad_x, grid_top)
-		_shop_grid.size = Vector2(sw - pad_x * 2.0, sh_h * 0.72)
-		var card_w := (_shop_grid.size.x - 18.0) * 0.5
+		_shop_grid.size = Vector2(sw - pad_x * 2.0, sh_h * 0.71)
+		var card_w := (_shop_grid.size.x - 16.0) * 0.5
 		for ch in _shop_grid.get_children():
 			(ch as Control).custom_minimum_size = Vector2(card_w, card_h)
 	else:
