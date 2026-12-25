@@ -21,6 +21,7 @@ var _shop_plaque: TextureRect = null
 var _shop_plaque_lbl: Label = null
 var _shop_tabs_row: HBoxContainer = null
 var _shop_shelf_holder: Control = null
+var _shop_shelf_art: TextureRect = null
 var _shop_awning: TextureRect = null
 var _shop_shelf_frame: Panel = null
 
@@ -83,7 +84,7 @@ const SHOP_DATA := {
 		{"id": "s_wand", "name": "WAND", "icon": SHELF_DIR + "tool_wand_cup.webp", "cost": 20, "cur": "yarn", "give": "wand", "qty": 1, "hot": false},
 		{"id": "s_nip", "name": "NIP", "icon": SHELF_DIR + "tool_nip_jar.webp", "cost": 25, "cur": "yarn", "give": "catnip", "qty": 1, "hot": false},
 		{"id": "s_tkt", "name": "TICKET", "icon": HUB_DIR + "icons/icon_ticket.webp", "cost": 35, "cur": "yarn", "give": "ticket", "qty": 1, "hot": true},
-		{"id": "s_fish", "name": "FISH x120", "icon": HUB_DIR + "icons/coin_stack.webp", "cost": 20, "cur": "yarn", "give": "fish", "qty": 120, "hot": false},
+		{"id": "s_fish", "name": "FISH x120", "icon": HUB_DIR + "icons/icon_fish.webp", "cost": 20, "cur": "yarn", "give": "fish", "qty": 120, "hot": false},
 		{"id": "s_rug", "name": "THEME", "icon": HUB_DIR + "icons/rolled_rug.webp", "cost": 90, "cur": "yarn", "give": "theme", "qty": 1, "hot": false},
 	],
 }
@@ -377,6 +378,23 @@ func _build_shop_page() -> void:
 	_shop_awning.stretch_mode = TextureRect.STRETCH_SCALE
 	_shop_awning.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shop_shelf_holder.add_child(_shop_awning)
+
+	# Real 2.5D wooden shop shelf artwork (replaces procedural frame when available)
+	var shelf_tex := _tex("res://assets/ui/shop_shelf.webp")
+	if shelf_tex != null:
+		_shop_shelf_art = TextureRect.new()
+		_shop_shelf_art.name = "ShopShelfArt"
+		_shop_shelf_art.texture = shelf_tex
+		_shop_shelf_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_shop_shelf_art.stretch_mode = TextureRect.STRETCH_SCALE
+		_shop_shelf_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_shop_shelf_holder.add_child(_shop_shelf_art)
+		shelf_sh.visible = false
+		_shop_shelf_frame.visible = false
+		awn_sh.visible = false
+		_shop_awning.visible = false
+		_shop_shelf_frame.remove_child(_shop_grid)
+		_shop_shelf_holder.add_child(_shop_grid)
 
 	_refresh_shop()
 
@@ -1321,44 +1339,59 @@ func _relayout() -> void:
 
 	var sw := minf(vp.x * 0.94, 676.0)
 	var sh_top := vp.y * 0.272
-	var bottom_clearance := nav_h + 26.0 # Keeps Row 3 + overhanging price buttons clear of PLAY cat ears
+	var bottom_clearance := nav_h + 24.0 # Keeps Row 3 + overhanging price buttons clear of PLAY cat ears
 	var sh_h := maxf(480.0, vp.y - bottom_clearance - sh_top)
 	_shop_shelf_holder.position = Vector2(cx - sw * 0.5, sh_top)
 	_shop_shelf_holder.size = Vector2(sw, sh_h)
 
-	var shelf_sh: Panel = _shop_shelf_holder.get_node("ShelfShadow")
-	shelf_sh.position = Vector2(20, 62)
-	shelf_sh.size = Vector2(sw - 32, sh_h - 54)
+	if _shop_shelf_art != null:
+		_shop_shelf_art.position = Vector2.ZERO
+		_shop_shelf_art.size = Vector2(sw, sh_h)
+		var pad_x := sw * 0.102
+		var grid_top := sh_h * 0.194
+		var card_h := sh_h * 0.194
+		var v_sep := sh_h * 0.056
+		_shop_grid.add_theme_constant_override("h_separation", 18)
+		_shop_grid.add_theme_constant_override("v_separation", int(roundf(v_sep)))
+		_shop_grid.position = Vector2(pad_x, grid_top)
+		_shop_grid.size = Vector2(sw - pad_x * 2.0, sh_h * 0.72)
+		var card_w := (_shop_grid.size.x - 18.0) * 0.5
+		for ch in _shop_grid.get_children():
+			(ch as Control).custom_minimum_size = Vector2(card_w, card_h)
+	else:
+		var shelf_sh: Panel = _shop_shelf_holder.get_node("ShelfShadow")
+		shelf_sh.position = Vector2(20, 62)
+		shelf_sh.size = Vector2(sw - 32, sh_h - 54)
 
-	_shop_shelf_frame.position = Vector2(22, 56)
-	_shop_shelf_frame.size = Vector2(sw - 44, sh_h - 56)
+		_shop_shelf_frame.position = Vector2(22, 56)
+		_shop_shelf_frame.size = Vector2(sw - 44, sh_h - 56)
 
-	var inner_wood: Panel = _shop_shelf_frame.get_node("InnerWood")
-	inner_wood.position = Vector2(18, 22)
-	inner_wood.size = Vector2(_shop_shelf_frame.size.x - 36, _shop_shelf_frame.size.y - 34)
+		var inner_wood: Panel = _shop_shelf_frame.get_node("InnerWood")
+		inner_wood.position = Vector2(18, 22)
+		inner_wood.size = Vector2(_shop_shelf_frame.size.x - 36, _shop_shelf_frame.size.y - 34)
 
-	var awn_h := sw * 0.21
-	_shop_awning.position = Vector2(-12, -2)
-	_shop_awning.size = Vector2(sw + 24, awn_h)
-	var awn_sh: ColorRect = _shop_shelf_holder.get_node("AwningShadow")
-	awn_sh.position = Vector2(24, awn_h - 14)
-	awn_sh.size = Vector2(sw - 48, 16)
+		var awn_h := sw * 0.21
+		_shop_awning.position = Vector2(-12, -2)
+		_shop_awning.size = Vector2(sw + 24, awn_h)
+		var awn_sh: ColorRect = _shop_shelf_holder.get_node("AwningShadow")
+		awn_sh.position = Vector2(24, awn_h - 14)
+		awn_sh.size = Vector2(sw - 48, 16)
 
-	var grid_top := awn_h - 36.0
-	var v_sep := 42.0
-	var avail_grid_h := maxf(360.0, _shop_shelf_frame.size.y - grid_top - 42.0)
-	var card_h := clampf((avail_grid_h - 2.0 * v_sep) / 3.0, 118.0, 146.0)
-	_shop_grid.add_theme_constant_override("v_separation", int(roundf(v_sep)))
-	_shop_grid.position = Vector2(34, grid_top)
-	_shop_grid.size = Vector2(_shop_shelf_frame.size.x - 68, avail_grid_h)
-	var card_w := (_shop_grid.size.x - 22.0) * 0.5
-	for ch in _shop_grid.get_children():
-		(ch as Control).custom_minimum_size = Vector2(card_w, card_h)
+		var grid_top := awn_h - 36.0
+		var v_sep := 42.0
+		var avail_grid_h := maxf(360.0, _shop_shelf_frame.size.y - grid_top - 42.0)
+		var card_h := clampf((avail_grid_h - 2.0 * v_sep) / 3.0, 118.0, 146.0)
+		_shop_grid.add_theme_constant_override("v_separation", int(roundf(v_sep)))
+		_shop_grid.position = Vector2(34, grid_top)
+		_shop_grid.size = Vector2(_shop_shelf_frame.size.x - 68, avail_grid_h)
+		var card_w := (_shop_grid.size.x - 22.0) * 0.5
+		for ch in _shop_grid.get_children():
+			(ch as Control).custom_minimum_size = Vector2(card_w, card_h)
 
-	for i in range(3):
-		var plank: Panel = _shop_shelf_frame.get_node("Plank%d" % i)
-		plank.position = Vector2(14, grid_top + card_h - 2.0 + float(i) * (card_h + v_sep))
-		plank.size = Vector2(_shop_shelf_frame.size.x - 28, 22)
+		for i in range(3):
+			var plank: Panel = _shop_shelf_frame.get_node("Plank%d" % i)
+			plank.position = Vector2(14, grid_top + card_h - 2.0 + float(i) * (card_h + v_sep))
+			plank.size = Vector2(_shop_shelf_frame.size.x - 28, 22)
 
 	# --- CATS / ALBUM (wide full-bleed open scrapbook matching Mockup 3) ---
 	place_plaque.call(_cats_plaque_sh, _cats_plaque, _cats_plaque_lbl, 0.088)
