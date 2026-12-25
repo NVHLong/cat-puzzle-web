@@ -38,7 +38,7 @@ var _album_book: TextureRect = null
 var _album_rings: Array[TextureRect] = []
 var _album_content: Control = null
 var _album_set_lbl: Label = null
-var _album_prog_fill: ColorRect = null
+var _album_prog_fill: Panel = null
 var _album_claim_btn: Button = null
 var _album_grid: GridContainer = null
 var _album_dots_row: HBoxContainer = null
@@ -195,10 +195,12 @@ func _make_plaque(parent: Control, title_txt: String) -> Dictionary:
 	lbl.text = title_txt
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_size_override("font_size", 40)
-	lbl.add_theme_color_override("font_color", Color("#644138"))
+	if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres"):
+		lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoBlack.tres"))
+	lbl.add_theme_font_size_override("font_size", 42)
+	lbl.add_theme_color_override("font_color", Color("#5C403B"))
 	lbl.add_theme_color_override("font_outline_color", Color("#FFF8EE"))
-	lbl.add_theme_constant_override("outline_size", 3)
+	lbl.add_theme_constant_override("outline_size", 5)
 	p.add_child(lbl)
 	return {"shadow": sh, "plaque": p, "label": lbl}
 
@@ -232,6 +234,8 @@ func _style_sub_tab(btn: Button, active: bool) -> void:
 	btn.add_theme_color_override("font_color", Color("#5C403B") if active else Color("#7A5E4E"))
 	btn.add_theme_color_override("font_hover_color", Color("#5C403B"))
 	btn.add_theme_color_override("font_pressed_color", Color("#5C403B"))
+	if ResourceLoader.exists("res://assets/fonts/NunitoExtraBold.tres"):
+		btn.add_theme_font_override("font", load("res://assets/fonts/NunitoExtraBold.tres"))
 	var gloss: Panel = btn.get_node_or_null("Gloss") as Panel
 	if gloss == null:
 		gloss = Panel.new()
@@ -632,74 +636,70 @@ func _build_cats_page() -> void:
 	_cats_page.add_child(_album_holder)
 
 	_album_book = TextureRect.new()
-	_album_book.texture = _tex(HUB_DIR + "album/album_book_open.webp")
+	var new_book := _tex("res://assets/ui/cats_album_book.webp")
+	_album_book.texture = new_book if new_book != null else _tex(HUB_DIR + "album/album_book_open.webp")
 	_album_book.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_album_book.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_album_book.stretch_mode = TextureRect.STRETCH_SCALE
 	_album_book.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_album_holder.add_child(_album_book)
 
-	# 6 binder rings along top edge of scrapbook matching mockup (3 left, 3 right)
+	# No fake CCC rings when cats_album_book.webp already has real 3D spiral rings
 	_album_rings.clear()
-	for i in range(6):
-		var r := TextureRect.new()
-		r.texture = _tex(HUB_DIR + "icons/ring_binder_c.webp")
-		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_album_holder.add_child(r)
-		_album_rings.append(r)
 
 	_album_content = Control.new()
 	_album_content.name = "AlbumContent"
 	_album_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_album_holder.add_child(_album_content)
 
-	# Header bar inside book: banner + progress bar + claim chest button
+	# Header bar inside book: swallowtail ribbon + glossy progress bar + 2.5D overhanging chest CLAIM button
 	var hdr := HBoxContainer.new()
 	hdr.name = "AlbumHeader"
 	hdr.alignment = BoxContainer.ALIGNMENT_CENTER
 	hdr.add_theme_constant_override("separation", 12)
 	_album_content.add_child(hdr)
 
-	var ribbon_box := PanelContainer.new()
-	var rb_sb := StyleBoxFlat.new()
-	rb_sb.bg_color = Color("#FFE08E")
-	rb_sb.border_color = Color("#CC9234")
-	rb_sb.border_width_left = 3
-	rb_sb.border_width_top = 3
-	rb_sb.border_width_right = 3
-	rb_sb.border_width_bottom = 5
-	rb_sb.set_corner_radius_all(12)
-	rb_sb.content_margin_left = 12
-	rb_sb.content_margin_right = 12
-	rb_sb.content_margin_top = 5
-	rb_sb.content_margin_bottom = 5
-	ribbon_box.add_theme_stylebox_override("panel", rb_sb)
-	ribbon_box.custom_minimum_size = Vector2(146, 58)
+	var ribbon_box := _SwallowtailRibbon.new()
+	ribbon_box.name = "SetRibbon"
+	ribbon_box.custom_minimum_size = Vector2(152, 58)
+	ribbon_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ribbon_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hdr.add_child(ribbon_box)
 
 	_album_set_lbl = Label.new()
 	_album_set_lbl.text = "BAKERY\n4/6"
+	_album_set_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_album_set_lbl.offset_left = 8
+	_album_set_lbl.offset_right = -20
+	_album_set_lbl.offset_top = 2
+	_album_set_lbl.offset_bottom = -4
 	_album_set_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_album_set_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_album_set_lbl.add_theme_font_size_override("font_size", 17)
-	_album_set_lbl.add_theme_color_override("font_color", Color("#603E2E"))
+	if ResourceLoader.exists("res://assets/fonts/NunitoExtraBold.tres"):
+		_album_set_lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoExtraBold.tres"))
+	_album_set_lbl.add_theme_font_size_override("font_size", 16)
+	_album_set_lbl.add_theme_color_override("font_color", Color("#5C403B"))
 	ribbon_box.add_child(_album_set_lbl)
 
 	var prog_track := Panel.new()
-	prog_track.custom_minimum_size = Vector2(180, 26)
+	prog_track.custom_minimum_size = Vector2(168, 28)
 	prog_track.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	prog_track.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var pt_sb := StyleBoxFlat.new()
-	pt_sb.bg_color = Color("#DCC9B4")
-	pt_sb.border_color = Color("#A8866B")
-	pt_sb.set_border_width_all(2)
-	pt_sb.set_corner_radius_all(13)
+	pt_sb.bg_color = Color("#DFCBB3")
+	pt_sb.border_color = Color("#5C403B")
+	pt_sb.border_width_left = 2
+	pt_sb.border_width_top = 3
+	pt_sb.border_width_right = 2
+	pt_sb.border_width_bottom = 2
+	pt_sb.set_corner_radius_all(14)
 	prog_track.add_theme_stylebox_override("panel", pt_sb)
 	hdr.add_child(prog_track)
 
-	_album_prog_fill = ColorRect.new()
-	_album_prog_fill.color = Color("#74CF83")
+	_album_prog_fill = Panel.new()
+	var pf_sb := StyleBoxFlat.new()
+	pf_sb.bg_color = Color("#6BD17D")
+	pf_sb.set_corner_radius_all(11)
+	_album_prog_fill.add_theme_stylebox_override("panel", pf_sb)
 	_album_prog_fill.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	_album_prog_fill.anchor_right = 0.66
 	_album_prog_fill.offset_left = 3
@@ -709,12 +709,48 @@ func _build_cats_page() -> void:
 	_album_prog_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	prog_track.add_child(_album_prog_fill)
 
+	var pf_gloss := Panel.new()
+	var pfg_sb := StyleBoxFlat.new()
+	pfg_sb.bg_color = Color(1.0, 1.0, 1.0, 0.45)
+	pfg_sb.set_corner_radius_all(5)
+	pf_gloss.add_theme_stylebox_override("panel", pfg_sb)
+	pf_gloss.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	pf_gloss.offset_left = 6
+	pf_gloss.offset_top = 3
+	pf_gloss.offset_right = -6
+	pf_gloss.offset_bottom = 9
+	pf_gloss.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_album_prog_fill.add_child(pf_gloss)
+
 	_album_claim_btn = Button.new()
 	_album_claim_btn.text = ""
 	_album_claim_btn.focus_mode = Control.FOCUS_NONE
 	_album_claim_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	CozyUITheme.apply_25d_button(_album_claim_btn, "gold", 80.0)
-	_album_claim_btn.custom_minimum_size = Vector2(96, 80)
+	_album_claim_btn.custom_minimum_size = Vector2(96, 66)
+	var cb_n := StyleBoxFlat.new()
+	cb_n.bg_color = Color("#FFD166")
+	cb_n.border_color = Color("#5C403B")
+	cb_n.border_width_left = 3
+	cb_n.border_width_top = 3
+	cb_n.border_width_right = 3
+	cb_n.border_width_bottom = 6
+	cb_n.set_corner_radius_all(18)
+	cb_n.shadow_color = Color("#5C403B", 0.22)
+	cb_n.shadow_size = 5
+	cb_n.shadow_offset = Vector2(0, 3)
+	var cb_h := cb_n.duplicate() as StyleBoxFlat
+	cb_h.bg_color = Color("#FFDC82")
+	var cb_p := cb_n.duplicate() as StyleBoxFlat
+	cb_p.bg_color = Color("#E8B446")
+	cb_p.border_width_bottom = 3
+	cb_p.shadow_size = 2
+	cb_p.shadow_offset = Vector2(0, 1)
+	var cb_d := cb_n.duplicate() as StyleBoxFlat
+	cb_d.bg_color = Color("#E2DBD4")
+	_album_claim_btn.add_theme_stylebox_override("normal", cb_n)
+	_album_claim_btn.add_theme_stylebox_override("hover", cb_h)
+	_album_claim_btn.add_theme_stylebox_override("pressed", cb_p)
+	_album_claim_btn.add_theme_stylebox_override("disabled", cb_d)
 	_album_claim_btn.pressed.connect(func() -> void:
 		if _album_claimed_sets.get(_album_page_idx, false):
 			return
@@ -723,41 +759,72 @@ func _build_cats_page() -> void:
 		if has_node("/root/SaveManager"):
 			SaveManager.add_fish(int(set_info["reward_fish"]), "album_claim")
 		if has_node("/root/SoundManager"):
-			SoundManager.play_sfx("fish_collect")
+			SoundManager.play_sfx("sfx_coin_collect")
 		currency_updated.emit()
 		_refresh_cats()
 	)
 	hdr.add_child(_album_claim_btn)
 
-	var cv_claim := VBoxContainer.new()
-	cv_claim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	cv_claim.offset_top = 4
-	cv_claim.offset_bottom = -6
-	cv_claim.alignment = BoxContainer.ALIGNMENT_CENTER
-	cv_claim.add_theme_constant_override("separation", 0)
-	cv_claim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_album_claim_btn.add_child(cv_claim)
+	# Warm radial glow behind active CLAIM button
+	var c_glow := Panel.new()
+	c_glow.name = "ClaimGlow"
+	var cg_sb := StyleBoxFlat.new()
+	cg_sb.bg_color = Color(1.0, 0.86, 0.36, 0.26)
+	cg_sb.set_corner_radius_all(24)
+	c_glow.add_theme_stylebox_override("panel", cg_sb)
+	c_glow.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c_glow.offset_left = -6
+	c_glow.offset_top = -6
+	c_glow.offset_right = 6
+	c_glow.offset_bottom = 6
+	c_glow.show_behind_parent = true
+	c_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_album_claim_btn.add_child(c_glow)
 
+	var c_gloss := Panel.new()
+	var cgl_sb := StyleBoxFlat.new()
+	cgl_sb.bg_color = Color(1.0, 0.992, 0.972, 0.48)
+	cgl_sb.set_corner_radius_all(5)
+	c_gloss.add_theme_stylebox_override("panel", cgl_sb)
+	c_gloss.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	c_gloss.offset_left = 10
+	c_gloss.offset_top = 5
+	c_gloss.offset_right = -10
+	c_gloss.offset_bottom = 11
+	c_gloss.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_album_claim_btn.add_child(c_gloss)
+
+	# Chest icon protruding slightly above top edge of CLAIM button
 	var chest_ic := TextureRect.new()
 	chest_ic.texture = _tex(HUB_DIR + "map/chest_closed.webp")
 	chest_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	chest_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	chest_ic.custom_minimum_size = Vector2(48, 42)
-	chest_ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	chest_ic.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	chest_ic.offset_left = -28
+	chest_ic.offset_top = -18
+	chest_ic.offset_right = 28
+	chest_ic.offset_bottom = 34
 	chest_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cv_claim.add_child(chest_ic)
+	_album_claim_btn.add_child(chest_ic)
 
 	var cl_lbl := Label.new()
 	cl_lbl.name = "ClaimTxt"
 	cl_lbl.text = "CLAIM"
+	cl_lbl.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	cl_lbl.offset_top = -30
+	cl_lbl.offset_bottom = -6
 	cl_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	cl_lbl.add_theme_font_size_override("font_size", 15)
-	cl_lbl.add_theme_color_override("font_color", Color("#5C3D2E"))
-	cl_lbl.add_theme_color_override("font_outline_color", Color("#FFF8EC"))
-	cl_lbl.add_theme_constant_override("outline_size", 2)
+	cl_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres"):
+		cl_lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoBlack.tres"))
+	cl_lbl.add_theme_font_size_override("font_size", 16)
+	cl_lbl.add_theme_color_override("font_color", Color.WHITE)
+	cl_lbl.add_theme_color_override("font_outline_color", Color("#5C403B"))
+	cl_lbl.add_theme_constant_override("outline_size", 5)
 	cl_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cv_claim.add_child(cl_lbl)
+	_album_claim_btn.add_child(cl_lbl)
 	_album_claim_btn.set_meta("txt_lbl", cl_lbl)
+	_album_claim_btn.set_meta("glow", c_glow)
 
 	_album_grid = GridContainer.new()
 	_album_grid.name = "AlbumGrid"
@@ -833,6 +900,8 @@ func _refresh_album_page() -> void:
 	var claimed := bool(_album_claimed_sets.get(_album_page_idx, false))
 	if _album_claim_btn.has_meta("txt_lbl"):
 		(_album_claim_btn.get_meta("txt_lbl") as Label).text = "CLAIMED" if claimed else "CLAIM"
+	if _album_claim_btn.has_meta("glow"):
+		(_album_claim_btn.get_meta("glow") as Control).visible = not claimed
 	_album_claim_btn.disabled = claimed
 	_album_page_lbl.text = "%d/%d" % [_album_page_idx + 1, ALBUM_SETS.size()]
 
@@ -853,39 +922,57 @@ func _refresh_album_page() -> void:
 		var unl := bool(it["unlocked"])
 		var card := Panel.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.custom_minimum_size = Vector2(148, 146)
+		card.custom_minimum_size = Vector2(148, 142)
 		var csb := StyleBoxFlat.new()
-		csb.bg_color = Color("#FFF9F0") if unl else Color("#BFAFD8")
-		csb.border_color = Color("#CDB096") if unl else Color("#8772AA")
+		csb.bg_color = Color("#FFFBF4") if unl else Color("#C7B6E2")
+		csb.border_color = Color("#B99274") if unl else Color("#7D65A6")
 		csb.border_width_left = 3
 		csb.border_width_top = 3
 		csb.border_width_right = 3
-		csb.border_width_bottom = 5
+		csb.border_width_bottom = 6
 		csb.set_corner_radius_all(20)
+		csb.shadow_color = Color("#5C403B", 0.14)
+		csb.shadow_size = 5
+		csb.shadow_offset = Vector2(0, 3)
 		card.add_theme_stylebox_override("panel", csb)
 		_album_grid.add_child(card)
 
 		if unl:
+			# Clipped inner container so cat paws/tails NEVER overflow outside the card frame
+			var clip_box := Panel.new()
+			var clip_sb := StyleBoxFlat.new()
+			clip_sb.bg_color = Color.WHITE
+			clip_sb.set_corner_radius_all(16)
+			clip_box.add_theme_stylebox_override("panel", clip_sb)
+			clip_box.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+			clip_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+			clip_box.offset_left = 4
+			clip_box.offset_top = 4
+			clip_box.offset_right = -4
+			clip_box.offset_bottom = -7
+			clip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card.add_child(clip_box)
+
 			var pic := TextureRect.new()
 			pic.texture = _tex(str(it["img"]))
 			pic.set_anchors_preset(Control.PRESET_FULL_RECT)
 			pic.offset_left = 10
-			pic.offset_top = 14
+			pic.offset_top = 12
 			pic.offset_right = -10
 			pic.offset_bottom = -8
 			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			card.add_child(pic)
+			clip_box.add_child(pic)
 
 			var rar := str(it["rarity"])
 			var badge := TextureRect.new()
 			badge.texture = _tex(HUB_DIR + ("icons/badge_heart_r.webp" if rar == "R" else "icons/badge_star_sr.webp"))
 			badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			badge.custom_minimum_size = Vector2(46, 44)
-			badge.position = Vector2(-8, -10)
-			badge.size = Vector2(46, 44)
+			badge.custom_minimum_size = Vector2(48, 46)
+			badge.position = Vector2(-10, -10)
+			badge.size = Vector2(48, 46)
 			badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card.add_child(badge)
 
@@ -895,10 +982,12 @@ func _refresh_album_page() -> void:
 			bl.offset_top = -2
 			bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			bl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			bl.add_theme_font_size_override("font_size", 15)
+			if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres"):
+				bl.add_theme_font_override("font", load("res://assets/fonts/NunitoBlack.tres"))
+			bl.add_theme_font_size_override("font_size", 17)
 			bl.add_theme_color_override("font_color", Color.WHITE)
-			bl.add_theme_color_override("font_outline_color", Color("#6A4050"))
-			bl.add_theme_constant_override("outline_size", 4)
+			bl.add_theme_color_override("font_outline_color", Color("#5C403B"))
+			bl.add_theme_constant_override("outline_size", 5)
 			badge.add_child(bl)
 		else:
 			var sil := TextureRect.new()
@@ -907,10 +996,10 @@ func _refresh_album_page() -> void:
 			sil.offset_left = 20
 			sil.offset_top = 14
 			sil.offset_right = -20
-			sil.offset_bottom = -14
+			sil.offset_bottom = -16
 			sil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			sil.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			sil.modulate = Color("#8C79AE", 0.90)
+			sil.modulate = Color("#8C79AE", 0.88)
 			sil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card.add_child(sil)
 
@@ -920,17 +1009,19 @@ func _refresh_album_page() -> void:
 			q.offset_top = -6
 			q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres"):
+				q.add_theme_font_override("font", load("res://assets/fonts/NunitoBlack.tres"))
 			q.add_theme_font_size_override("font_size", 44)
 			q.add_theme_color_override("font_color", Color("#F8F4FF"))
 			card.add_child(q)
 
-			var lk := TextureRect.new()
-			lk.texture = _tex(HUB_DIR + "map/icon_lock.webp")
-			lk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			lk.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			lk.custom_minimum_size = Vector2(28, 34)
-			lk.position = Vector2(8, 102)
-			lk.size = Vector2(28, 34)
+			# Soft lavender-white lock icon matching the locked card palette
+			var lk := _PurpleLockIcon.new()
+			lk.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+			lk.offset_left = 10
+			lk.offset_top = -42
+			lk.offset_right = 38
+			lk.offset_bottom = -10
 			lk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card.add_child(lk)
 
@@ -1397,49 +1488,47 @@ func _relayout() -> void:
 			plank.position = Vector2(14, grid_top + card_h - 2.0 + float(i) * (card_h + v_sep))
 			plank.size = Vector2(_shop_shelf_frame.size.x - 28, 22)
 
-	# --- CATS / ALBUM (wide full-bleed open scrapbook matching Mockup 3) ---
+	# --- CATS / ALBUM (real cats_album_book.webp scrapbook with safe clearance above PLAY ears) ---
 	place_plaque.call(_cats_plaque_sh, _cats_plaque, _cats_plaque_lbl, 0.088)
 	_cats_tabs_row.position = Vector2(0, vp.y * 0.228)
 	_cats_tabs_row.size = Vector2(vp.x, 54)
 
-	var bw := minf(vp.x * 1.03, 742.0)
-	var bh := bw * (681.0 / 720.0)
+	var bw := minf(vp.x * 0.96, 692.0)
 	var by := vp.y * 0.296
+	var bottom_clear_cats := nav_h + 28.0
+	var bh := clampf(vp.y - bottom_clear_cats - by, 480.0, bw * (602.0 / 740.0) * 1.05)
 	_album_holder.position = Vector2(cx - bw * 0.5, by)
 	_album_holder.size = Vector2(bw, bh)
 	_album_book.position = Vector2.ZERO
 	_album_book.size = Vector2(bw, bh)
 
-	var ring_xs := [0.22, 0.29, 0.36, 0.64, 0.71, 0.78]
-	for i in range(_album_rings.size()):
-		var r := _album_rings[i]
-		r.size = Vector2(bw * 0.068, bw * 0.112)
-		r.position = Vector2(bw * float(ring_xs[i]) - r.size.x * 0.5, -r.size.y * 0.04)
-
-	_album_content.position = Vector2(bw * 0.125, bh * 0.135)
-	_album_content.size = Vector2(bw * 0.755, bh * 0.765)
+	# Content centered cleanly inside the right main page of cats_album_book.webp
+	_album_content.position = Vector2(bw * 0.145, bh * 0.158)
+	_album_content.size = Vector2(bw * 0.775, bh * 0.745)
 
 	var hdr: HBoxContainer = _album_content.get_node("AlbumHeader")
-	hdr.position = Vector2(0, 0)
-	hdr.size = Vector2(_album_content.size.x, 84)
+	hdr.position = Vector2(0, 6)
+	hdr.size = Vector2(_album_content.size.x, 72)
 
-	var grid_y := 98.0
+	var grid_y := 92.0
+	var grid_h := maxf(240.0, _album_content.size.y - grid_y - 46.0)
 	_album_grid.position = Vector2(0, grid_y)
-	_album_grid.size = Vector2(_album_content.size.x, _album_content.size.y - grid_y - 54.0)
+	_album_grid.size = Vector2(_album_content.size.x, grid_h)
 	var cw := (_album_grid.size.x - 28.0) / 3.0
+	var ch_card := minf(cw * 0.94, (grid_h - 14.0) * 0.5)
 	for ch in _album_grid.get_children():
-		(ch as Control).custom_minimum_size = Vector2(cw, cw * 0.96)
+		(ch as Control).custom_minimum_size = Vector2(cw, ch_card)
 
 	var dots: HBoxContainer = _album_content.get_node("DotsRow")
-	dots.position = Vector2(0, _album_content.size.y - 44.0)
-	dots.size = Vector2(_album_content.size.x, 20)
+	dots.position = Vector2(0, _album_content.size.y - 42.0)
+	dots.size = Vector2(_album_content.size.x, 18)
 
 	var plbl: Label = _album_content.get_node("PageLbl")
 	plbl.position = Vector2(0, _album_content.size.y - 22.0)
 	plbl.size = Vector2(_album_content.size.x, 22)
 
-	_skins_scroll.position = Vector2(bw * 0.12, bh * 0.14)
-	_skins_scroll.size = Vector2(bw * 0.76, bh * 0.75)
+	_skins_scroll.position = Vector2(bw * 0.145, bh * 0.158)
+	_skins_scroll.size = Vector2(bw * 0.775, bh * 0.745)
 
 	# --- RANK (tight podium avatars/medals + snug oak frame with ZERO empty bottom gap) ---
 	place_plaque.call(_rank_plaque_sh, _rank_plaque, _rank_plaque_lbl, 0.088)
@@ -1501,3 +1590,82 @@ func _process(delta: float) -> void:
 		var ph: float = float(fx["phase"])
 		sp.position = off + Vector2(sin(_time * 1.9 + ph) * 3.0, cos(_time * 2.2 + ph) * 4.0)
 		sp.modulate.a = 0.65 + 0.35 * sin(_time * 3.4 + ph)
+
+
+class _SwallowtailRibbon extends Control:
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		if w <= 8.0 or h <= 8.0:
+			return
+		var notch := 14.0
+		var fold := 8.0
+		var top_y := 2.0
+		var bot_y := h - 6.0
+		# Soft warm drop shadow
+		var sh_pts := PackedVector2Array([
+			Vector2(2.0, top_y + 4.0),
+			Vector2(w + 1.0, top_y + 4.0),
+			Vector2(w - notch + 1.0, (top_y + bot_y) * 0.5 + 4.0),
+			Vector2(w + 1.0, bot_y + 4.0),
+			Vector2(2.0, bot_y + 4.0),
+		])
+		draw_colored_polygon(sh_pts, Color("#5C403B", 0.18))
+		# Small dark-gold folded corner under bottom-left
+		var fold_pts := PackedVector2Array([
+			Vector2(2.0, bot_y - 1.0),
+			Vector2(2.0 + fold + 4.0, bot_y - 1.0),
+			Vector2(2.0 + fold + 4.0, bot_y + fold),
+		])
+		draw_colored_polygon(fold_pts, Color("#C48A30"))
+		# Main golden swallowtail ribbon body
+		var body_pts := PackedVector2Array([
+			Vector2(2.0, top_y),
+			Vector2(w - 1.0, top_y),
+			Vector2(w - notch, (top_y + bot_y) * 0.5),
+			Vector2(w - 1.0, bot_y),
+			Vector2(2.0, bot_y),
+		])
+		draw_colored_polygon(body_pts, Color("#FFE08E"))
+		# Subtle top highlight strip
+		draw_line(Vector2(6.0, top_y + 4.0), Vector2(w - 10.0, top_y + 4.0), Color(1.0, 0.99, 0.94, 0.58), 3.0)
+		# Crisp brown outline
+		var outline_pts := PackedVector2Array([
+			Vector2(2.0, top_y),
+			Vector2(w - 1.0, top_y),
+			Vector2(w - notch, (top_y + bot_y) * 0.5),
+			Vector2(w - 1.0, bot_y),
+			Vector2(2.0, bot_y),
+			Vector2(2.0, top_y),
+		])
+		draw_polyline(outline_pts, Color("#5C403B"), 2.8, true)
+
+
+class _PurpleLockIcon extends Control:
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		if w <= 8.0 or h <= 8.0:
+			return
+		var cx := w * 0.5
+		var body_top := h * 0.42
+		var body_r := Rect2(Vector2(3.0, body_top), Vector2(w - 6.0, h - body_top - 2.0))
+		# Shackle (lavender-white arch with purple-brown outline)
+		var arc_r := w * 0.27
+		var arc_c := Vector2(cx, body_top + 1.0)
+		draw_arc(arc_c, arc_r, PI, TAU, 16, Color("#685291"), 5.5, true)
+		draw_arc(arc_c, arc_r, PI, TAU, 16, Color("#F6F0FF"), 2.8, true)
+		# Lock body rounded box (lavender-white with purple outline)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color("#EDE4FF")
+		sb.border_color = Color("#685291")
+		sb.border_width_left = 2
+		sb.border_width_top = 2
+		sb.border_width_right = 2
+		sb.border_width_bottom = 4
+		sb.set_corner_radius_all(6)
+		draw_style_box(sb, body_r)
+		# Cute keyhole
+		var kc := Vector2(cx, body_r.position.y + body_r.size.y * 0.44)
+		draw_circle(kc, 2.8, Color("#685291"))
+		draw_line(kc, kc + Vector2(0.0, 5.2), Color("#685291"), 2.4, true)
