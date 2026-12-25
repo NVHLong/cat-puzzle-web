@@ -213,6 +213,7 @@ func show_victory(result: Dictionary, animate: bool = true) -> void:
 
 
 func show_daily_login(animate: bool = true) -> void:
+	_rebuild_daily_login_body()
 	_open(daily_overlay, animate)
 
 
@@ -260,162 +261,389 @@ func _tex(path: String) -> Texture2D:
 
 
 func _build_daily_login() -> void:
-	var body := daily_overlay.get_node("Card/Body")
+	var card := daily_overlay.get_node("Card")
+	if card.get_node_or_null("PawCorners") == null:
+		var paws := _DailyPawCorners.new()
+		paws.name = "PawCorners"
+		paws.set_anchors_preset(Control.PRESET_FULL_RECT)
+		paws.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(paws)
+		card.move_child(paws, 0)
+	_rebuild_daily_login_body()
+
+
+func _rebuild_daily_login_body() -> void:
+	var card_root := daily_overlay.get_node("Card")
+	card_root.get_node("Title").text = _text("ĐĂNG NHẬP 7 NGÀY", "DAILY LOGIN")
+	var body := card_root.get_node("Body")
+	for ch in body.get_children():
+		ch.queue_free()
+
+	var claimed_today := SaveManager.is_daily_login_claimed_today() if has_node("/root/SaveManager") else _daily_claimed_today
+	_daily_claimed_today = claimed_today
+	var today_idx := SaveManager.get_daily_login_day() if has_node("/root/SaveManager") else 1
+
 	var grid := GridContainer.new()
 	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 14)
 	body.add_child(grid)
 
 	var days_def := [
-		["DAY 1", HUB_DIR + "icons/coin_fish.webp", "80", true, false],
-		["DAY 2", SHELF_DIR + "tool_hint_bulb.webp", "x1", false, true],
-		["DAY 3", HUB_DIR + "icons/coin_stack.webp", "120", false, false],
-		["DAY 4", SHELF_DIR + "tool_wand_cup.webp", "x1", false, false],
-		["DAY 5", HUB_DIR + "icons/coin_stack.webp", "150", false, false],
-		["DAY 6", SHELF_DIR + "tool_nip_jar.webp", "x1", false, false],
+		["DAY 1", "NGÀY 1", HUB_DIR + "icons/icon_fish.webp", "80"],
+		["DAY 2", "NGÀY 2", SHELF_DIR + "tool_hint_bulb.webp", "×1"],
+		["DAY 3", "NGÀY 3", HUB_DIR + "icons/icon_fish.webp", "120"],
+		["DAY 4", "NGÀY 4", SHELF_DIR + "tool_wand_cup.webp", "×1"],
+		["DAY 5", "NGÀY 5", HUB_DIR + "icons/icon_fish.webp", "150"],
+		["DAY 6", "NGÀY 6", SHELF_DIR + "tool_nip_jar.webp", "×1"],
 	]
-	for dd in days_def:
+	var font_black: Font = load("res://assets/fonts/NunitoBlack.tres") if ResourceLoader.exists("res://assets/fonts/NunitoBlack.tres") else ThemeDB.fallback_font
+	var font_bold: Font = load("res://assets/fonts/NunitoExtraBold.tres") if ResourceLoader.exists("res://assets/fonts/NunitoExtraBold.tres") else ThemeDB.fallback_font
+
+	for i in range(days_def.size()):
+		var dd: Array = days_def[i]
+		var is_claimed := (i < today_idx) or (i == today_idx and claimed_today)
+		var is_today := (i == today_idx and not claimed_today)
+
 		var card := PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size = Vector2(0, 128)
 		var csb := StyleBoxFlat.new()
-		var claimed: bool = dd[3]
-		var today: bool = dd[4]
-		csb.bg_color = Color("#E7F3E6") if claimed else (Color("#FFF0B8") if today else Color("#FFF3E6"))
-		csb.border_color = Color("#74B889") if claimed else (Color("#EBA938") if today else Color("#DCC6B0"))
-		csb.set_border_width_all(3 if today else 2)
-		csb.set_corner_radius_all(18)
-		csb.set_content_margin_all(8)
+		csb.bg_color = Color("#E4F5E8") if is_claimed else (Color("#FFEBA8") if is_today else Color("#FFFBF4"))
+		csb.border_color = Color("#62B07A") if is_claimed else (Color("#E59B22") if is_today else Color("#CBB49E"))
+		csb.border_width_left = 3
+		csb.border_width_top = 3
+		csb.border_width_right = 3
+		csb.border_width_bottom = 6
+		csb.set_corner_radius_all(20)
+		csb.content_margin_left = 8
+		csb.content_margin_right = 8
+		csb.content_margin_top = 8
+		csb.content_margin_bottom = 8
+		csb.shadow_color = Color("#5C403B", 0.14)
+		csb.shadow_size = 4
+		csb.shadow_offset = Vector2(0, 2)
 		card.add_theme_stylebox_override("panel", csb)
 		grid.add_child(card)
 
 		var cv := VBoxContainer.new()
 		cv.alignment = BoxContainer.ALIGNMENT_CENTER
-		cv.add_theme_constant_override("separation", 4)
+		cv.add_theme_constant_override("separation", 3)
 		card.add_child(cv)
 
 		var dl := Label.new()
-		dl.text = dd[0]
+		dl.text = _text(dd[1], dd[0])
 		dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		dl.add_theme_font_size_override("font_size", 14)
-		dl.add_theme_color_override("font_color", Color("#9B6216") if today else Color("#7A6860"))
+		dl.add_theme_font_override("font", font_bold)
+		dl.add_theme_font_size_override("font_size", 15)
+		dl.add_theme_color_override("font_color", Color("#9B5E12") if is_today else Color("#7A6256"))
 		cv.add_child(dl)
 
 		var ic := TextureRect.new()
-		ic.texture = _tex(dd[1])
-		ic.custom_minimum_size = Vector2(56, 56)
+		ic.texture = _tex(dd[2])
+		ic.custom_minimum_size = Vector2(58, 54)
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		cv.add_child(ic)
 
 		var ql := Label.new()
-		ql.text = dd[2]
+		ql.text = dd[3]
 		ql.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		ql.add_theme_font_size_override("font_size", 17)
-		ql.add_theme_color_override("font_color", Color("#5C3D34"))
+		ql.add_theme_font_override("font", font_black)
+		ql.add_theme_font_size_override("font_size", 19)
+		ql.add_theme_color_override("font_color", Color("#5C403B"))
 		cv.add_child(ql)
 
-		if today:
+		if is_today:
+			var sp_fx := _DailySparkles.new()
+			sp_fx.set_anchors_preset(Control.PRESET_FULL_RECT)
+			sp_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			card.add_child(sp_fx)
+
 			var t_wrap := Control.new()
 			t_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card.add_child(t_wrap)
 			var t_pill := PanelContainer.new()
 			var tsb := StyleBoxFlat.new()
-			tsb.bg_color = Color("#E87461")
-			tsb.border_color = Color("#9B3F30")
-			tsb.set_border_width_all(2)
-			tsb.set_corner_radius_all(10)
-			tsb.content_margin_left = 8
-			tsb.content_margin_right = 8
-			tsb.content_margin_top = 0
-			tsb.content_margin_bottom = 1
+			tsb.bg_color = Color("#EB655B")
+			tsb.border_color = Color("#5C403B")
+			tsb.border_width_left = 2
+			tsb.border_width_top = 2
+			tsb.border_width_right = 2
+			tsb.border_width_bottom = 3
+			tsb.set_corner_radius_all(12)
+			tsb.content_margin_left = 10
+			tsb.content_margin_right = 10
+			tsb.content_margin_top = 1
+			tsb.content_margin_bottom = 2
 			t_pill.add_theme_stylebox_override("panel", tsb)
 			t_pill.set_anchors_preset(Control.PRESET_CENTER_TOP)
-			t_pill.offset_left = -36
-			t_pill.offset_right = 36
-			t_pill.offset_top = -20
+			t_pill.offset_left = -44
+			t_pill.offset_right = 44
+			t_pill.offset_top = -22
 			t_pill.offset_bottom = 2
 			t_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			t_wrap.add_child(t_pill)
 			var tl := Label.new()
-			tl.text = "TODAY"
+			tl.text = _text("HÔM NAY", "TODAY")
 			tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			tl.add_theme_font_override("font", font_black)
 			tl.add_theme_font_size_override("font_size", 12)
 			tl.add_theme_color_override("font_color", Color.WHITE)
 			t_pill.add_child(tl)
-		if claimed:
-			cv.modulate = Color(1.0, 1.0, 1.0, 0.72)
+
+		if is_claimed:
+			cv.modulate = Color(1.0, 1.0, 1.0, 0.78)
 			var chk_wrap := Control.new()
 			chk_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card.add_child(chk_wrap)
-			var chk := TextureRect.new()
-			chk.texture = _tex(HUB_DIR + "icons/icon_check.webp")
-			chk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			chk.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			chk.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-			chk.offset_left = -28
-			chk.offset_top = -26
-			chk.offset_right = 10
-			chk.offset_bottom = 12
-			chk.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			chk_wrap.add_child(chk)
+			var chk_p := PanelContainer.new()
+			var chsb := StyleBoxFlat.new()
+			chsb.bg_color = Color("#4BB574")
+			chsb.border_color = Color.WHITE
+			chsb.set_border_width_all(2)
+			chsb.set_corner_radius_all(16)
+			chsb.content_margin_left = 7
+			chsb.content_margin_right = 7
+			chsb.content_margin_top = 1
+			chsb.content_margin_bottom = 1
+			chk_p.add_theme_stylebox_override("panel", chsb)
+			chk_p.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+			chk_p.offset_left = -28
+			chk_p.offset_top = -28
+			chk_p.offset_right = 6
+			chk_p.offset_bottom = 6
+			chk_p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			chk_wrap.add_child(chk_p)
+			var ch_l := Label.new()
+			ch_l.text = "✓"
+			ch_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			ch_l.add_theme_font_override("font", font_black)
+			ch_l.add_theme_font_size_override("font_size", 16)
+			ch_l.add_theme_color_override("font_color", Color.WHITE)
+			chk_p.add_child(ch_l)
 
-	# Day 7 grand banner
+	# Day 7 grand banner (taller, decorative double border + radial glow + sparkles + crown)
 	var d7 := PanelContainer.new()
+	d7.custom_minimum_size = Vector2(0, 96)
 	var d7sb := StyleBoxFlat.new()
-	d7sb.bg_color = Color("#FFE49E")
-	d7sb.border_color = Color("#D89E36")
-	d7sb.set_border_width_all(3)
-	d7sb.border_width_bottom = 5
-	d7sb.set_corner_radius_all(20)
-	d7sb.set_content_margin_all(12)
+	d7sb.bg_color = Color("#FFE394")
+	d7sb.border_color = Color("#5C403B")
+	d7sb.border_width_left = 3
+	d7sb.border_width_top = 3
+	d7sb.border_width_right = 3
+	d7sb.border_width_bottom = 6
+	d7sb.set_corner_radius_all(22)
+	d7sb.content_margin_left = 14
+	d7sb.content_margin_right = 14
+	d7sb.content_margin_top = 10
+	d7sb.content_margin_bottom = 12
+	d7sb.shadow_color = Color("#5C403B", 0.16)
+	d7sb.shadow_size = 5
+	d7sb.shadow_offset = Vector2(0, 3)
 	d7.add_theme_stylebox_override("panel", d7sb)
 	body.add_child(d7)
+
+	var d7_deco := _Day7Decor.new()
+	d7_deco.set_anchors_preset(Control.PRESET_FULL_RECT)
+	d7_deco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	d7.add_child(d7_deco)
 
 	var d7h := HBoxContainer.new()
 	d7h.alignment = BoxContainer.ALIGNMENT_CENTER
 	d7h.add_theme_constant_override("separation", 14)
 	d7.add_child(d7h)
 
+	var d7_pill := PanelContainer.new()
+	var dp_sb := StyleBoxFlat.new()
+	dp_sb.bg_color = Color("#F5A623")
+	dp_sb.border_color = Color("#5C403B")
+	dp_sb.border_width_left = 2
+	dp_sb.border_width_top = 2
+	dp_sb.border_width_right = 2
+	dp_sb.border_width_bottom = 4
+	dp_sb.set_corner_radius_all(14)
+	dp_sb.content_margin_left = 12
+	dp_sb.content_margin_right = 12
+	dp_sb.content_margin_top = 4
+	dp_sb.content_margin_bottom = 4
+	d7_pill.add_theme_stylebox_override("panel", dp_sb)
+	d7_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	d7h.add_child(d7_pill)
+
 	var d7l := Label.new()
-	d7l.text = "DAY 7"
-	d7l.add_theme_font_size_override("font_size", 19)
-	d7l.add_theme_color_override("font_color", Color("#8F5E1A"))
-	d7h.add_child(d7l)
+	d7l.text = _text("NGÀY 7", "DAY 7")
+	d7l.add_theme_font_override("font", font_black)
+	d7l.add_theme_font_size_override("font_size", 18)
+	d7l.add_theme_color_override("font_color", Color.WHITE)
+	d7l.add_theme_color_override("font_outline_color", Color("#5C403B"))
+	d7l.add_theme_constant_override("outline_size", 4)
+	d7_pill.add_child(d7l)
 
 	for pair in [
-		[HUB_DIR + "icons/icon_ticket.webp", "x1"],
-		[HUB_DIR + "icons/coin_stack.webp", "200"],
+		[HUB_DIR + "icons/icon_ticket.webp", "×1"],
+		[HUB_DIR + "icons/icon_fish.webp", "200"],
 		[HUB_DIR + "icons/icon_crown.webp", ""],
 	]:
 		var ic := TextureRect.new()
 		ic.texture = _tex(pair[0])
-		ic.custom_minimum_size = Vector2(46, 44)
+		ic.custom_minimum_size = Vector2(52, 48)
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		d7h.add_child(ic)
 		if str(pair[1]) != "":
 			var tl := Label.new()
 			tl.text = pair[1]
-			tl.add_theme_font_size_override("font_size", 18)
-			tl.add_theme_color_override("font_color", Color("#6B4214"))
+			tl.add_theme_font_override("font", font_black)
+			tl.add_theme_font_size_override("font_size", 22)
+			tl.add_theme_color_override("font_color", Color("#5C403B"))
 			d7h.add_child(tl)
 
+	# Centered thick 2.5D emerald CLAIM button (~68% popup width)
+	var btn_row := CenterContainer.new()
+	btn_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(btn_row)
+
 	var claim := Button.new()
-	claim.text = "CLAIM"
-	CozyUITheme.apply_25d_button(claim, "primary", 56.0)
-	claim.add_theme_font_size_override("font_size", 24)
+	claim.focus_mode = Control.FOCUS_NONE
+	claim.custom_minimum_size = Vector2(348, 66)
+	claim.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	claim.add_theme_font_override("font", font_black)
+	claim.add_theme_font_size_override("font_size", 26)
+	claim.add_theme_color_override("font_color", Color.WHITE)
+	claim.add_theme_color_override("font_hover_color", Color.WHITE)
+	claim.add_theme_color_override("font_pressed_color", Color.WHITE)
+	claim.add_theme_color_override("font_disabled_color", Color("#7C6E66"))
+	claim.add_theme_color_override("font_outline_color", Color("#5C403B") if not claimed_today else Color("#FFF8EE"))
+	claim.add_theme_constant_override("outline_size", 6 if not claimed_today else 2)
+
+	var cl_sb := StyleBoxFlat.new()
+	cl_sb.bg_color = Color("#4DC47E") if not claimed_today else Color("#E4DCD5")
+	cl_sb.border_color = Color("#5C403B")
+	cl_sb.border_width_left = 3
+	cl_sb.border_width_top = 3
+	cl_sb.border_width_right = 3
+	cl_sb.border_width_bottom = 7
+	cl_sb.set_corner_radius_all(22)
+	cl_sb.shadow_color = Color("#5C403B", 0.24)
+	cl_sb.shadow_size = 6
+	cl_sb.shadow_offset = Vector2(0, 3)
+	var cl_h := cl_sb.duplicate() as StyleBoxFlat
+	cl_h.bg_color = Color("#5DD48E")
+	var cl_p := cl_sb.duplicate() as StyleBoxFlat
+	cl_p.bg_color = Color("#3DAA69")
+	cl_p.border_width_bottom = 3
+	cl_p.shadow_size = 2
+	cl_p.shadow_offset = Vector2(0, 1)
+	claim.add_theme_stylebox_override("normal", cl_sb)
+	claim.add_theme_stylebox_override("hover", cl_h)
+	claim.add_theme_stylebox_override("pressed", cl_p)
+	claim.add_theme_stylebox_override("disabled", cl_sb)
+	claim.text = _text("✓ ĐÃ NHẬN", "✓ CLAIMED") if claimed_today else _text("NHẬN QUÀ", "CLAIM")
+	claim.disabled = claimed_today
+	btn_row.add_child(claim)
+
+	var c_gloss := Panel.new()
+	var cg_sb := StyleBoxFlat.new()
+	cg_sb.bg_color = Color(1.0, 0.992, 0.972, 0.48 if not claimed_today else 0.28)
+	cg_sb.set_corner_radius_all(6)
+	c_gloss.add_theme_stylebox_override("panel", cg_sb)
+	c_gloss.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	c_gloss.offset_left = 18
+	c_gloss.offset_top = 6
+	c_gloss.offset_right = -18
+	c_gloss.offset_bottom = 14
+	c_gloss.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	claim.add_child(c_gloss)
+
+	var c_burst := CPUParticles2D.new()
+	c_burst.position = Vector2(174, 30)
+	c_burst.one_shot = true
+	c_burst.emitting = false
+	c_burst.amount = 24
+	c_burst.lifetime = 0.75
+	c_burst.explosiveness = 0.92
+	c_burst.spread = 180.0
+	c_burst.initial_velocity_min = 80.0
+	c_burst.initial_velocity_max = 180.0
+	c_burst.gravity = Vector2(0, 210)
+	c_burst.scale_amount_min = 4.5
+	c_burst.scale_amount_max = 9.0
+	c_burst.color = Color("#FFD166")
+	claim.add_child(c_burst)
+
 	claim.pressed.connect(func() -> void:
 		if _daily_claimed_today:
-			daily_overlay.visible = false
 			return
 		_daily_claimed_today = true
-		claim.text = "CLAIMED!"
-		claim.disabled = true
 		if has_node("/root/SaveManager"):
 			SaveManager.add_booster("hint", 1)
-		SoundManager.play_sfx("sfx_coin_collect")
-		daily_claimed.emit(2)
-		daily_overlay.visible = false
+			SaveManager.mark_daily_login_claimed()
+		if has_node("/root/SoundManager"):
+			SoundManager.play_sfx("sfx_coin_collect")
+		c_burst.restart()
+		c_burst.emitting = true
+		daily_claimed.emit(today_idx + 1)
+		var tw := create_tween()
+		tw.tween_interval(0.35)
+		tw.tween_callback(_rebuild_daily_login_body)
 	)
-	body.add_child(claim)
+
+
+class _DailyPawCorners extends Control:
+	func _draw_paw(c: Vector2, s: float, col: Color) -> void:
+		draw_circle(c + Vector2(0, s * 0.25), s * 0.42, col)
+		draw_circle(c + Vector2(-s * 0.44, -s * 0.16), s * 0.18, col)
+		draw_circle(c + Vector2(-s * 0.16, -s * 0.40), s * 0.19, col)
+		draw_circle(c + Vector2(s * 0.16, -s * 0.40), s * 0.19, col)
+		draw_circle(c + Vector2(s * 0.44, -s * 0.16), s * 0.18, col)
+
+	func _draw() -> void:
+		var col := Color("#D8C2AC", 0.42)
+		_draw_paw(Vector2(28, 30), 15.0, col)
+		_draw_paw(Vector2(size.x - 28, 30), 15.0, col)
+		_draw_paw(Vector2(28, size.y - 28), 15.0, col)
+		_draw_paw(Vector2(size.x - 28, size.y - 28), 15.0, col)
+
+
+class _DailySparkles extends Control:
+	func _draw_star4(c: Vector2, r: float, col: Color) -> void:
+		var ir := r * 0.28
+		var pts := PackedVector2Array([
+			c + Vector2(0, -r), c + Vector2(ir, -ir),
+			c + Vector2(r, 0), c + Vector2(ir, ir),
+			c + Vector2(0, r), c + Vector2(-ir, ir),
+			c + Vector2(-r, 0), c + Vector2(-ir, -ir),
+		])
+		draw_colored_polygon(pts, col)
+
+	func _draw() -> void:
+		_draw_star4(Vector2(16, 20), 7.0, Color("#FFF7CC"))
+		_draw_star4(Vector2(size.x - 16, 24), 6.0, Color("#FFD154"))
+		_draw_star4(Vector2(20, size.y - 20), 5.5, Color("#FFD154"))
+		_draw_star4(Vector2(size.x - 18, size.y - 18), 6.5, Color("#FFF7CC"))
+
+
+class _Day7Decor extends Control:
+	func _draw_star4(c: Vector2, r: float, col: Color) -> void:
+		var ir := r * 0.28
+		var pts := PackedVector2Array([
+			c + Vector2(0, -r), c + Vector2(ir, -ir),
+			c + Vector2(r, 0), c + Vector2(ir, ir),
+			c + Vector2(0, r), c + Vector2(-ir, ir),
+			c + Vector2(-r, 0), c + Vector2(-ir, -ir),
+		])
+		draw_colored_polygon(pts, col)
+
+	func _draw() -> void:
+		draw_circle(Vector2(size.x * 0.65, size.y * 0.5), size.y * 0.62, Color(1.0, 0.96, 0.72, 0.34))
+		var ir := Rect2(Vector2(6, 6), size - Vector2(12, 16))
+		var isb := StyleBoxFlat.new()
+		isb.draw_center = false
+		isb.border_color = Color("#E5A93A", 0.55)
+		isb.set_border_width_all(2)
+		isb.set_corner_radius_all(16)
+		draw_style_box(isb, ir)
+		_draw_star4(Vector2(size.x - 22, 18), 7.5, Color("#FFF9D6"))
+		_draw_star4(Vector2(size.x - 18, size.y - 22), 5.5, Color("#FFF9D6"))
+		_draw_star4(Vector2(size.x * 0.44, 16), 5.5, Color("#FFF9D6"))

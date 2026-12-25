@@ -61,6 +61,7 @@ func _build_all_ui() -> void:
 		show_world_map()
 	)
 	_hub_overlay.settings_pressed.connect(open_settings_popup)
+	_hub_overlay.daily_login_requested.connect(open_daily_login_popup)
 	_hub_overlay.tab_selected.connect(func(key: String) -> void:
 		if key == "gacha":
 			_on_tab_pressed("gacha", "GACHA")
@@ -77,7 +78,6 @@ func _build_all_ui() -> void:
 	_world_map.level_selected.connect(func(lv: int) -> void:
 		play_level_requested.emit(lv)
 	)
-	_world_map.daily_login_pressed.connect(open_daily_login_popup)
 	add_child(_world_map)
 
 	_cozy_popups = CozyPopups.new()

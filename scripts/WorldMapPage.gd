@@ -3,7 +3,6 @@ class_name WorldMapPage
 
 signal back_pressed
 signal level_selected(level_id: int)
-signal daily_login_pressed
 
 const HUB_DIR := "res://assets/ui/hub/"
 const SILHOUETTE_SHADOW_SHADER := preload("res://shaders/cat_silhouette_shadow.gdshader")
@@ -33,7 +32,6 @@ var _plaque_sh: TextureRect = null
 var _plaque_lbl: Label = null
 var _fish_lbl: Label = null
 var _star_lbl: Label = null
-var _daily_btn: TextureButton = null
 var _chest_btn: TextureButton = null
 var _pin_node: Control = null
 var _node_btns: Array[TextureButton] = []
@@ -104,14 +102,12 @@ func _build_ui() -> void:
 	_nodes_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_nodes_root)
 
-	# Milestone Chest next to Node 8
+	# Milestone Chest next to Node 8 (decorative landmark)
 	_chest_btn = TextureButton.new()
 	_chest_btn.texture_normal = _tex(HUB_DIR + "map/chest_closed.webp")
 	_chest_btn.ignore_texture_size = true
 	_chest_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	_chest_btn.pressed.connect(func() -> void:
-		daily_login_pressed.emit()
-	)
+	_chest_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_nodes_root.add_child(_chest_btn)
 
 	var ids := LevelData.get_level_ids()
@@ -255,15 +251,6 @@ func _build_ui() -> void:
 	_star_lbl = s_pill.get_meta("lbl")
 	_top_bar.add_child(s_pill)
 
-	# Daily Login gift shortcut on Map
-	_daily_btn = TextureButton.new()
-	_daily_btn.name = "DailyShortcut"
-	_daily_btn.texture_normal = _tex(HUB_DIR + "map/chest_open.webp")
-	_daily_btn.ignore_texture_size = true
-	_daily_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	_daily_btn.pressed.connect(func() -> void: daily_login_pressed.emit())
-	_top_bar.add_child(_daily_btn)
-
 
 func _make_hud_pill(icon_path: String, text_val: String, tilt_icon: bool = false) -> TextureRect:
 	var bar := TextureRect.new()
@@ -393,9 +380,6 @@ func _relayout() -> void:
 	s_pill.size = Vector2(138.0, 54.0)
 	f_pill.position = Vector2(vp.x - 322.0, 22.0)
 	s_pill.position = Vector2(vp.x - 154.0, 22.0)
-
-	_daily_btn.size = Vector2(58, 54)
-	_daily_btn.position = Vector2(vp.x - 74.0, 82.0)
 
 	# Nodes + Winding Dashed Road points
 	var pts: Array[Vector2] = []

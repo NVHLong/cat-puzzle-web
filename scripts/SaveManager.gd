@@ -23,6 +23,7 @@ func _default_data() -> Dictionary:
 		"fish": 120,
 		"tickets": 1,
 		"ticket_ads": {"date": "", "used": 0},
+		"daily_login": {"last_date": "", "day_index": 1},
 		"yarn": 45,
 		"gacha_pity": 12,
 		"boosters": {
@@ -194,6 +195,26 @@ func claim_ad_ticket() -> bool:
 	data["ticket_ads"] = {"date": Time.get_date_string_from_system(), "used": DAILY_TICKET_ADS - left + 1}
 	add_tickets(1, "gacha_rewarded_ad")
 	return true
+
+
+func is_daily_login_claimed_today() -> bool:
+	var dl: Dictionary = data.get("daily_login", {})
+	return str(dl.get("last_date", "")) == Time.get_date_string_from_system()
+
+
+func get_daily_login_day() -> int:
+	var dl: Dictionary = data.get("daily_login", {})
+	return clampi(int(dl.get("day_index", 1)), 0, 6)
+
+
+func mark_daily_login_claimed() -> void:
+	var cur_day := get_daily_login_day()
+	data["daily_login"] = {
+		"last_date": Time.get_date_string_from_system(),
+		"day_index": cur_day,
+	}
+	save_data()
+	currency_changed.emit()
 
 
 func get_tickets() -> int:

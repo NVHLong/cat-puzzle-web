@@ -2026,15 +2026,6 @@ func _add_rank_row(rank_num: int, pname: String, score: int, av_path: String, is
 	sc_lbl.add_theme_color_override("font_color", Color("#5C403B"))
 	hb.add_child(sc_lbl)
 
-	if is_you:
-		var chest := TextureRect.new()
-		chest.texture = _tex(HUB_DIR + "map/chest_closed.webp")
-		chest.custom_minimum_size = Vector2(48, 44)
-		chest.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		chest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		chest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		hb.add_child(chest)
-
 
 # ==============================================================================
 # LAYOUT & ANIMATION

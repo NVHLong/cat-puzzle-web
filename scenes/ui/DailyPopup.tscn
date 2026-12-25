@@ -2,7 +2,60 @@
 
 [ext_resource type="Theme" path="res://assets/ui/candy.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://assets/ui/hub/icons/plaque_big.webp" id="plaque_big"]
-[ext_resource type="Texture2D" path="res://assets/ui/hub/icons/btn_close.webp" id="btn_close"]
+[ext_resource type="Texture2D" path="res://assets/ui/daily_login_cat.webp" id="peek_cat"]
+[ext_resource type="FontVariation" path="res://assets/fonts/NunitoBlack.tres" id="font_black"]
+
+[sub_resource type="StyleBoxFlat" id="CloseNormal"]
+bg_color = Color(0.921569, 0.396078, 0.356863, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 999
+corner_radius_top_right = 999
+corner_radius_bottom_right = 999
+corner_radius_bottom_left = 999
+shadow_color = Color(0.360784, 0.25098, 0.231373, 0.26)
+shadow_size = 5
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="CloseHover"]
+bg_color = Color(0.960784, 0.454902, 0.415686, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 999
+corner_radius_top_right = 999
+corner_radius_bottom_right = 999
+corner_radius_bottom_left = 999
+shadow_color = Color(0.360784, 0.25098, 0.231373, 0.26)
+shadow_size = 5
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="ClosePressed"]
+bg_color = Color(0.815686, 0.321569, 0.286275, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 999
+corner_radius_top_right = 999
+corner_radius_bottom_right = 999
+corner_radius_bottom_left = 999
+shadow_color = Color(0.360784, 0.25098, 0.231373, 0.22)
+shadow_size = 2
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="CloseGloss"]
+bg_color = Color(1, 0.992157, 0.972549, 0.48)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="Daily" type="ColorRect"]
 anchor_right = 1.0
@@ -19,19 +72,30 @@ anchor_right = 0.5
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = -290
-offset_top = -317
+offset_top = -302
 offset_right = 290
-offset_bottom = 387
+offset_bottom = 286
 mouse_filter = 2
 theme_type_variation = &"Paper"
-pivot_offset = Vector2(290, 352)
+pivot_offset = Vector2(290, 294)
+
+[node name="PeekCat" type="TextureRect" parent="Card"]
+layout_mode = 1
+offset_left = 200
+offset_top = -176
+offset_right = 380
+offset_bottom = -16
+mouse_filter = 2
+texture = ExtResource("peek_cat")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Sign" type="TextureRect" parent="Card"]
 layout_mode = 1
-offset_left = 78
-offset_top = -111
-offset_right = 502
-offset_bottom = 80
+offset_left = 74
+offset_top = -98
+offset_right = 506
+offset_bottom = 82
 mouse_filter = 2
 texture = ExtResource("plaque_big")
 expand_mode = 1
@@ -39,34 +103,57 @@ stretch_mode = 5
 
 [node name="Title" type="Label" parent="Card"]
 layout_mode = 1
-offset_left = 85
-offset_top = -41
-offset_right = 495
-offset_bottom = 37
+offset_left = 82
+offset_top = -32
+offset_right = 498
+offset_bottom = 42
 mouse_filter = 2
-theme_override_font_sizes/font_size = 42
+theme_override_fonts/font = ExtResource("font_black")
+theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(1, 0.984314, 0.941176, 1)
+theme_override_colors/font_outline_color = Color(0.360784, 0.25098, 0.231373, 1)
+theme_override_constants/outline_size = 9
+theme_override_colors/font_shadow_color = Color(0.360784, 0.25098, 0.231373, 0.35)
+theme_override_constants/shadow_offset_y = 4
 text = "DAILY LOGIN"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_constants/outline_size = 6
-theme_override_colors/font_outline_color = Color(1, 0.976471, 0.937255, 1)
 
-[node name="Close" type="TextureButton" parent="Card"]
+[node name="Close" type="Button" parent="Card"]
 layout_mode = 1
-offset_left = 510
-offset_top = -26
-offset_right = 598
-offset_bottom = 62
-ignore_texture_size = true
-stretch_mode = 5
-texture_normal = ExtResource("btn_close")
+offset_left = 516
+offset_top = -24
+offset_right = 586
+offset_bottom = 46
+focus_mode = 0
 mouse_default_cursor_shape = 2
+theme_override_fonts/font = ExtResource("font_black")
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.360784, 0.25098, 0.231373, 1)
+theme_override_constants/outline_size = 6
+theme_override_styles/normal = SubResource("CloseNormal")
+theme_override_styles/hover = SubResource("CloseHover")
+theme_override_styles/pressed = SubResource("ClosePressed")
+text = "×"
+
+[node name="Gloss" type="Panel" parent="Card/Close"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 14
+offset_top = 6
+offset_right = -14
+offset_bottom = 13
+mouse_filter = 2
+theme_override_styles/panel = SubResource("CloseGloss")
 
 [node name="Body" type="VBoxContainer" parent="Card"]
 layout_mode = 1
-offset_left = 36
-offset_top = 102
-offset_right = 544
-offset_bottom = 658
+offset_left = 34
+offset_top = 92
+offset_right = 546
+offset_bottom = 568
 mouse_filter = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 14
