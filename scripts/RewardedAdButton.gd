@@ -10,7 +10,7 @@ signal rewarded
 @onready var _video: Control = $Content/Video
 
 var _pulse: Tween
-var _request: Tween
+var _ad_open := false
 var _available := true
 
 
@@ -53,31 +53,42 @@ func configure(caption: String, available: bool = true) -> void:
 
 
 func pending() -> bool:
-	return _request != null and _request.is_valid()
+	return _ad_open
 
 
 func _request_reward() -> void:
 	if disabled or pending() or not is_visible_in_tree():
 		return
 	disabled = true
+	_ad_open = true
 	_shine.visible = false
 	_gloss.modulate.a = 0.58
 	_animate()
-	# Mock SDK. Only the confirmed completion callback may grant the reward.
-	_request = create_tween()
-	_request.tween_interval(0.2)
-	_request.tween_callback(_complete)
+	if has_node("/root/SoundManager"):
+		SoundManager.play_sfx("sfx_ui_click")
+	var opened := MockAdPopup.show_ad(self, _caption.text, _complete)
+	if not opened:
+		_ad_open = false
+		disabled = not _available
+		_shine.visible = _available and not disabled
+		_gloss.modulate.a = 1.0 if not disabled else 0.58
+		_animate()
 
 
 func _complete() -> void:
-	_request = null
+	_ad_open = false
 	if is_visible_in_tree() and _available:
 		rewarded.emit()
+	else:
+		disabled = not _available
+		_shine.visible = _available and not disabled
+		_gloss.modulate.a = 1.0 if not disabled else 0.58
+		_animate()
 
 
 func _visibility() -> void:
-	if not is_visible_in_tree() and pending():
-		_request.kill()
+	if not is_visible_in_tree() and _ad_open:
+		_ad_open = false
 		disabled = not _available
 		_shine.visible = _available and not disabled
 		_gloss.modulate.a = 1.0 if not disabled else 0.58

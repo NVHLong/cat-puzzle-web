@@ -385,10 +385,10 @@ anchor_left = 0.5
 anchor_right = 0.5
 anchor_top = 0.248
 anchor_bottom = 0.248
-offset_left = -318
-offset_top = 91
-offset_right = -239
-offset_bottom = 218
+offset_left = -238
+offset_top = 113
+offset_right = -159
+offset_bottom = 240
 grow_horizontal = 2
 mouse_filter = 2
 

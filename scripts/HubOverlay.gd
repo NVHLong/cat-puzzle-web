@@ -416,7 +416,8 @@ func _refresh_home_shortcuts() -> void:
 
 	var left := SaveManager.ticket_ads_left()
 	var avail := left > 0 and not _ad_pending
-	_ad_btn.disabled = not avail
+	_ad_btn.disabled = _ad_pending
+	_ad_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if avail else Control.CURSOR_ARROW
 	_ad_sunburst.visible = avail
 	_ad_fx.visible = avail
 	_ad_play_badge.visible = avail
@@ -438,12 +439,12 @@ func _refresh_home_shortcuts() -> void:
 	asb.shadow_size = 6
 	asb.shadow_offset = Vector2(0, 3)
 	var asbh := asb.duplicate() as StyleBoxFlat
-	asbh.bg_color = Color("#FFAE3A")
+	asbh.bg_color = Color("#FFAE3A") if avail else Color("#E4DCD5")
 	var asbp := asb.duplicate() as StyleBoxFlat
-	asbp.bg_color = Color("#E68012")
-	asbp.border_width_bottom = 3
-	asbp.shadow_size = 2
-	asbp.shadow_offset = Vector2(0, 1)
+	asbp.bg_color = Color("#E68012") if avail else Color("#DDD3CA")
+	asbp.border_width_bottom = 3 if avail else 5
+	asbp.shadow_size = 2 if avail else 4
+	asbp.shadow_offset = Vector2(0, 1) if avail else Vector2(0, 2)
 	_ad_btn.add_theme_stylebox_override("normal", asb)
 	_ad_btn.add_theme_stylebox_override("hover", asbh)
 	_ad_btn.add_theme_stylebox_override("pressed", asbp)
@@ -451,22 +452,66 @@ func _refresh_home_shortcuts() -> void:
 
 
 func _on_ad_shortcut_pressed() -> void:
-	if _ad_pending or SaveManager.ticket_ads_left() <= 0:
+	if _ad_pending:
+		return
+	SoundManager.play_sfx("sfx_ui_click")
+	if SaveManager.ticket_ads_left() <= 0:
+		_show_home_toast(SaveManager.tr_text("Đã nhận hết 2/2 vé miễn phí hôm nay!", "Claimed all 2/2 free tickets today!"))
 		return
 	_ad_pending = true
 	_refresh_home_shortcuts()
-	SoundManager.play_sfx("sfx_ui_click")
-	var tw := create_tween()
-	tw.tween_interval(0.2)
-	tw.tween_callback(func() -> void:
+	var hint := SaveManager.tr_text("Phần thưởng: +1 Vé Gacha", "Reward: +1 Gacha Ticket")
+	var opened := MockAdPopup.show_ad(self, hint, func() -> void:
 		_ad_pending = false
 		if SaveManager.claim_ad_ticket():
 			SoundManager.play_sfx("sfx_coin_collect")
 			if _ad_burst != null:
 				_ad_burst.restart()
 				_ad_burst.emitting = true
+			_show_home_toast(SaveManager.tr_text("+1 Vé Gacha!", "+1 Gacha Ticket!"))
 		refresh_currencies()
 	)
+	if not opened:
+		_ad_pending = false
+		_refresh_home_shortcuts()
+
+
+func _show_home_toast(msg: String) -> void:
+	var old := $HomePage.get_node_or_null("HomeToast")
+	if old != null:
+		old.queue_free()
+	var toast := PanelContainer.new()
+	toast.name = "HomeToast"
+	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tsb := StyleBoxFlat.new()
+	tsb.bg_color = Color("#FFF9EE")
+	tsb.border_color = Color("#5C403B")
+	tsb.set_border_width_all(2)
+	tsb.border_width_bottom = 4
+	tsb.set_corner_radius_all(18)
+	tsb.content_margin_left = 18
+	tsb.content_margin_right = 18
+	tsb.content_margin_top = 8
+	tsb.content_margin_bottom = 8
+	toast.add_theme_stylebox_override("panel", tsb)
+	var lbl := Label.new()
+	lbl.text = msg
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if ResourceLoader.exists("res://assets/fonts/NunitoExtraBold.tres"):
+		lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoExtraBold.tres"))
+	lbl.add_theme_font_size_override("font_size", 18)
+	lbl.add_theme_color_override("font_color", Color("#5C403B"))
+	toast.add_child(lbl)
+	toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	toast.offset_left = -210
+	toast.offset_top = 132
+	toast.offset_right = 210
+	toast.offset_bottom = 176
+	$HomePage.add_child(toast)
+	var tw := create_tween()
+	tw.tween_interval(1.6)
+	tw.tween_property(toast, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(toast.queue_free)
 
 
 class _SunDustMotes extends Control:
