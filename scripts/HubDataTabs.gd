@@ -34,13 +34,16 @@ var _cats_plaque: TextureRect = null
 var _cats_plaque_lbl: Label = null
 var _cats_tabs_row: HBoxContainer = null
 var _album_holder: Control = null
-var _album_book: TextureRect = null
+var _album_book: NinePatchRect = null
 var _album_rings: Array[TextureRect] = []
 var _album_content: Control = null
 var _album_set_lbl: Label = null
 var _album_prog_fill: Panel = null
 var _album_claim_btn: Button = null
 var _album_grid: GridContainer = null
+var _album_nav_row: HBoxContainer = null
+var _album_prev_btn: Button = null
+var _album_next_btn: Button = null
 var _album_dots_row: HBoxContainer = null
 var _album_page_lbl: Label = null
 var _skins_scroll: ScrollContainer = null
@@ -635,11 +638,16 @@ func _build_cats_page() -> void:
 	_album_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cats_page.add_child(_album_holder)
 
-	_album_book = TextureRect.new()
+	_album_book = NinePatchRect.new()
 	var new_book := _tex("res://assets/ui/cats_album_book.webp")
 	_album_book.texture = new_book if new_book != null else _tex(HUB_DIR + "album/album_book_open.webp")
-	_album_book.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_album_book.stretch_mode = TextureRect.STRETCH_SCALE
+	# Protect top spiral rings & paw corners, bottom spine, and left/right edges from stretching
+	_album_book.patch_margin_left = 112
+	_album_book.patch_margin_right = 74
+	_album_book.patch_margin_top = 104
+	_album_book.patch_margin_bottom = 94
+	_album_book.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_STRETCH
+	_album_book.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_STRETCH
 	_album_book.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_album_holder.add_child(_album_book)
 
@@ -833,11 +841,31 @@ func _build_cats_page() -> void:
 	_album_grid.add_theme_constant_override("v_separation", 14)
 	_album_content.add_child(_album_grid)
 
+	_album_nav_row = HBoxContainer.new()
+	_album_nav_row.name = "NavRow"
+	_album_nav_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_album_nav_row.add_theme_constant_override("separation", 18)
+	_album_content.add_child(_album_nav_row)
+
+	_album_prev_btn = _make_album_arrow_btn(true)
+	_album_prev_btn.pressed.connect(func() -> void:
+		if _album_page_idx > 0:
+			_album_page_idx -= 1
+			if has_node("/root/SoundManager"): SoundManager.play_ui("ui_tab")
+			_refresh_cats()
+	)
+	_album_nav_row.add_child(_album_prev_btn)
+
+	var mid_pager := VBoxContainer.new()
+	mid_pager.alignment = BoxContainer.ALIGNMENT_CENTER
+	mid_pager.add_theme_constant_override("separation", 4)
+	_album_nav_row.add_child(mid_pager)
+
 	_album_dots_row = HBoxContainer.new()
 	_album_dots_row.name = "DotsRow"
 	_album_dots_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_album_dots_row.add_theme_constant_override("separation", 10)
-	_album_content.add_child(_album_dots_row)
+	mid_pager.add_child(_album_dots_row)
 
 	for i in range(ALBUM_SETS.size()):
 		var dot_btn := Button.new()
@@ -854,9 +882,20 @@ func _build_cats_page() -> void:
 	_album_page_lbl = Label.new()
 	_album_page_lbl.name = "PageLbl"
 	_album_page_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if ResourceLoader.exists("res://assets/fonts/NunitoExtraBold.tres"):
+		_album_page_lbl.add_theme_font_override("font", load("res://assets/fonts/NunitoExtraBold.tres"))
 	_album_page_lbl.add_theme_font_size_override("font_size", 18)
 	_album_page_lbl.add_theme_color_override("font_color", Color("#7B6050"))
-	_album_content.add_child(_album_page_lbl)
+	mid_pager.add_child(_album_page_lbl)
+
+	_album_next_btn = _make_album_arrow_btn(false)
+	_album_next_btn.pressed.connect(func() -> void:
+		if _album_page_idx < ALBUM_SETS.size() - 1:
+			_album_page_idx += 1
+			if has_node("/root/SoundManager"): SoundManager.play_ui("ui_tab")
+			_refresh_cats()
+	)
+	_album_nav_row.add_child(_album_next_btn)
 
 	# SKINS sub-view inside the same cozy scrapbook frame
 	_skins_scroll = ScrollContainer.new()
@@ -904,6 +943,12 @@ func _refresh_album_page() -> void:
 		(_album_claim_btn.get_meta("glow") as Control).visible = not claimed
 	_album_claim_btn.disabled = claimed
 	_album_page_lbl.text = "%d/%d" % [_album_page_idx + 1, ALBUM_SETS.size()]
+	if _album_prev_btn != null:
+		_album_prev_btn.disabled = (_album_page_idx <= 0)
+		_album_prev_btn.modulate.a = 0.45 if _album_prev_btn.disabled else 1.0
+	if _album_next_btn != null:
+		_album_next_btn.disabled = (_album_page_idx >= ALBUM_SETS.size() - 1)
+		_album_next_btn.modulate.a = 0.45 if _album_next_btn.disabled else 1.0
 
 	for i in range(_album_dots_row.get_child_count()):
 		var db := _album_dots_row.get_child(i) as Button
@@ -956,10 +1001,10 @@ func _refresh_album_page() -> void:
 			var pic := TextureRect.new()
 			pic.texture = _tex(str(it["img"]))
 			pic.set_anchors_preset(Control.PRESET_FULL_RECT)
-			pic.offset_left = 10
-			pic.offset_top = 12
-			pic.offset_right = -10
-			pic.offset_bottom = -8
+			pic.offset_left = 12
+			pic.offset_top = 10
+			pic.offset_right = -12
+			pic.offset_bottom = -14
 			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1488,47 +1533,51 @@ func _relayout() -> void:
 			plank.position = Vector2(14, grid_top + card_h - 2.0 + float(i) * (card_h + v_sep))
 			plank.size = Vector2(_shop_shelf_frame.size.x - 28, 22)
 
-	# --- CATS / ALBUM (real cats_album_book.webp scrapbook with safe clearance above PLAY ears) ---
+	# --- CATS / ALBUM (flush-left NinePatchRect scrapbook filling down cleanly above bottom dock) ---
 	place_plaque.call(_cats_plaque_sh, _cats_plaque, _cats_plaque_lbl, 0.088)
 	_cats_tabs_row.position = Vector2(0, vp.y * 0.228)
 	_cats_tabs_row.size = Vector2(vp.x, 54)
 
-	var bw := minf(vp.x * 0.96, 692.0)
-	var by := vp.y * 0.296
-	var bottom_clear_cats := nav_h + 28.0
-	var bh := clampf(vp.y - bottom_clear_cats - by, 480.0, bw * (602.0 / 740.0) * 1.05)
-	_album_holder.position = Vector2(cx - bw * 0.5, by)
+	var book_x := -4.0
+	var right_margin := 18.0
+	var bw := vp.x - book_x - right_margin
+	var by := vp.y * 0.288
+	var bottom_gap := nav_h + 10.0
+	var bh := maxf(520.0, vp.y - bottom_gap - by)
+	_album_holder.position = Vector2(book_x, by)
 	_album_holder.size = Vector2(bw, bh)
 	_album_book.position = Vector2.ZERO
 	_album_book.size = Vector2(bw, bh)
 
-	# Content centered cleanly inside the right main page of cats_album_book.webp
-	_album_content.position = Vector2(bw * 0.145, bh * 0.158)
-	_album_content.size = Vector2(bw * 0.775, bh * 0.745)
+	# Content framed cleanly inside NinePatchRect's unstretched margins (below rings, above bottom spine)
+	var c_left := 104.0
+	var c_right := 48.0
+	var c_top := 102.0
+	var c_bot := 64.0
+	_album_content.position = Vector2(c_left, c_top)
+	_album_content.size = Vector2(bw - c_left - c_right, bh - c_top - c_bot)
 
 	var hdr: HBoxContainer = _album_content.get_node("AlbumHeader")
 	hdr.position = Vector2(0, 6)
-	hdr.size = Vector2(_album_content.size.x, 72)
+	hdr.size = Vector2(_album_content.size.x, 74)
 
-	var grid_y := 92.0
-	var grid_h := maxf(240.0, _album_content.size.y - grid_y - 46.0)
+	var nav_h_row := 50.0
+	var grid_y := 96.0
+	var grid_h := maxf(260.0, _album_content.size.y - grid_y - nav_h_row - 10.0)
+	_album_grid.add_theme_constant_override("h_separation", 16)
+	_album_grid.add_theme_constant_override("v_separation", 18)
 	_album_grid.position = Vector2(0, grid_y)
 	_album_grid.size = Vector2(_album_content.size.x, grid_h)
-	var cw := (_album_grid.size.x - 28.0) / 3.0
-	var ch_card := minf(cw * 0.94, (grid_h - 14.0) * 0.5)
+	var cw := (_album_grid.size.x - 32.0) / 3.0
+	var ch_card := minf(cw * 1.04, (grid_h - 18.0) * 0.5)
 	for ch in _album_grid.get_children():
 		(ch as Control).custom_minimum_size = Vector2(cw, ch_card)
 
-	var dots: HBoxContainer = _album_content.get_node("DotsRow")
-	dots.position = Vector2(0, _album_content.size.y - 42.0)
-	dots.size = Vector2(_album_content.size.x, 18)
+	_album_nav_row.position = Vector2(0, _album_content.size.y - nav_h_row)
+	_album_nav_row.size = Vector2(_album_content.size.x, nav_h_row)
 
-	var plbl: Label = _album_content.get_node("PageLbl")
-	plbl.position = Vector2(0, _album_content.size.y - 22.0)
-	plbl.size = Vector2(_album_content.size.x, 22)
-
-	_skins_scroll.position = Vector2(bw * 0.145, bh * 0.158)
-	_skins_scroll.size = Vector2(bw * 0.775, bh * 0.745)
+	_skins_scroll.position = Vector2(c_left, c_top)
+	_skins_scroll.size = Vector2(bw - c_left - c_right, bh - c_top - c_bot)
 
 	# --- RANK (tight podium avatars/medals + snug oak frame with ZERO empty bottom gap) ---
 	place_plaque.call(_rank_plaque_sh, _rank_plaque, _rank_plaque_lbl, 0.088)
@@ -1590,6 +1639,56 @@ func _process(delta: float) -> void:
 		var ph: float = float(fx["phase"])
 		sp.position = off + Vector2(sin(_time * 1.9 + ph) * 3.0, cos(_time * 2.2 + ph) * 4.0)
 		sp.modulate.a = 0.65 + 0.35 * sin(_time * 3.4 + ph)
+
+
+func _make_album_arrow_btn(is_left: bool) -> Button:
+	var btn := Button.new()
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.custom_minimum_size = Vector2(44, 38)
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#FFF4E0")
+	sb.border_color = Color("#5C403B")
+	sb.border_width_left = 2
+	sb.border_width_top = 2
+	sb.border_width_right = 2
+	sb.border_width_bottom = 5
+	sb.set_corner_radius_all(12)
+	sb.shadow_color = Color("#5C403B", 0.16)
+	sb.shadow_size = 3
+	sb.shadow_offset = Vector2(0, 2)
+	var sbh := sb.duplicate() as StyleBoxFlat
+	sbh.bg_color = Color("#FFE6B8")
+	var sbp := sb.duplicate() as StyleBoxFlat
+	sbp.bg_color = Color("#F0D3A0")
+	sbp.border_width_bottom = 2
+	var sbd := sb.duplicate() as StyleBoxFlat
+	sbd.bg_color = Color("#ECE4DA")
+	btn.add_theme_stylebox_override("normal", sb)
+	btn.add_theme_stylebox_override("hover", sbh)
+	btn.add_theme_stylebox_override("pressed", sbp)
+	btn.add_theme_stylebox_override("disabled", sbd)
+
+	var ic := _ArrowIcon.new()
+	ic.is_left = is_left
+	ic.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ic.offset_bottom = -3
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn.add_child(ic)
+	return btn
+
+
+class _ArrowIcon extends Control:
+	var is_left := true
+	func _draw() -> void:
+		var c := size * 0.5
+		var dx := -6.0 if is_left else 6.0
+		var pts := PackedVector2Array([
+			c + Vector2(dx, 0.0),
+			c + Vector2(-dx * 0.75, -7.0),
+			c + Vector2(-dx * 0.75, 7.0),
+		])
+		draw_colored_polygon(pts, Color("#5C403B"))
 
 
 class _SwallowtailRibbon extends Control:
