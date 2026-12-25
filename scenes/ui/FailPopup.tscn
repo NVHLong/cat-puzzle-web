@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/RewardedAdButton.tscn" id="rewarded"]
 [ext_resource type="Theme" path="res://assets/ui/candy.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://assets/ui/hub/icons/plaque_big.webp" id="plaque_big"]
 [ext_resource type="Texture2D" path="res://assets/ui/hub/cats/cat_peek_black.webp" id="cat_peek_black"]
@@ -74,26 +75,23 @@ text = "Hết giờ rồi!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Revive" type="Button" parent="Card"]
+[node name="Revive" parent="Card" instance=ExtResource("rewarded")]
 layout_mode = 1
 offset_left = 38
 offset_top = 355
 offset_right = 542
 offset_bottom = 455
-theme_type_variation = &"Mint"
-theme_override_font_sizes/font_size = 33
-mouse_default_cursor_shape = 2
-text = "Thêm 30 giây"
 
-[node name="Gloss" type="Panel" parent="Card/Revive"]
+[node name="Used" type="Label" parent="Card"]
+visible = false
 layout_mode = 1
-anchor_right = 1.0
-offset_left = 18
-offset_top = 6
-offset_right = -18
-offset_bottom = 15
+offset_left = 38
+offset_top = 355
+offset_right = 542
+offset_bottom = 455
 mouse_filter = 2
-theme_type_variation = &"Gloss"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Retry" type="Button" parent="Card"]
 layout_mode = 1

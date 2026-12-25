@@ -14,7 +14,7 @@ const FRAMES := {
 	"SR": preload("res://assets/ui/hub/gacha/card_sr.webp"),
 	"SSR": preload("res://assets/ui/hub/gacha/card_ssr.webp"),
 }
-const FIVE_COST := 950
+const FIVE_TICKET_COST := 5
 
 @onready var _machine: Node2D = $Stage/Machine
 @onready var _dial: Sprite2D = $Stage/Machine/Dial
@@ -35,11 +35,19 @@ var _items: Array[Dictionary] = []
 var _index := 0
 var _catalog := false
 var _time := 0.0
+var _sparkles: Array[Tween] = []
+var _shown_left := -1
+var _balls: Array[Vector2] = []
 @onready var _calico_scale: float = $Stage/Calico.scale.y
 @onready var _cream_scale: float = $Stage/Cream.scale.y
 
 
 func _ready() -> void:
+	for ball in $Stage/Machine/Capsules.get_children():
+		_balls.append(ball.position)
+	$Stage/FreeTicket.rewarded.connect(_grant_ticket)
+	$DailyCheck.timeout.connect(_check_day)
+	visibility_changed.connect(_check_day)
 	$Stage/Pull1.pressed.connect(_perform_gacha_pull.bind(1))
 	$Stage/Pull5.pressed.connect(_perform_gacha_pull.bind(5))
 	$Stage/Info.pressed.connect(_browse)
@@ -49,6 +57,7 @@ func _ready() -> void:
 	visibility_changed.connect(_sync_motion)
 	SaveManager.settings_changed.connect(_sync_motion)
 	_sync_motion()
+	_check_day()
 	refresh_currencies()
 
 
@@ -58,21 +67,51 @@ func _text(vi: String, en: String) -> String:
 
 func refresh_currencies() -> void:
 	var tickets := SaveManager.get_tickets()
-	var fish := SaveManager.get_fish()
 	$Stage/Pull1.disabled = tickets < 1 or is_spinning
-	$Stage/Pull5.disabled = fish < FIVE_COST or is_spinning
+	$Stage/Pull5.disabled = tickets < FIVE_TICKET_COST or is_spinning
 	$Stage/Pull1/Caption.text = _text("Quay", "Spin") + " ×1"
 	$Stage/Pull5/Caption.text = _text("Quay", "Spin") + " ×5"
+	$Stage/Pull1/Price.text = "1"
+	$Stage/Pull5/Price.text = str(FIVE_TICKET_COST)
 	$Stage/Pity.text = _text("Lượt quay", "Pulls") + "   %d / 40" % SaveManager.get_pity()
-	$Stage/Balance.text = _text("Còn %d vé   ·   %d cá", "%d tickets   ·   %d fish") % [tickets, fish]
+	$Yarn/Count.text = str(SaveManager.get_yarn())
+	_refresh_ticket()
 	$Stage/Info.tooltip_text = _text("Xem bộ thẻ", "View cards")
 	$Overlay/Center/Skip.text = _text("Bỏ qua", "Skip")
 
 
+func _check_day() -> void:
+	if not is_visible_in_tree():
+		$DailyCheck.stop()
+		return
+	if $DailyCheck.is_stopped():
+		$DailyCheck.start()
+	if SaveManager.ticket_ads_left() != _shown_left:
+		_refresh_ticket()
+
+
+func _refresh_ticket() -> void:
+	_shown_left = SaveManager.ticket_ads_left()
+	var caption := _text("Miễn phí 1 vé (%d/2)", "1 free ticket (%d/2)") % _shown_left
+	if _shown_left == 0:
+		caption = _text("Đã nhận hôm nay", "Claimed today")
+	$Stage/FreeTicket.configure(caption, _shown_left > 0 and not is_spinning)
+
+
+func _grant_ticket() -> void:
+	if SaveManager.claim_ad_ticket():
+		SoundManager.play_sfx("sfx_coin_collect")
+		currency_updated.emit()
+	refresh_currencies()
+
+
 func _perform_gacha_pull(count: int) -> void:
+	if $Stage/FreeTicket.pending():
+		return
 	if is_spinning or not is_visible_in_tree() or count not in [1, 5]:
 		return
-	if (count == 1 and SaveManager.get_tickets() < 1) or (count == 5 and SaveManager.get_fish() < FIVE_COST):
+	var ticket_cost := 1 if count == 1 else FIVE_TICKET_COST
+	if SaveManager.get_tickets() < ticket_cost:
 		return
 	is_spinning = true
 	_catalog = false
@@ -93,10 +132,7 @@ func _perform_gacha_pull(count: int) -> void:
 	SaveManager.data["gacha_cards"] = owned
 	SaveManager.data["gacha_pity"] = (SaveManager.get_pity() + count) % 40
 	SaveManager.data["yarn"] = SaveManager.get_yarn() + yarn
-	if count == 1:
-		SaveManager.add_tickets(-1, "gacha_pull")
-	else:
-		SaveManager.add_fish(-FIVE_COST, "gacha_pull_x5")
+	SaveManager.add_tickets(-ticket_cost, "gacha_pull" if count == 1 else "gacha_pull_x5")
 	currency_updated.emit()
 	SoundManager.play_sfx("sfx_gacha_dial_turn")
 	$Overlay.show()
@@ -113,8 +149,11 @@ func _perform_gacha_pull(count: int) -> void:
 func _animate_spin() -> void:
 	_spin = create_tween()
 	_spin.tween_property(_dial, "rotation", _dial_rest + TAU, 0.44).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var step := 0
 	for angle in [-0.053, 0.064, -0.06, 0.045, -0.032, 0.0]:
 		_spin.tween_property(_machine, "rotation", _machine_rest + angle, 0.085).set_trans(Tween.TRANS_SINE)
+		_spin.parallel().tween_method(_mix, step / 6.0, (step + 1) / 6.0, 0.085)
+		step += 1
 	_spin.tween_callback(_drop)
 	_spin.tween_property(_ball, "position:y", 80.0, 0.28).as_relative().set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	_spin.parallel().tween_property(_ball, "scale", Vector2.ONE * 0.56, 0.2)
@@ -126,6 +165,12 @@ func _animate_spin() -> void:
 	_spin.parallel().tween_property(_ball.get_node("Bottom"), "position", _bottom + Vector2(48, 96), 0.36)
 	_spin.parallel().tween_property(_ball, "modulate:a", 0.0, 0.31).set_delay(0.05)
 	_spin.tween_callback(_finish)
+
+
+func _mix(t: float) -> void:
+	for i in _balls.size():
+		var motion := Vector2(sin(i * 2.4) * 6.0, -6.0 - float(i % 4) * 3.0)
+		$Stage/Machine/Capsules.get_child(i).position = _balls[i] + motion * sin(t * PI) * (0.6 + 0.4 * sin(3.0 * TAU * t + i))
 
 
 func _drop() -> void:
@@ -158,6 +203,7 @@ func _finish() -> void:
 	if _spin and _spin.is_valid():
 		_spin.kill()
 	is_spinning = false
+	_mix(0.0)
 	_machine.rotation = _machine_rest
 	_dial.rotation = _dial_rest
 	_ball.hide()
@@ -228,7 +274,21 @@ func _close() -> void:
 
 
 func _sync_motion() -> void:
-	set_process(is_visible_in_tree() and SaveManager.is_fx_enabled())
+	var active := is_visible_in_tree() and SaveManager.is_fx_enabled()
+	set_process(active)
+	if active and _sparkles.is_empty():
+		for i in 7:
+			var star := get_node("Stage/Spark%d" % i) as Sprite2D
+			var tw := create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+			tw.tween_interval(0.12 * i)
+			tw.tween_property(star, "modulate:a", 0.24, 0.74)
+			tw.tween_property(star, "modulate:a", 1.0, 0.91)
+			_sparkles.append(tw)
+	elif not active:
+		for i in _sparkles.size():
+			_sparkles[i].kill()
+			get_node("Stage/Spark%d" % i).modulate.a = 1.0
+		_sparkles.clear()
 	if not SaveManager.is_fx_enabled():
 		$Stage/Calico.scale.y = _calico_scale
 		$Stage/Cream.scale.y = _cream_scale

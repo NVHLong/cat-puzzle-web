@@ -20,6 +20,7 @@ func _default_data() -> Dictionary:
 		"ftue_completed": false,
 		"fish": 120,
 		"tickets": 1,
+		"ticket_ads": {"date": "", "used": 0},
 		"yarn": 45,
 		"gacha_pity": 12,
 		"boosters": {
@@ -147,6 +148,25 @@ func add_fish(amount: int, reason: String = "reward") -> void:
 			"balance": data["fish"],
 			"reason": reason,
 		})
+
+
+const DAILY_TICKET_ADS := 2
+
+
+func ticket_ads_left() -> int:
+	var claims: Dictionary = data.get("ticket_ads", {})
+	if claims.get("date", "") != Time.get_date_string_from_system():
+		return DAILY_TICKET_ADS
+	return clampi(DAILY_TICKET_ADS - int(claims.get("used", 0)), 0, DAILY_TICKET_ADS)
+
+
+func claim_ad_ticket() -> bool:
+	var left := ticket_ads_left()
+	if left == 0:
+		return false
+	data["ticket_ads"] = {"date": Time.get_date_string_from_system(), "used": DAILY_TICKET_ADS - left + 1}
+	add_tickets(1, "gacha_rewarded_ad")
+	return true
 
 
 func get_tickets() -> int:

@@ -26,6 +26,7 @@ var _vic_last_fish := 0
 var _next_level := 0
 var _transition: Tween
 var _closing := false
+var _revived := false
 
 
 func _ready() -> void:
@@ -62,12 +63,12 @@ func _ready() -> void:
 
 	var victory := victory_overlay.get_node("Card")
 	_bind(victory, "Next", _dismiss.bind(victory_overlay, _next))
-	_bind(victory, "Double", _double_reward)
+	victory.get_node("Double").rewarded.connect(_double_reward)
 	for overlay in [victory_overlay, fail_overlay]:
 		var card := (overlay as Control).get_node("Card")
 		_bind(card, "Retry", _dismiss.bind(overlay, victory_replay_requested.emit))
 		_bind(card, "Map", _dismiss.bind(overlay, victory_map_requested.emit))
-	_bind(fail_overlay.get_node("Card"), "Revive", _dismiss.bind(fail_overlay, revive_requested.emit))
+	fail_overlay.get_node("Card/Revive").rewarded.connect(_revive)
 	_bind(daily_overlay.get_node("Card"), "Close", _dismiss.bind(daily_overlay, Callable()))
 	SaveManager.settings_changed.connect(_sync_settings)
 
@@ -75,7 +76,7 @@ func _ready() -> void:
 func _bind(card: Node, key: String, action: Callable) -> void:
 	var button := card.get_node(key) as BaseButton
 	button.pressed.connect(func() -> void:
-		if _closing:
+		if _closing or victory_overlay.get_node("Card/Double").pending() or fail_overlay.get_node("Card/Revive").pending():
 			return
 		action.call()
 		SoundManager.play_sfx("sfx_ui_click")
@@ -156,8 +157,19 @@ func show_fail(reason: String) -> void:
 	card.get_node("Title").text = _text("THỬ LẠI NHÉ", "TRY AGAIN")
 	var timed := reason == "time_up"
 	card.get_node("Reason").text = _text("Hết giờ rồi!", "Time’s up!") if timed else _text("Hết lượt rồi!", "Out of moves!")
-	card.get_node("Revive").text = _text("Thêm 30 giây", "Add 30 seconds") if timed else _text("Thêm 5 lượt", "Add 5 moves")
+	var revive := card.get_node("Revive")
+	revive.visible = not _revived
+	revive.configure(_text("Thêm 30 giây", "Add 30 seconds") if timed else _text("Thêm 5 lượt", "Add 5 moves"))
+	card.get_node("Used").visible = _revived
+	card.get_node("Used").text = _text("Đã dùng lượt cứu", "Revive already used")
 	_open(fail_overlay, true)
+
+
+func _revive() -> void:
+	if _revived or _closing:
+		return
+	_revived = true
+	_dismiss(fail_overlay, revive_requested.emit)
 
 
 func _next() -> void:
@@ -168,11 +180,7 @@ func _next() -> void:
 
 
 func _double_reward() -> void:
-	var button := victory_overlay.get_node("Card/Double") as Button
-	if button.disabled:
-		return
-	button.disabled = true
-	button.text = _text("Đã nhận", "Claimed")
+	victory_overlay.get_node("Card/Double").configure(_text("Đã nhận", "Claimed"), false)
 	victory_overlay.get_node("Card/Count").text = "+%d" % (_vic_last_fish * 2)
 	victory_x2_requested.emit(_vic_last_fish)
 
@@ -188,8 +196,7 @@ func show_victory(result: Dictionary, animate: bool = true) -> void:
 	card.get_node("Level").text = "LVL %d" % level
 	card.get_node("Points").text = "+%d PTS" % (level * 80 + stars * 40)
 	card.get_node("Count").text = "+%d" % _vic_last_fish
-	card.get_node("Double").text = "×2"
-	card.get_node("Double").disabled = false
+	card.get_node("Double").configure("×2")
 	card.get_node("Map").visible = _next_level > 0
 	card.get_node("Next").text = _text("Màn tiếp theo", "Next level") if _next_level > 0 else _text("Bản đồ", "Map")
 	for i in 3:
@@ -204,6 +211,12 @@ func show_daily_login(animate: bool = true) -> void:
 
 
 func hide_all() -> void:
+	# The router clears overlays on level entry, replay and return to the map.
+	_revived = false
+	_hide_overlays()
+
+
+func _hide_overlays() -> void:
 	_closing = false
 	if _transition and _transition.is_valid():
 		_transition.kill()
@@ -212,7 +225,7 @@ func hide_all() -> void:
 
 
 func _open(overlay: Control, animate: bool) -> void:
-	hide_all()
+	_hide_overlays()
 	var card := overlay.get_node("Card") as Control
 	overlay.show()
 	card.scale = Vector2.ONE

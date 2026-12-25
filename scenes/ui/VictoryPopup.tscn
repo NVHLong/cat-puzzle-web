@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/RewardedAdButton.tscn" id="rewarded"]
 [ext_resource type="Theme" path="res://assets/ui/candy.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://assets/ui/hub/icons/plaque_big.webp" id="plaque_big"]
 [ext_resource type="Texture2D" path="res://assets/ui/hub/icons/icon_star_gold.webp" id="icon_star_gold"]
@@ -159,26 +160,12 @@ text = "+65"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Double" type="Button" parent="Card"]
+[node name="Double" parent="Card" instance=ExtResource("rewarded")]
 layout_mode = 1
 offset_left = 331
 offset_top = 361
 offset_right = 532
 offset_bottom = 449
-theme_type_variation = &"Honey"
-theme_override_font_sizes/font_size = 32
-mouse_default_cursor_shape = 2
-text = "×2"
-
-[node name="Gloss" type="Panel" parent="Card/Double"]
-layout_mode = 1
-anchor_right = 1.0
-offset_left = 18
-offset_top = 6
-offset_right = -18
-offset_bottom = 15
-mouse_filter = 2
-theme_type_variation = &"Gloss"
 
 [node name="Next" type="Button" parent="Card"]
 layout_mode = 1
