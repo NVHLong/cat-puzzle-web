@@ -3,82 +3,153 @@
 [ext_resource type="Script" path="res://scripts/RewardedAdButton.gd" id="script"]
 [ext_resource type="FontVariation" path="res://assets/fonts/NunitoExtraBold.tres" id="font"]
 
-[sub_resource type="StyleBoxEmpty" id="Empty"]
+[sub_resource type="StyleBoxFlat" id="AdNormal"]
+bg_color = Color(1, 0.623529, 0.14902, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 8
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0.305882, 0.223529, 0.380392, 0.23)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
 
-[sub_resource type="Shader" id="Candy"]
+[sub_resource type="StyleBoxFlat" id="AdHover"]
+bg_color = Color(1, 0.682353, 0.227451, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 8
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0.305882, 0.223529, 0.380392, 0.23)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="AdPressed"]
+bg_color = Color(0.929412, 0.505882, 0.0862745, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0.305882, 0.223529, 0.380392, 0.23)
+shadow_size = 2
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="AdDisabled"]
+bg_color = Color(0.894118, 0.862745, 0.835294, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 8
+border_color = Color(0.360784, 0.25098, 0.231373, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0.305882, 0.223529, 0.380392, 0.23)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="GlossBox"]
+bg_color = Color(1, 0.992157, 0.972549, 0.52)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="Shader" id="ShineShader"]
 code = "shader_type canvas_item;
-uniform vec2 extent = vec2(400.0, 88.0);
-uniform float corner_radius = 24.0;
+uniform vec2 extent = vec2(394.0, 77.0);
+uniform float corner_radius = 20.0;
 uniform float sweep = -0.4;
-uniform bool inactive = false;
-uniform bool hovered = false;
-uniform bool pressed_state = false;
 
 void fragment() {
 	vec2 half_size = extent * 0.5;
 	vec2 p = abs((UV - 0.5) * extent);
 	float r = min(corner_radius, min(half_size.x, half_size.y) - 1.0);
-	vec2 q = p - (half_size - vec2(r + 1.0));
+	vec2 q = p - (half_size - vec2(r + 0.5));
 	float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-	float y = UV.y;
-	vec3 ink = vec3(0.360784, 0.25098, 0.231373);
-	vec3 face = mix(vec3(1.0, 0.70196, 0.17255), vec3(1.0, 0.54118, 0.11765), y);
-	float glass = (1.0 - smoothstep(0.1, 0.51, y)) * smoothstep(4.0, 9.0, -d);
-	face = mix(face, vec3(1.0, 0.96, 0.75), 0.62 * glass);
-	float lip_start = pressed_state ? 0.90 : 0.85;
-	face = mix(face, vec3(0.83, 0.32, 0.05), smoothstep(lip_start, 0.95, y) * 0.68);
-	float stripe = abs(UV.x + (y - 0.5) * 0.43 * extent.y / extent.x - sweep);
-	face = mix(face, vec3(1.0), 0.58 * (1.0 - smoothstep(0.0, 0.095, stripe)));
-	if (hovered && !inactive && !pressed_state) { face = mix(face, vec3(1.0, 0.97, 0.86), 0.14); }
-	if (pressed_state && !inactive) { face *= 0.92; }
-	if (inactive) { face = vec3(0.89, 0.85, 0.82); }
-	float border_in = pressed_state ? 3.2 : 4.0;
-	COLOR *= vec4(mix(ink, face, smoothstep(2.7, border_in, -d)), 1.0 - smoothstep(-0.8, 0.2, d));
+	float mask = 1.0 - smoothstep(-0.8, 0.4, d);
+	vec3 top_col = vec3(1.0, 0.70196, 0.17255);
+	vec3 bot_col = vec3(1.0, 0.54118, 0.11765);
+	vec3 col = mix(top_col, bot_col, UV.y);
+	float stripe = abs(UV.x + (UV.y - 0.5) * 0.42 * extent.y / max(extent.x, 1.0) - sweep);
+	float shine = 0.56 * (1.0 - smoothstep(0.0, 0.095, stripe));
+	col = mix(col, vec3(1.0, 0.99, 0.94), shine);
+	COLOR = vec4(col, mask * 0.94);
 }"
 
-[sub_resource type="ShaderMaterial" id="Surface"]
+[sub_resource type="ShaderMaterial" id="ShineMat"]
 resource_local_to_scene = true
-shader = SubResource("Candy")
+shader = SubResource("ShineShader")
 
 [node name="RewardedAdButton" type="Button"]
 offset_right = 400.0
 offset_bottom = 88.0
+focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("Empty")
-theme_override_styles/hover = SubResource("Empty")
-theme_override_styles/pressed = SubResource("Empty")
-theme_override_styles/disabled = SubResource("Empty")
+theme_override_styles/normal = SubResource("AdNormal")
+theme_override_styles/hover = SubResource("AdHover")
+theme_override_styles/pressed = SubResource("AdPressed")
+theme_override_styles/disabled = SubResource("AdDisabled")
 script = ExtResource("script")
 
-[node name="Face" type="ColorRect" parent="."]
-material = SubResource("Surface")
+[node name="Shine" type="ColorRect" parent="."]
+material = SubResource("ShineMat")
 layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -8.0
 mouse_filter = 2
 
-[node name="Content" type="HBoxContainer" parent="Face"]
+[node name="Gloss" type="Panel" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18.0
+offset_top = 6.0
+offset_right = -18.0
+offset_bottom = 15.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("GlossBox")
+
+[node name="Content" type="HBoxContainer" parent="."]
 layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -2.0
-offset_bottom = -2.0
+offset_top = -3.0
+offset_bottom = -6.0
 mouse_filter = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="Video" type="Control" parent="Face/Content"]
+[node name="Video" type="Control" parent="Content"]
 custom_minimum_size = Vector2(24, 30)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Play" type="Polygon2D" parent="Face/Content/Video"]
+[node name="Play" type="Polygon2D" parent="Content/Video"]
 color = Color(0.29, 0.15, 0.12, 1)
 polygon = PackedVector2Array(1, 1, 24, 15, 1, 29)
 antialiased = true
 
-[node name="Caption" type="Label" parent="Face/Content"]
+[node name="Caption" type="Label" parent="Content"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_fonts/font = ExtResource("font")

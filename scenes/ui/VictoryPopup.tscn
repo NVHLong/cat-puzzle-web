@@ -107,11 +107,11 @@ stretch_mode = 5
 [node name="Level" type="Label" parent="Card"]
 layout_mode = 1
 offset_left = 219
-offset_top = 237
-offset_right = 492
-offset_bottom = 300
+offset_top = 224
+offset_right = 516
+offset_bottom = 274
 mouse_filter = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 38
 text = "LVL 7"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -119,12 +119,25 @@ vertical_alignment = 1
 [node name="Points" type="Label" parent="Card"]
 layout_mode = 1
 offset_left = 219
-offset_top = 298
-offset_right = 492
+offset_top = 272
+offset_right = 516
+offset_bottom = 308
+mouse_filter = 2
+theme_override_font_sizes/font_size = 27
+text = "+680 PTS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StarReason" type="Label" parent="Card"]
+layout_mode = 1
+offset_left = 219
+offset_top = 310
+offset_right = 516
 offset_bottom = 346
 mouse_filter = 2
-theme_override_font_sizes/font_size = 29
-text = "+680 PTS"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.490196, 0.341176, 0.286275, 1)
+text = "Xuất sắc! Còn dư 01:15"
 horizontal_alignment = 1
 vertical_alignment = 1
 

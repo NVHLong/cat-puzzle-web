@@ -41,6 +41,7 @@ var move_limit: int = 0
 var moves_left: int = 0
 var rotations_used: int = 0
 var elapsed_sec: float = 0.0
+var _used_revive: bool = false
 var _urgency_triggered: bool = false
 var _catnip_targeting: bool = false
 var debug_overlay: bool = false
@@ -242,6 +243,7 @@ func clear_board() -> void:
 	_active_piece = null
 	_is_dragging = false
 	_catnip_targeting = false
+	_used_revive = false
 	_idle_no_action_sec = 0.0
 	_consecutive_bad_drops = 0
 	_nudge_cooldown = 0.0
@@ -992,14 +994,54 @@ func _check_victory() -> void:
 			var diag_delay := float(c.grid_pos.x + c.grid_pos.y) * 0.08
 			c.play_victory_jump(diag_delay)
 
-		var stars := 3
-		if is_hard:
-			var star3_rot_cap := 18 if current_level_id <= 8 else 22
-			if (time_limit > 0 and time_left < time_limit * 0.25) or rotations_used > star3_rot_cap:
+		# Standardized 1-3 Star evaluation (never penalizes shop boosters)
+		var stars := 1
+		var star3_ratio := 0.45 if is_hard else 0.50
+		var star2_ratio := 0.25
+		var star_reason_vi := "Hoàn thành màn chơi!"
+		var star_reason_en := "Level cleared!"
+		if _used_revive:
+			stars = 1
+			star_reason_vi = "Qua màn nhờ thêm giờ"
+			star_reason_en = "Cleared with extra time"
+		elif time_limit > 0.0:
+			var remain_ratio := clampf(time_left / time_limit, 0.0, 1.0)
+			if remain_ratio >= star3_ratio:
+				stars = 3
+				var rem_s := maxi(0, floori(time_left))
+				var rem_str := "%02d:%02d" % [floori(rem_s / 60.0), rem_s % 60]
+				star_reason_vi = "Xuất sắc! Còn dư %s" % rem_str
+				star_reason_en = "Awesome! %s left" % rem_str
+			elif remain_ratio >= star2_ratio:
 				stars = 2
-			if move_limit > 0 and moves_left <= 2:
+				var need3 := maxi(1, ceili(time_limit * star3_ratio - time_left))
+				star_reason_vi = "Còn thêm %ds nữa để đạt 3★" % need3
+				star_reason_en = "%ds faster for 3★" % need3
+			else:
+				stars = 1
+				var need2 := maxi(1, ceili(time_limit * star2_ratio - time_left))
+				star_reason_vi = "Còn thêm %ds nữa để đạt 2★" % need2
+				star_reason_en = "%ds faster for 2★" % need2
+		else:
+			var ref_time := maxf(45.0, float(cats.size()) * 22.0)
+			var remain_ratio := clampf((ref_time - elapsed_sec) / ref_time, 0.0, 1.0)
+			if remain_ratio >= star3_ratio:
+				stars = 3
+				star_reason_vi = "Xuất sắc! Hoàn thành trong %ds" % maxi(1, roundi(elapsed_sec))
+				star_reason_en = "Awesome! Cleared in %ds" % maxi(1, roundi(elapsed_sec))
+			elif remain_ratio >= star2_ratio:
 				stars = 2
-		var fish_reward := 25 + current_level_id * 5 + (15 if is_hard else 0)
+				var need3_u := maxi(1, ceili(elapsed_sec - ref_time * (1.0 - star3_ratio)))
+				star_reason_vi = "Nhanh thêm %ds để đạt 3★" % need3_u
+				star_reason_en = "%ds faster for 3★" % need3_u
+			else:
+				stars = 1
+				star_reason_vi = "Hoàn thành màn chơi!"
+				star_reason_en = "Level cleared!"
+
+		var base_fish := 25 + current_level_id * 5 + (15 if is_hard else 0)
+		var star_mult := 1.4 if stars >= 3 else (1.2 if stars == 2 else 1.0)
+		var fish_reward := int(roundf(float(base_fish) * star_mult))
 		if has_node("/root/SaveManager"):
 			SaveManager.record_level_win(current_level_id, stars)
 			SaveManager.add_fish(fish_reward, "level_win")
@@ -1011,6 +1053,7 @@ func _check_victory() -> void:
 				"stars": stars,
 				"duration_sec": snappedf(elapsed_sec, 0.1),
 				"fish_reward": fish_reward,
+				"used_revive": _used_revive,
 			})
 
 		level_won.emit({
@@ -1018,6 +1061,12 @@ func _check_victory() -> void:
 			"stars": stars,
 			"fish_reward": fish_reward,
 			"duration_sec": elapsed_sec,
+			"time_limit": time_limit,
+			"time_left": time_left,
+			"is_hard": is_hard,
+			"used_revive": _used_revive,
+			"star_reason_vi": star_reason_vi,
+			"star_reason_en": star_reason_en,
 		})
 	elif is_hard and move_limit > 0 and moves_left <= 0:
 		_trigger_fail("out_of_moves")
@@ -1046,6 +1095,7 @@ func _trigger_fail(reason: String) -> void:
 func revive_hard_level() -> void:
 	if not is_hard:
 		return
+	_used_revive = true
 	if time_limit > 0.0:
 		time_left += 30.0
 	if move_limit > 0:

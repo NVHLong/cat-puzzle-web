@@ -204,28 +204,49 @@ func _make_plaque(parent: Control, title_txt: String) -> Dictionary:
 
 func _style_sub_tab(btn: Button, active: bool) -> void:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#F5C16C") if active else Color("#EEDFCC")
-	sb.border_color = Color("#B5752A") if active else Color("#AD8E76")
+	sb.bg_color = Color("#FFCF6B") if active else Color("#F2E5D5")
+	sb.border_color = Color("#5C403B")
 	sb.border_width_left = 3
 	sb.border_width_top = 3
 	sb.border_width_right = 3
-	sb.border_width_bottom = 5
+	sb.border_width_bottom = 6
 	sb.set_corner_radius_all(20)
 	sb.content_margin_left = 18
 	sb.content_margin_right = 18
-	sb.content_margin_top = 7
-	sb.content_margin_bottom = 8
-	sb.shadow_color = Color("#5A426E", 0.20)
-	sb.shadow_size = 3
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 9
+	sb.shadow_color = Color("#5C403B", 0.18)
+	sb.shadow_size = 4
 	sb.shadow_offset = Vector2(0, 2)
 	btn.add_theme_stylebox_override("normal", sb)
 	var sbh := sb.duplicate() as StyleBoxFlat
 	sbh.bg_color = sb.bg_color.lightened(0.06)
 	btn.add_theme_stylebox_override("hover", sbh)
-	btn.add_theme_stylebox_override("pressed", sbh)
-	btn.add_theme_color_override("font_color", Color("#5C3D2E") if active else Color("#7A5E4E"))
-	btn.add_theme_color_override("font_hover_color", Color("#5C3D2E"))
-	btn.add_theme_color_override("font_pressed_color", Color("#5C3D2E"))
+	var sbp := sb.duplicate() as StyleBoxFlat
+	sbp.bg_color = sb.bg_color.darkened(0.08)
+	sbp.border_width_bottom = 3
+	sbp.shadow_size = 2
+	sbp.shadow_offset = Vector2(0, 1)
+	btn.add_theme_stylebox_override("pressed", sbp)
+	btn.add_theme_color_override("font_color", Color("#5C403B") if active else Color("#7A5E4E"))
+	btn.add_theme_color_override("font_hover_color", Color("#5C403B"))
+	btn.add_theme_color_override("font_pressed_color", Color("#5C403B"))
+	var gloss: Panel = btn.get_node_or_null("Gloss") as Panel
+	if gloss == null:
+		gloss = Panel.new()
+		gloss.name = "Gloss"
+		gloss.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		gloss.offset_left = 14
+		gloss.offset_top = 5
+		gloss.offset_right = -14
+		gloss.offset_bottom = 11
+		gloss.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var gsb := StyleBoxFlat.new()
+		gsb.bg_color = Color(1.0, 0.992, 0.972, 0.48)
+		gsb.set_corner_radius_all(4)
+		gloss.add_theme_stylebox_override("panel", gsb)
+		btn.add_child(gloss)
+	gloss.modulate.a = 1.0 if active else 0.55
 
 
 func show_tab(tab_key: String) -> void:
@@ -284,27 +305,26 @@ func _build_shop_page() -> void:
 	_shop_shelf_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shop_page.add_child(_shop_shelf_holder)
 
-	# Soft plum drop shadow behind bookcase
+	# Soft warm wood drop shadow behind bookcase
 	var shelf_sh := Panel.new()
 	shelf_sh.name = "ShelfShadow"
 	var sh_sb := StyleBoxFlat.new()
-	sh_sb.bg_color = Color("#4E3961", 0.22)
+	sh_sb.bg_color = Color("#5C403B", 0.16)
 	sh_sb.set_corner_radius_all(24)
 	shelf_sh.add_theme_stylebox_override("panel", sh_sb)
 	shelf_sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shop_shelf_holder.add_child(shelf_sh)
 
-	# Cozy bright oak bookcase outer frame (warm tones matching Mockup 1)
+	# Cozy bright oak bookcase outer frame (2.5D depth matching mockup)
 	_shop_shelf_frame = Panel.new()
 	var f_sb := StyleBoxFlat.new()
 	f_sb.bg_color = Color("#DDA97E")
-	f_sb.border_color = Color("#8C5C3E")
+	f_sb.border_color = Color("#5C403B")
 	f_sb.border_width_left = 4
 	f_sb.border_width_top = 4
 	f_sb.border_width_right = 4
-	f_sb.border_width_bottom = 0
-	f_sb.corner_radius_top_left = 20
-	f_sb.corner_radius_top_right = 20
+	f_sb.border_width_bottom = 6
+	f_sb.set_corner_radius_all(22)
 	_shop_shelf_frame.add_theme_stylebox_override("panel", f_sb)
 	_shop_shelf_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shop_shelf_holder.add_child(_shop_shelf_frame)
@@ -313,24 +333,27 @@ func _build_shop_page() -> void:
 	var inner_bg := Panel.new()
 	inner_bg.name = "InnerWood"
 	var ib_sb := StyleBoxFlat.new()
-	ib_sb.bg_color = Color("#BC885E")
-	ib_sb.border_color = Color("#8C5C3E")
+	ib_sb.bg_color = Color("#B9845B")
+	ib_sb.border_color = Color("#7A4F36")
 	ib_sb.set_border_width_all(3)
-	ib_sb.set_corner_radius_all(12)
+	ib_sb.set_corner_radius_all(14)
 	inner_bg.add_theme_stylebox_override("panel", ib_sb)
 	inner_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shop_shelf_frame.add_child(inner_bg)
 
-	# Horizontal wood planks for the 3 shelf rows (light highlight top + thick bottom edge)
+	# Horizontal wood planks for the 3 shelf rows (light highlight top + thick bottom edge + soft warm shadow)
 	for i in range(3):
 		var plank := Panel.new()
 		plank.name = "Plank%d" % i
 		var p_sb := StyleBoxFlat.new()
-		p_sb.bg_color = Color("#F0CB9E")
-		p_sb.border_color = Color("#8C5C3E")
+		p_sb.bg_color = Color("#F2CFA4")
+		p_sb.border_color = Color("#6E4836")
 		p_sb.border_width_top = 3
-		p_sb.border_width_bottom = 5
-		p_sb.set_corner_radius_all(6)
+		p_sb.border_width_bottom = 6
+		p_sb.set_corner_radius_all(8)
+		p_sb.shadow_color = Color("#5C403B", 0.18)
+		p_sb.shadow_size = 5
+		p_sb.shadow_offset = Vector2(0, 4)
 		plank.add_theme_stylebox_override("panel", p_sb)
 		plank.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_shop_shelf_frame.add_child(plank)
@@ -338,7 +361,7 @@ func _build_shop_page() -> void:
 	_shop_grid = GridContainer.new()
 	_shop_grid.columns = 2
 	_shop_grid.add_theme_constant_override("h_separation", 22)
-	_shop_grid.add_theme_constant_override("v_separation", 34)
+	_shop_grid.add_theme_constant_override("v_separation", 40)
 	_shop_shelf_frame.add_child(_shop_grid)
 
 	# Awning drop shadow strip + full-width overhanging canopy
@@ -370,10 +393,10 @@ func _refresh_shop() -> void:
 	for item in items:
 		var card := PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		card.custom_minimum_size = Vector2(226, 154)
+		card.custom_minimum_size = Vector2(226, 134)
 		var csb := StyleBoxFlat.new()
-		csb.bg_color = Color("#FFF7EC")
-		csb.border_color = Color("#C8A386")
+		csb.bg_color = Color("#FFFBF4")
+		csb.border_color = Color("#B99274")
 		csb.border_width_left = 3
 		csb.border_width_top = 3
 		csb.border_width_right = 3
@@ -381,10 +404,10 @@ func _refresh_shop() -> void:
 		csb.set_corner_radius_all(20)
 		csb.content_margin_left = 10
 		csb.content_margin_right = 10
-		csb.content_margin_top = 8
-		csb.content_margin_bottom = 10
-		csb.shadow_color = Color("#4E3961", 0.16)
-		csb.shadow_size = 3
+		csb.content_margin_top = 6
+		csb.content_margin_bottom = 8
+		csb.shadow_color = Color("#5C403B", 0.14)
+		csb.shadow_size = 5
 		csb.shadow_offset = Vector2(0, 3)
 		card.add_theme_stylebox_override("panel", csb)
 		_shop_grid.add_child(card)
@@ -399,14 +422,14 @@ func _refresh_shop() -> void:
 		top_row.alignment = BoxContainer.ALIGNMENT_CENTER
 		top_row.add_theme_constant_override("separation", 8)
 		top_row.set_anchors_preset(Control.PRESET_TOP_WIDE)
-		top_row.offset_top = 6
-		top_row.offset_bottom = 96
+		top_row.offset_top = 4
+		top_row.offset_bottom = 92
 		top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		wrap.add_child(top_row)
 
 		var ic := TextureRect.new()
 		ic.texture = _tex(str(item["icon"]))
-		ic.custom_minimum_size = Vector2(102, 98)
+		ic.custom_minimum_size = Vector2(88, 84)
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -414,8 +437,8 @@ func _refresh_shop() -> void:
 
 		var name_lbl := Label.new()
 		name_lbl.text = str(item["name"])
-		name_lbl.add_theme_font_size_override("font_size", 24)
-		name_lbl.add_theme_color_override("font_color", Color("#5C3D32"))
+		name_lbl.add_theme_font_size_override("font_size", 22)
+		name_lbl.add_theme_color_override("font_color", Color("#5C403B"))
 		top_row.add_child(name_lbl)
 
 		if bool(item.get("hot", false)):
@@ -439,31 +462,65 @@ func _refresh_shop() -> void:
 			hl.add_theme_color_override("font_color", Color.WHITE)
 			hot.add_child(hl)
 
-		# Gold price button anchored cleanly at bottom edge of card
+		# 2.5D price button overhanging ~45-50% past the bottom edge of the white card
+		var is_yarn := str(item["cur"]) == "yarn"
 		var buy_btn := Button.new()
 		buy_btn.focus_mode = Control.FOCUS_NONE
-		buy_btn.custom_minimum_size = Vector2(142, 42)
+		buy_btn.custom_minimum_size = Vector2(148, 44)
 		buy_btn.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 		buy_btn.offset_left = -74
 		buy_btn.offset_right = 74
-		buy_btn.offset_top = -36
-		buy_btn.offset_bottom = 8
-		CozyUITheme.apply_25d_button(buy_btn, "gold", 42.0)
+		buy_btn.offset_top = -14
+		buy_btn.offset_bottom = 30
+		var bsb := StyleBoxFlat.new()
+		bsb.bg_color = Color("#DCC2FF") if is_yarn else Color("#FFD166")
+		bsb.border_color = Color("#5C403B")
+		bsb.border_width_left = 3
+		bsb.border_width_top = 3
+		bsb.border_width_right = 3
+		bsb.border_width_bottom = 6
+		bsb.set_corner_radius_all(18)
+		bsb.shadow_color = Color("#5C403B", 0.22)
+		bsb.shadow_size = 4
+		bsb.shadow_offset = Vector2(0, 2)
+		var bsbh := bsb.duplicate() as StyleBoxFlat
+		bsbh.bg_color = bsb.bg_color.lightened(0.08)
+		var bsbp := bsb.duplicate() as StyleBoxFlat
+		bsbp.bg_color = bsb.bg_color.darkened(0.08)
+		bsbp.border_width_bottom = 3
+		bsbp.shadow_size = 2
+		bsbp.shadow_offset = Vector2(0, 1)
+		buy_btn.add_theme_stylebox_override("normal", bsb)
+		buy_btn.add_theme_stylebox_override("hover", bsbh)
+		buy_btn.add_theme_stylebox_override("pressed", bsbp)
 		var it_copy: Dictionary = item
 		buy_btn.pressed.connect(func() -> void: _on_buy_item(it_copy))
 		wrap.add_child(buy_btn)
 
+		var b_gloss := Panel.new()
+		b_gloss.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		b_gloss.offset_left = 14
+		b_gloss.offset_top = 5
+		b_gloss.offset_right = -14
+		b_gloss.offset_bottom = 10
+		b_gloss.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var bg_sb := StyleBoxFlat.new()
+		bg_sb.bg_color = Color(1.0, 0.992, 0.972, 0.50)
+		bg_sb.set_corner_radius_all(4)
+		b_gloss.add_theme_stylebox_override("panel", bg_sb)
+		buy_btn.add_child(b_gloss)
+
 		var bh := HBoxContainer.new()
 		bh.alignment = BoxContainer.ALIGNMENT_CENTER
 		bh.set_anchors_preset(Control.PRESET_FULL_RECT)
-		bh.offset_bottom = -3
+		bh.offset_bottom = -4
 		bh.add_theme_constant_override("separation", 6)
 		bh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		buy_btn.add_child(bh)
 
 		var cur_ic := TextureRect.new()
-		cur_ic.texture = _tex(HUB_DIR + ("icons/coin_fish.webp" if str(item["cur"]) == "fish" else "icons/icon_yarn.webp"))
-		cur_ic.custom_minimum_size = Vector2(26, 26)
+		cur_ic.texture = _tex(HUB_DIR + ("icons/icon_yarn.webp" if is_yarn else "icons/icon_fish.webp"))
+		cur_ic.custom_minimum_size = Vector2(28, 28)
 		cur_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		cur_ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		cur_ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -471,8 +528,8 @@ func _refresh_shop() -> void:
 
 		var cost_lbl := Label.new()
 		cost_lbl.text = str(item["cost"])
-		cost_lbl.add_theme_font_size_override("font_size", 20)
-		cost_lbl.add_theme_color_override("font_color", Color("#5C3D2E"))
+		cost_lbl.add_theme_font_size_override("font_size", 21)
+		cost_lbl.add_theme_color_override("font_color", Color("#5C403B"))
 		bh.add_child(cost_lbl)
 
 
@@ -489,8 +546,11 @@ func _on_buy_item(item: Dictionary) -> void:
 		SaveManager.add_yarn(-cost)
 		ok = true
 	if not ok:
-		if has_node("/root/SoundManager"): SoundManager.play_sfx("cat_drop_bad")
-		toast_requested.emit("Không đủ %s!" % ("Cá" if cur == "fish" else "Len"))
+		if has_node("/root/SoundManager"): SoundManager.play_sfx("sfx_cat_drop_bad")
+		toast_requested.emit(SaveManager.tr_text(
+			"Không đủ %s!" % ("Cá" if cur == "fish" else "Cuộn len"),
+			"Not enough %s!" % ("Fish" if cur == "fish" else "Yarn")
+		))
 		return
 	var give := str(item["give"])
 	var qty := int(item["qty"])
@@ -498,8 +558,15 @@ func _on_buy_item(item: Dictionary) -> void:
 		"hint", "wand", "catnip": SaveManager.add_booster(give, qty)
 		"ticket": SaveManager.add_tickets(qty, "shop")
 		"fish": SaveManager.add_fish(qty, "shop_exchange")
-		"theme": toast_requested.emit("Đã mở khóa Theme mới!")
-	if has_node("/root/SoundManager"): SoundManager.play_sfx("fish_collect")
+		"theme":
+			var owned_t: Array = SaveManager.data.get("owned_themes", [])
+			var tid := str(item["id"])
+			if not owned_t.has(tid):
+				owned_t.append(tid)
+				SaveManager.data["owned_themes"] = owned_t
+				SaveManager.save_data()
+			toast_requested.emit(SaveManager.tr_text("Đã mở khóa Theme mới!", "New Theme unlocked!"))
+	if has_node("/root/SoundManager"): SoundManager.play_sfx("sfx_coin_collect")
 	currency_updated.emit()
 
 
@@ -1247,46 +1314,50 @@ func _relayout() -> void:
 		lbl.position = Vector2(0, ph * 0.25)
 		lbl.size = Vector2(pw, ph * 0.58)
 
-	# --- SHOP (full-width overhanging awning + bookcase docked into BottomNavBar) ---
-	place_plaque.call(_shop_plaque_sh, _shop_plaque, _shop_plaque_lbl, 0.088)
-	_shop_tabs_row.position = Vector2(0, vp.y * 0.228)
+	# --- SHOP (full-width overhanging awning + 3-bay bookcase with clearance above PLAY ears) ---
+	place_plaque.call(_shop_plaque_sh, _shop_plaque, _shop_plaque_lbl, 0.082)
+	_shop_tabs_row.position = Vector2(0, vp.y * 0.214)
 	_shop_tabs_row.size = Vector2(vp.x, 54)
 
 	var sw := minf(vp.x * 0.94, 676.0)
-	var sh_top := vp.y * 0.292
-	var sh_h := vp.y - nav_h - sh_top + 28.0
+	var sh_top := vp.y * 0.272
+	var bottom_clearance := nav_h + 26.0 # Keeps Row 3 + overhanging price buttons clear of PLAY cat ears
+	var sh_h := maxf(480.0, vp.y - bottom_clearance - sh_top)
 	_shop_shelf_holder.position = Vector2(cx - sw * 0.5, sh_top)
 	_shop_shelf_holder.size = Vector2(sw, sh_h)
 
 	var shelf_sh: Panel = _shop_shelf_holder.get_node("ShelfShadow")
-	shelf_sh.position = Vector2(22, 62)
-	shelf_sh.size = Vector2(sw - 34, sh_h - 40)
+	shelf_sh.position = Vector2(20, 62)
+	shelf_sh.size = Vector2(sw - 32, sh_h - 54)
 
-	_shop_shelf_frame.position = Vector2(22, 58)
-	_shop_shelf_frame.size = Vector2(sw - 44, sh_h - 58)
+	_shop_shelf_frame.position = Vector2(22, 56)
+	_shop_shelf_frame.size = Vector2(sw - 44, sh_h - 56)
 
 	var inner_wood: Panel = _shop_shelf_frame.get_node("InnerWood")
 	inner_wood.position = Vector2(18, 22)
-	inner_wood.size = Vector2(_shop_shelf_frame.size.x - 36, _shop_shelf_frame.size.y - 22)
+	inner_wood.size = Vector2(_shop_shelf_frame.size.x - 36, _shop_shelf_frame.size.y - 34)
 
-	var awn_h := sw * 0.23
+	var awn_h := sw * 0.21
 	_shop_awning.position = Vector2(-12, -2)
 	_shop_awning.size = Vector2(sw + 24, awn_h)
 	var awn_sh: ColorRect = _shop_shelf_holder.get_node("AwningShadow")
 	awn_sh.position = Vector2(24, awn_h - 14)
 	awn_sh.size = Vector2(sw - 48, 16)
 
-	var grid_top := awn_h - 32.0
-	var card_h := 162.0
+	var grid_top := awn_h - 36.0
+	var v_sep := 42.0
+	var avail_grid_h := maxf(360.0, _shop_shelf_frame.size.y - grid_top - 42.0)
+	var card_h := clampf((avail_grid_h - 2.0 * v_sep) / 3.0, 118.0, 146.0)
+	_shop_grid.add_theme_constant_override("v_separation", int(roundf(v_sep)))
 	_shop_grid.position = Vector2(34, grid_top)
-	_shop_grid.size = Vector2(_shop_shelf_frame.size.x - 68, _shop_shelf_frame.size.y - grid_top - 10)
+	_shop_grid.size = Vector2(_shop_shelf_frame.size.x - 68, avail_grid_h)
 	var card_w := (_shop_grid.size.x - 22.0) * 0.5
 	for ch in _shop_grid.get_children():
 		(ch as Control).custom_minimum_size = Vector2(card_w, card_h)
 
 	for i in range(3):
 		var plank: Panel = _shop_shelf_frame.get_node("Plank%d" % i)
-		plank.position = Vector2(14, grid_top + card_h - 4.0 + float(i) * (card_h + 34.0))
+		plank.position = Vector2(14, grid_top + card_h - 2.0 + float(i) * (card_h + v_sep))
 		plank.size = Vector2(_shop_shelf_frame.size.x - 28, 22)
 
 	# --- CATS / ALBUM (wide full-bleed open scrapbook matching Mockup 3) ---

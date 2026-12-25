@@ -131,7 +131,8 @@ func _perform_gacha_pull(count: int) -> void:
 	# Save the full batch with its cost before starting the skippable animation.
 	SaveManager.data["gacha_cards"] = owned
 	SaveManager.data["gacha_pity"] = (SaveManager.get_pity() + count) % 40
-	SaveManager.data["yarn"] = SaveManager.get_yarn() + yarn
+	if yarn > 0:
+		SaveManager.add_yarn(yarn)
 	SaveManager.add_tickets(-ticket_cost, "gacha_pull" if count == 1 else "gacha_pull_x5")
 	currency_updated.emit()
 	SoundManager.play_sfx("sfx_gacha_dial_turn")
@@ -242,11 +243,11 @@ func _show_card() -> void:
 		_prize.get_node("Title").text = _text("BỘ THẺ", "CARD SET")
 		var owned: Array = SaveManager.data.get("gacha_cards", [])
 		_prize.get_node("Bonus").text = _text("Đã có", "Owned") if owned.has(item.name) else _text("Chưa có", "Locked")
-		_prize.get_node("Tickets").text = _text("Mỗi thẻ 20%   ·   Trùng nhận 15 len", "20% per card   ·   Duplicates give 15 yarn")
+		_prize.get_node("Tickets").text = _text("Mỗi thẻ 20%   ·   Trùng +15 Cuộn len", "20% per card   ·   Duplicates +15 Yarn")
 	else:
 		SoundManager.play_sfx("sfx_coin_collect")
 		_prize.get_node("Title").text = _text("QUÀ GACHA", "GACHA REWARD")
-		_prize.get_node("Bonus").text = _text("MỚI!", "NEW!") if item.is_new else _text("Trùng   +15 len", "Duplicate   +15 yarn")
+		_prize.get_node("Bonus").text = _text("MỚI!", "NEW!") if item.is_new else _text("Trùng   +15 Cuộn len", "Duplicate   +15 Yarn")
 		_prize.get_node("Tickets").text = _text("Còn %d vé", "%d tickets left") % SaveManager.get_tickets()
 		if not has_more:
 			again.text = _text("Quay · 1 vé", "Spin · 1 ticket")

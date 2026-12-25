@@ -195,6 +195,12 @@ func show_victory(result: Dictionary, animate: bool = true) -> void:
 	card.get_node("Title").text = _text("CHIẾN THẮNG", "VICTORY!")
 	card.get_node("Level").text = "LVL %d" % level
 	card.get_node("Points").text = "+%d PTS" % (level * 80 + stars * 40)
+	var default_vi := "Xuất sắc!" if stars >= 3 else ("Hoàn thành tốt!" if stars == 2 else "Hoàn thành màn chơi!")
+	var default_en := "Awesome!" if stars >= 3 else ("Nice clear!" if stars == 2 else "Level cleared!")
+	card.get_node("StarReason").text = _text(
+		str(result.get("star_reason_vi", default_vi)),
+		str(result.get("star_reason_en", default_en))
+	)
 	card.get_node("Count").text = "+%d" % _vic_last_fish
 	card.get_node("Double").configure("×2")
 	card.get_node("Map").visible = _next_level > 0

@@ -2,8 +2,13 @@ extends Button
 
 signal rewarded
 
-@onready var _face: Control = $Face
-@onready var _shader: ShaderMaterial = $Face.material
+@onready var _shine: ColorRect = $Shine
+@onready var _shader: ShaderMaterial = $Shine.material
+@onready var _gloss: Panel = $Gloss
+@onready var _content: HBoxContainer = $Content
+@onready var _caption: Label = $Content/Caption
+@onready var _video: Control = $Content/Video
+
 var _pulse: Tween
 var _request: Tween
 var _available := true
@@ -14,34 +19,36 @@ func _ready() -> void:
 	visibility_changed.connect(_visibility)
 	SaveManager.settings_changed.connect(_animate)
 	pressed.connect(_request_reward)
-	mouse_entered.connect(_set_hovered.bind(true))
-	mouse_exited.connect(_set_hovered.bind(false))
 	button_down.connect(_set_pressed.bind(true))
 	button_up.connect(_set_pressed.bind(false))
 	_sync_bounds()
 	_animate()
 
 
-func _set_hovered(value: bool) -> void:
-	_shader.set_shader_parameter("hovered", value)
-
-
 func _set_pressed(value: bool) -> void:
-	_shader.set_shader_parameter("pressed_state", value)
-	$Face/Content.position.y = 1.0 if value else -2.0
+	if disabled:
+		return
+	_content.offset_top = 0.0 if value else -3.0
+	_content.offset_bottom = -3.0 if value else -6.0
 
 
 func _sync_bounds() -> void:
-	_shader.set_shader_parameter("extent", size)
-	_face.pivot_offset = size * 0.5
+	pivot_offset = size * 0.5
+	var inner := Vector2(maxf(1.0, size.x - 6.0), maxf(1.0, size.y - 11.0))
+	_shader.set_shader_parameter("extent", inner)
 
 
 func configure(caption: String, available: bool = true) -> void:
-	$Face/Content/Caption.text = caption
-	$Face/Content/Video.visible = available
+	_caption.text = caption
+	_video.visible = available
 	_available = available
 	disabled = not available or pending()
-	_shader.set_shader_parameter("inactive", not available)
+	_shine.visible = available and not disabled
+	_gloss.modulate.a = 1.0 if not disabled else 0.58
+	_caption.add_theme_color_override(
+		"font_color",
+		Color(0.26, 0.13, 0.11, 1.0) if not disabled else Color(0.54, 0.46, 0.42, 1.0)
+	)
 	_animate()
 
 
@@ -53,6 +60,8 @@ func _request_reward() -> void:
 	if disabled or pending() or not is_visible_in_tree():
 		return
 	disabled = true
+	_shine.visible = false
+	_gloss.modulate.a = 0.58
 	_animate()
 	# Mock SDK. Only the confirmed completion callback may grant the reward.
 	_request = create_tween()
@@ -70,6 +79,8 @@ func _visibility() -> void:
 	if not is_visible_in_tree() and pending():
 		_request.kill()
 		disabled = not _available
+		_shine.visible = _available and not disabled
+		_gloss.modulate.a = 1.0 if not disabled else 0.58
 	_animate()
 
 
@@ -80,13 +91,13 @@ func _sweep(value: float) -> void:
 func _animate() -> void:
 	if _pulse and _pulse.is_valid():
 		_pulse.kill()
-	_face.scale = Vector2.ONE
+	scale = Vector2.ONE
 	_sweep(-0.4)
 	if disabled or not is_visible_in_tree() or not SaveManager.is_fx_enabled():
 		return
 	_pulse = create_tween().set_loops()
 	_pulse.tween_interval(0.24)
 	_pulse.tween_method(_sweep, -0.25, 1.25, 0.76)
-	_pulse.parallel().tween_property(_face, "scale", Vector2.ONE * 1.04, 0.40).set_trans(Tween.TRANS_SINE)
-	_pulse.tween_property(_face, "scale", Vector2.ONE, 0.44).set_trans(Tween.TRANS_SINE)
+	_pulse.parallel().tween_property(self, "scale", Vector2.ONE * 1.035, 0.40).set_trans(Tween.TRANS_SINE)
+	_pulse.tween_property(self, "scale", Vector2.ONE, 0.44).set_trans(Tween.TRANS_SINE)
 	_pulse.tween_interval(1.31)
